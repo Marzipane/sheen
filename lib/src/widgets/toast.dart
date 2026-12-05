@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -11,8 +12,10 @@ import 'package:sheen/sheen.dart';
 /// Screen readers hear it; a tap closes it; a new toast replaces the one shown. It stays for its [readingTime], and
 /// while the app is inactive (a system alert over it) its time does not run.
 ///
-/// An action, such as Retry, sits at the end as a small tonal button. Its tap closes the toast and then calls it. With
-/// a screen reader on, a toast with an action stays until it is tapped, so the reader can reach the action.
+/// An action, such as Retry, sits at the end as a small tonal button. Its tap closes the toast and then calls it. When
+/// the action would take more than half the row, as at a large text size, it moves under the message. With a screen
+/// reader on, a toast with an action stays until it is tapped, so the reader can reach the action, and the reader
+/// hears the message, the action and [SheenStrings.staysUntilTapped].
 ///
 /// ```dart
 /// SheenToast.show(context, 'Saved to your list', tone: SheenTone.success);
@@ -31,7 +34,8 @@ abstract final class SheenToast {
   /// Shows [message] in the root overlay above [context]; false when there is no overlay or no message.
   ///
   /// [icon] replaces the tone's glyph; [duration] replaces the reading time. [actionLabel] adds an action button that
-  /// calls [onAction] after it closes the toast, so [onAction] may show a toast of its own.
+  /// calls [onAction] after it closes the toast, so [onAction] may show a toast of its own. Give [actionLabel] and
+  /// [onAction] together, or neither.
   static bool show(
     BuildContext context,
     String message, {
@@ -41,6 +45,7 @@ abstract final class SheenToast {
     String? actionLabel,
     VoidCallback? onAction,
   }) {
+    assert((actionLabel == null) == (onAction == null), 'SheenToast.show: give actionLabel and onAction together');
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null || !overlay.mounted || message.trim().isEmpty) return false;
     hide();
@@ -58,10 +63,11 @@ abstract final class SheenToast {
     );
     _entry = entry;
     overlay.insert(entry);
-    final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
-    SemanticsService.sendAnnouncement(View.of(context), message, direction);
-    // a screen reader needs time to reach an action: the toast then stays until it is tapped
+    // a screen reader needs time to reach an action: the toast then stays until it is tapped, and says so
     final waits = actionLabel != null && (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
+    final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
+    final heard = [message, ?actionLabel, if (waits) SheenStrings.of(context).staysUntilTapped].join('\n');
+    SemanticsService.sendAnnouncement(View.of(context), heard, direction);
     void run() {
       _timer?.cancel();
       if (waits) return;
@@ -87,6 +93,12 @@ abstract final class SheenToast {
 
 /// The toast's gap: between its glyph, message and action, and above and below them.
 const double _gap = 10;
+
+/// The toast's glyph, square.
+const double _glyphSize = 16;
+
+/// The toast's widest, on a tablet or a desktop window.
+const double _maxWidth = 520;
 
 class _SheenToastView extends StatefulWidget {
   const _SheenToastView({
@@ -136,9 +148,27 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final curve = CurvedAnimation(parent: _in, curve: SheenMotion.easeOut);
     final label = widget.actionLabel;
     final hasAction = label != null;
+    final labelStyle = t.type.sized(t.type.headline, 14.5).copyWith(color: t.colors.text);
+    // the action goes under the message when it would take more than half of what the row leaves for both
+    final width = math.min(mq.size.width - 2 * SheenSpace.l, _maxWidth);
+    final room = width - SheenSpace.l - _glyphSize - 3 * _gap;
+    final under =
+        label != null && _ToastAction.widthOf(label, labelStyle, mq.textScaler, Directionality.of(context)) > room / 2;
+    final message = ExcludeSemantics(
+      child: Text(
+        widget.message,
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
+        style: t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text),
+      ),
+    );
+    final lead = [
+      SheenIcon(glyph, size: _glyphSize, color: widget.tone.color(t.colors), stroke: 2.6),
+      const SizedBox(width: _gap),
+    ];
     return Positioned(
-      left: 16,
-      right: 16,
+      left: SheenSpace.l,
+      right: SheenSpace.l,
       top: top,
       // its own text style: the overlay may sit outside any SheenScope, where the app's error style would show
       child: DefaultTextStyle(
@@ -159,36 +189,51 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                   onTap: widget.onTap,
                   child: ConstrainedBox(
                     key: const ValueKey('sheen-toast'),
-                    constraints: const BoxConstraints(maxWidth: 520),
+                    constraints: const BoxConstraints(maxWidth: _maxWidth),
                     child: SheenGlass(
-                      // the action's capsule sits one gap from the end, concentric with the toast's
+                      // two rows would not fit a capsule's round ends: a toast with its action under the message is a
+                      // card
+                      shape: under
+                          ? const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(SheenRadius.card)),
+                            )
+                          : const StadiumBorder(),
+                      // the action's capsule sits about one gap from the end, near concentric with the toast's
                       padding: EdgeInsetsDirectional.fromSTEB(
                         SheenSpace.l,
                         _gap,
                         hasAction ? _gap : SheenSpace.l,
                         _gap,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SheenIcon(glyph, size: 16, color: widget.tone.color(t.colors), stroke: 2.6),
-                          const SizedBox(width: _gap),
-                          Flexible(
-                            child: ExcludeSemantics(
-                              child: Text(
-                                widget.message,
-                                maxLines: 4,
-                                overflow: TextOverflow.ellipsis,
-                                style: t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text),
-                              ),
+                      child: under
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    ...lead,
+                                    Flexible(child: message),
+                                  ],
+                                ),
+                                const SizedBox(height: _gap),
+                                Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: _ToastAction(label: label, style: labelStyle, onTap: widget.onAction),
+                                ),
+                              ],
+                            )
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ...lead,
+                                Flexible(child: message),
+                                if (label != null) ...[
+                                  const SizedBox(width: _gap),
+                                  _ToastAction(label: label, style: labelStyle, onTap: widget.onAction),
+                                ],
+                              ],
                             ),
-                          ),
-                          if (hasAction) ...[
-                            const SizedBox(width: _gap),
-                            _ToastAction(label: label, onTap: widget.onAction),
-                          ],
-                        ],
-                      ),
                     ),
                   ),
                 ),
@@ -201,12 +246,27 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
   }
 }
 
-/// The toast's action: a small tonal capsule, 40 high, taller at large text sizes.
+/// The toast's action: a small tonal capsule, 40 high and taller at large text sizes, in a tap area of at least
+/// [SheenSpace.hit].
 class _ToastAction extends StatelessWidget {
-  const _ToastAction({required this.label, required this.onTap});
+  const _ToastAction({required this.label, required this.style, required this.onTap});
 
   final String label;
+  final TextStyle style;
   final VoidCallback? onTap;
+
+  /// The capsule's width for [label] on one line.
+  static double widthOf(String label, TextStyle style, TextScaler scaler, TextDirection direction) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: direction,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width + SheenButtonInset.toastAction.horizontal;
+    painter.dispose();
+    return width;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +277,7 @@ class _ToastAction extends StatelessWidget {
         key: const ValueKey('sheen-toast-action'),
         onTap: onTap,
         semanticLabel: label,
-        minSize: 0,
+        minSize: SheenSpace.hit,
         child: ExcludeSemantics(
           child: DecoratedBox(
             decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
@@ -228,10 +288,13 @@ class _ToastAction extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
+                  // one line in the row; under the message, a label wider than the toast takes a second line
                   child: Text(
                     label,
-                    maxLines: 1,
-                    style: t.type.sized(t.type.headline, 14.5).copyWith(color: t.colors.text),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: style,
                   ),
                 ),
               ),
