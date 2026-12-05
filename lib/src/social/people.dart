@@ -86,10 +86,17 @@ class SheenPresenceAvatar extends StatelessWidget {
 
 /// Two to four avatars overlapping, for a group chat or the people listening together.
 ///
+/// With [moreLabel], a stack of more than [max] people ends in a circle that counts the rest: six people with `max: 3`
+/// show two faces and "+4".
+///
+/// ```dart
+/// SheenAvatarStack(names: crew, size: 30, moreLabel: (n) => '+$n')
+/// ```
+///
 /// {@category Social}
 class SheenAvatarStack extends StatelessWidget {
   /// Avatars for [names] (the first [max] of them).
-  const SheenAvatarStack({super.key, required this.names, this.size = 28, this.max = 3});
+  const SheenAvatarStack({super.key, required this.names, this.size = 28, this.max = 3, this.moreLabel});
 
   /// The people's names.
   final List<String> names;
@@ -97,30 +104,70 @@ class SheenAvatarStack extends StatelessWidget {
   /// Each avatar's diameter.
   final double size;
 
-  /// How many avatars at most.
+  /// How many circles at most, the count included.
   final int max;
+
+  /// The text of the last circle for the number of people it stands for, such as `(n) => '+$n'`. With it, a stack of
+  /// more than [max] people shows `max - 1` faces and this count in the muted surface colour. Without it, the stack
+  /// shows the first [max] faces and no count.
+  final String Function(int hidden)? moreLabel;
 
   @override
   Widget build(BuildContext context) {
-    final shown = names.take(max).toList();
+    final t = context.sheen;
+    final room = max < 0 ? 0 : max;
+    final counts = moreLabel != null && names.length > room && room > 0;
+    final shown = names.take(counts ? room - 1 : room).toList();
+    final circles = shown.length + (counts ? 1 : 0);
     final step = size * .68;
+    final fontSize = size * .35;
+    Widget ringed(Widget child) => DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: t.colors.background, width: 2),
+      ),
+      child: child,
+    );
     return Semantics(
       label: names.join(', '),
       excludeSemantics: true,
       child: SizedBox(
-        width: shown.isEmpty ? 0 : size + step * (shown.length - 1),
+        width: circles == 0 ? 0 : size + step * (circles - 1),
         height: size,
         child: Stack(
           children: [
             for (var i = 0; i < shown.length; i++)
               PositionedDirectional(
                 start: step * i,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: context.sheen.colors.background, width: 2),
+                child: ringed(SheenAvatar(name: shown[i], size: size)),
+              ),
+            if (counts)
+              PositionedDirectional(
+                start: step * shown.length,
+                child: ringed(
+                  SizedBox.square(
+                    key: const ValueKey('sheen-avatar-more'),
+                    dimension: size,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: t.colors.surfaceMuted, shape: BoxShape.circle),
+                      child: Center(
+                        child: MediaQuery.withNoTextScaling(
+                          child: Text(
+                            moreLabel!(names.length - shown.length),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: t.type.headline.copyWith(
+                              fontSize: fontSize,
+                              fontWeight: SheenWeight.bold,
+                              height: 1,
+                              letterSpacing: fontSize * -.02,
+                              color: t.colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  child: SheenAvatar(name: shown[i], size: size),
                 ),
               ),
           ],
