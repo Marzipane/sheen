@@ -96,6 +96,23 @@ void main() {
     }
   });
 
+  test('van and spray bottle are stroke glyphs drawn like the rest of the set', () {
+    for (final n in [SheenIcons.van, SheenIcons.spray]) {
+      final svg = SheenIcon(n).svg();
+      expect(svg, contains('stroke="#000"'), reason: n);
+      expect(svg, contains('stroke-linecap="round"'), reason: n);
+      expect(sheenStrokeIcons[n], isNotNull, reason: n);
+      expect(sheenFilledIcons[n], isNull, reason: n);
+    }
+  });
+
+  testWidgets('van and spray bottle keep their drawing right to left (neither points along the text)', (t) async {
+    for (final n in [SheenIcons.van, SheenIcons.spray]) {
+      await t.pumpWidget(box(SheenIcon(n), dir: TextDirection.rtl));
+      expect(find.byType(Transform), findsNothing, reason: n);
+    }
+  });
+
   test('an unknown name fails loudly in debug', () {
     expect(() => const SheenIcon('no-such-icon').svg(), throwsA(isA<AssertionError>()));
   });
