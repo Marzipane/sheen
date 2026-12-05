@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import 'capsule_action.dart';
+
 /// A short message at the top of the screen, above every page, sheet and the keyboard: a glass capsule with a glyph in
 /// the colour of its [SheenTone].
 ///
@@ -149,6 +151,13 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     super.dispose();
   }
 
+  Widget _action(String label, TextStyle style) => SheenCapsuleAction(
+    label: label,
+    style: style,
+    onTap: widget.onAction,
+    targetKey: const ValueKey('sheen-toast-action'),
+  );
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
@@ -176,7 +185,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final room = width - SheenSpace.l - _glyphSize - 3 * _gap;
     final actionWidth = label == null
         ? 0.0
-        : _ToastAction.widthOf(label, base.merge(labelStyle), mq.textScaler, direction);
+        : SheenCapsuleAction.widthOf(label, base.merge(labelStyle), mq.textScaler, direction);
     final under =
         label != null &&
         (actionWidth > room / 2 ||
@@ -239,10 +248,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                                   ],
                                 ),
                                 const SizedBox(height: _gap),
-                                Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: _ToastAction(label: label, style: labelStyle, onTap: widget.onAction),
-                                ),
+                                Align(alignment: AlignmentDirectional.centerEnd, child: _action(label, labelStyle)),
                               ],
                             )
                           : Row(
@@ -250,73 +256,10 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                               children: [
                                 ...lead,
                                 Flexible(child: message),
-                                if (label != null) ...[
-                                  const SizedBox(width: _gap),
-                                  _ToastAction(label: label, style: labelStyle, onTap: widget.onAction),
-                                ],
+                                if (label != null) ...[const SizedBox(width: _gap), _action(label, labelStyle)],
                               ],
                             ),
                     ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The toast's action: a small tonal capsule, 40 high and taller at large text sizes, in a tap area of at least
-/// [SheenSpace.hit].
-class _ToastAction extends StatelessWidget {
-  const _ToastAction({required this.label, required this.style, required this.onTap});
-
-  final String label;
-  final TextStyle style;
-  final VoidCallback? onTap;
-
-  /// The capsule's width for [label] on one line.
-  static double widthOf(String label, TextStyle style, TextScaler scaler, TextDirection direction) {
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final width = painter.width + SheenButtonInset.toastAction.horizontal;
-    painter.dispose();
-    return width;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.sheen;
-    return Opacity(
-      opacity: onTap == null ? SheenOpacity.disabled : 1,
-      child: SheenPressable(
-        key: const ValueKey('sheen-toast-action'),
-        onTap: onTap,
-        semanticLabel: label,
-        minSize: SheenSpace.hit,
-        child: ExcludeSemantics(
-          child: DecoratedBox(
-            decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40),
-              child: Padding(
-                padding: SheenButtonInset.toastAction,
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  // one line in the row; under the message, a label wider than the toast takes a second line
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: style,
                   ),
                 ),
               ),
