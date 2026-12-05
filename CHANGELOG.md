@@ -8,9 +8,10 @@
   enabled and only ignored taps. `SheenOpacity.disabled` holds the 40 % for both buttons.
 - `SheenActionBanner.iconStyle`: `SheenBannerIcon.flat` draws the glyph alone, 18 across in the banner's tone and level
   with the top of the title, as a note's info glyph. `SheenBannerIcon.circle`, the default, keeps the soft circle.
-- `SheenToast.show` takes an action: `actionLabel` and `onAction` add a small tonal button at the end, such as Retry.
-  Its tap closes the toast and then calls `onAction`, so the action may show a toast of its own. With a screen reader
-  on, a toast with an action stays until you tap it. Toasts without an action look and read the same.
+- `SheenToast.show` takes an action: `actionLabel` and `onAction` add a small tonal button at the end, such as Retry,
+  padded by `SheenButtonInset.toastAction`. Its tap closes the toast and then calls `onAction`, so the action may show
+  a toast of its own. With a screen reader on, a toast with an action stays until you tap it. Toasts without an action
+  look and read the same.
 
 ## 0.6.12
 

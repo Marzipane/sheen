@@ -42,6 +42,9 @@ abstract final class SheenButtonInset {
 
   /// [SheenFloatingButton]: 18 pt at the sides, 6 pt above and below, a little tighter for a glass capsule over content.
   static const EdgeInsets floating = EdgeInsets.symmetric(horizontal: 18, vertical: 6);
+
+  /// The action of a [SheenToast]: 16 pt at the sides, 6 pt above and below, on a 40 pt capsule.
+  static const EdgeInsets toastAction = EdgeInsets.symmetric(horizontal: SheenSpace.l, vertical: 6);
 }
 
 /// Corner radii. Capsules use height / 2; a nested corner uses the outer radius minus the inset.

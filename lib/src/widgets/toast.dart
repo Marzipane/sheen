@@ -85,6 +85,9 @@ abstract final class SheenToast {
   }
 }
 
+/// The toast's gap: between its glyph, message and action, and above and below them.
+const double _gap = 10;
+
 class _SheenToastView extends StatefulWidget {
   const _SheenToastView({
     required this.message,
@@ -158,15 +161,18 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                     key: const ValueKey('sheen-toast'),
                     constraints: const BoxConstraints(maxWidth: 520),
                     child: SheenGlass(
-                      // the action's capsule sits 10 from the end, concentric with the toast's
-                      padding: hasAction
-                          ? const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10)
-                          : const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      // the action's capsule sits one gap from the end, concentric with the toast's
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        SheenSpace.l,
+                        _gap,
+                        hasAction ? _gap : SheenSpace.l,
+                        _gap,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           SheenIcon(glyph, size: 16, color: widget.tone.color(t.colors), stroke: 2.6),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: _gap),
                           Flexible(
                             child: ExcludeSemantics(
                               child: Text(
@@ -178,7 +184,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                             ),
                           ),
                           if (hasAction) ...[
-                            const SizedBox(width: 10),
+                            const SizedBox(width: _gap),
                             _ToastAction(label: label, onTap: widget.onAction),
                           ],
                         ],
@@ -218,7 +224,7 @@ class _ToastAction extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 40),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: SheenSpace.l, vertical: 6),
+                padding: SheenButtonInset.toastAction,
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
