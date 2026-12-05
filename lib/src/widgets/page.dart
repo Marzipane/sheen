@@ -109,6 +109,13 @@ class SheenPage extends StatefulWidget {
   /// The scroll controller of the content.
   final ScrollController? controller;
 
+  /// How far below the top of the safe area the page's bar starts: its buttons and its title.
+  static const double barTop = 7;
+
+  /// How far below the top of the safe area the page's bar ends: [barTop] and the bar's [SheenSpace.hit] height. A
+  /// toast placed under the bar ([SheenToastPlacement.belowBar]) starts a little below it.
+  static const double barBottom = barTop + SheenSpace.hit;
+
   @override
   State<SheenPage> createState() => _SheenPageState();
 }
@@ -241,10 +248,10 @@ class _SheenPageState extends State<SheenPage> {
           ),
           SheenScrollEdge.top(height: pad.top + 72),
           Positioned(
-            top: pad.top + 7,
+            top: pad.top + SheenPage.barTop,
             left: inset + (fills ? SheenSpace.hit + _barGap : 52),
             right: inset + (fills ? SheenSpace.hit + _barGap : 52),
-            height: 44,
+            height: SheenSpace.hit,
             child: IgnorePointer(
               child: fills
                   ? SheenGlass(
@@ -282,7 +289,7 @@ class _SheenPageState extends State<SheenPage> {
           if (canGoBack)
             PositionedDirectional(
               start: inset,
-              top: pad.top + 7,
+              top: pad.top + SheenPage.barTop,
               child: SheenIconButton(
                 icon: w.close ? SheenIcons.close : SheenIcons.back,
                 semanticLabel: w.backLabel ?? (w.close ? strings.close : strings.back),
@@ -290,8 +297,10 @@ class _SheenPageState extends State<SheenPage> {
                 onTap: w.onBack ?? () => Navigator.of(context).maybePop(),
               ),
             ),
-          if (!canGoBack && w.leading != null) PositionedDirectional(start: inset, top: pad.top + 7, child: w.leading!),
-          if (w.trailing != null) PositionedDirectional(end: inset, top: pad.top + 7, child: w.trailing!),
+          if (!canGoBack && w.leading != null)
+            PositionedDirectional(start: inset, top: pad.top + SheenPage.barTop, child: w.leading!),
+          if (w.trailing != null)
+            PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: w.trailing!),
           if (w.bottom != null) ...[
             SheenScrollEdge.bottom(height: pad.bottom + 100),
             PositionedDirectional(start: inset, end: inset, bottom: pad.bottom + 16, child: w.bottom!),
