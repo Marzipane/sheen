@@ -255,6 +255,9 @@ abstract final class SheenIcons {
   /// The sparkle icon.
   static const String sparkle = 'sparkle';
 
+  /// The spray icon.
+  static const String spray = 'spray';
+
   /// The star icon.
   static const String star = 'star';
 
@@ -278,6 +281,9 @@ abstract final class SheenIcons {
 
   /// The user icon.
   static const String user = 'user';
+
+  /// The van icon.
+  static const String van = 'van';
 
   /// The versions icon.
   static const String versions = 'versions';
@@ -433,6 +439,7 @@ abstract final class SheenIcons {
     sliders,
     spa,
     sparkle,
+    spray,
     star,
     suitcase,
     sun,
@@ -441,6 +448,7 @@ abstract final class SheenIcons {
     thumbDown,
     trash,
     user,
+    van,
     versions,
     wallet,
     waveform,

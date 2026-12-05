@@ -32,6 +32,7 @@ class SheenStrings with Diagnosticable {
     this.previous = 'Previous',
     this.more = 'More',
     this.selected = 'Selected',
+    this.staysUntilTapped = 'Stays until you tap it',
   });
 
   /// The button that dismisses a sheet or dialog without a change.
@@ -70,6 +71,9 @@ class SheenStrings with Diagnosticable {
   /// What a screen reader adds to a selected choice.
   final String selected;
 
+  /// What a screen reader hears after a toast with an action, which then stays until it is tapped ([SheenToast]).
+  final String staysUntilTapped;
+
   /// The nearest strings set on a [SheenScope], or the English defaults.
   static SheenStrings of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SheenStringsScope>()?.strings ?? const SheenStrings();
@@ -88,6 +92,7 @@ class SheenStrings with Diagnosticable {
     String? previous,
     String? more,
     String? selected,
+    String? staysUntilTapped,
   }) => SheenStrings(
     cancel: cancel ?? this.cancel,
     done: done ?? this.done,
@@ -101,6 +106,7 @@ class SheenStrings with Diagnosticable {
     previous: previous ?? this.previous,
     more: more ?? this.more,
     selected: selected ?? this.selected,
+    staysUntilTapped: staysUntilTapped ?? this.staysUntilTapped,
   );
 
   List<String> get _all => [
@@ -116,6 +122,7 @@ class SheenStrings with Diagnosticable {
     previous,
     more,
     selected,
+    staysUntilTapped,
   ];
 
   @override

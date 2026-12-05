@@ -5,7 +5,7 @@ import 'package:sheen/sheen.dart';
 /// The one prominent action of a view: a capsule of accent-tinted glass with a [SheenColors.onAccent] label.
 ///
 /// It darkens while pressed. While [loading] it shows a spinner before the label and ignores taps; with [onPressed]
-/// null it is disabled (40 % opacity).
+/// null it is disabled ([SheenOpacity.disabled]).
 /// ```dart
 /// SheenPrimaryButton(label: 'Continue', expand: true, onPressed: next)
 /// ```
@@ -109,7 +109,7 @@ class SheenPrimaryButton extends StatelessWidget {
     }
 
     return Opacity(
-      opacity: onPressed == null ? .4 : 1,
+      opacity: onPressed == null ? SheenOpacity.disabled : 1,
       child: SheenPressable(
         onTap: enabled ? onPressed : null,
         semanticLabel: label,
@@ -122,6 +122,8 @@ class SheenPrimaryButton extends StatelessWidget {
 
 /// A second choice next to a primary action: a tonal capsule ([SheenColors.surfaceMuted] in light, white 8 % in dark),
 /// 48 points high, taller at large text sizes.
+///
+/// With [onPressed] null it is disabled: dimmed to [SheenOpacity.disabled], as [SheenPrimaryButton] is.
 ///
 /// {@category Buttons}
 class SheenSecondaryButton extends StatelessWidget {
@@ -153,32 +155,35 @@ class SheenSecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    return SheenPressable(
-      onTap: onPressed,
-      semanticLabel: label,
-      minSize: 0,
-      child: ExcludeSemantics(
-        child: Container(
-          constraints: BoxConstraints(minHeight: 48, minWidth: expand ? double.infinity : 0),
-          padding: SheenButtonInset.secondary,
-          decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
-          child: Row(
-            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[
-                SheenIcon(icon!, size: 20, stroke: 1.9, filled: filledIcon, color: t.colors.text),
-                const SizedBox(width: SheenSpace.s),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  style: t.type.sized(t.type.headline, 16).copyWith(color: t.colors.text),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+    return Opacity(
+      opacity: onPressed == null ? SheenOpacity.disabled : 1,
+      child: SheenPressable(
+        onTap: onPressed,
+        semanticLabel: label,
+        minSize: 0,
+        child: ExcludeSemantics(
+          child: Container(
+            constraints: BoxConstraints(minHeight: 48, minWidth: expand ? double.infinity : 0),
+            padding: SheenButtonInset.secondary,
+            decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
+            child: Row(
+              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  SheenIcon(icon!, size: 20, stroke: 1.9, filled: filledIcon, color: t.colors.text),
+                  const SizedBox(width: SheenSpace.s),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    style: t.type.sized(t.type.headline, 16).copyWith(color: t.colors.text),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

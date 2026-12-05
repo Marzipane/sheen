@@ -1,3 +1,29 @@
+## 0.6.13
+
+- `SheenAvatarStack.moreLabel`: a last circle that counts the people the stack leaves out, such as "+4" for six people
+  with `max: 3`. The stack then shows `max - 1` faces and the count, in the muted surface colour with secondary text at
+  35 % of the circle's size. A screen reader still hears every name. Stacks without it look the same.
+- `SheenAvatarStack.overlap`: how far each circle covers the one before it, in points, from 0 to less than `size`.
+  Each later circle is drawn on top. Null keeps 0.32 × `size`.
+- `SheenActionBanner.padding`: the space inside the card. Null keeps 14 at the start, 12 above and below and 10 at the
+  end.
+- Icons `van` and `spray` (a spray bottle): stroke glyphs on the 24-point grid, drawn like the rest of the set.
+- `SheenSecondaryButton` with no `onPressed` dims to 40 %, as a disabled `SheenPrimaryButton` does. Before, it looked
+  enabled and only ignored taps. `SheenOpacity.disabled` holds the 40 % for both buttons.
+- `SheenActionBanner.iconStyle`: `SheenBannerIcon.flat` draws the glyph alone, 18 across in the banner's tone and level
+  with the top of the title, as a note's info glyph. The action link moves to the top too. `SheenBannerIcon.circle`,
+  the default, keeps the soft circle and the centred link.
+- `SheenToast.show` takes an action: `actionLabel` and `onAction`, given together, add a small tonal button at the end,
+  such as Retry, padded by `SheenButtonInset.toastAction` in a tap area of at least `SheenSpace.hit`. Its tap closes
+  the toast and then calls `onAction`, so the action may show a toast of its own. When the message would not fit its
+  four lines beside the action, or the action would take more than half the row, as at a large text size, the action
+  moves under the message. With a screen reader on, a toast with an action
+  stays until you tap it, and the reader hears the message, the action and the new
+  `SheenStrings.staysUntilTapped` ("Stays until you tap it"). Toasts without an action look and read the same.
+- Flutter 3.47 and later deprecate `package:flutter/material.dart` in favour of `package:material_ui`. sheen still
+  supports Flutter 3.41, which has no `material_ui`, so its six Material imports keep the old library and say why. The
+  analyzer reports no issues on 3.41 or on 3.50.
+
 ## 0.6.12
 
 - `SheenTextField.hint`: a line inside the box under the text, in the secondary text colour, such as why the field

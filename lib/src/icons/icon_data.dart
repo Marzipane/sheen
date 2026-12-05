@@ -131,6 +131,8 @@ const Map<String, String> sheenStrokeIcons = {
       r'''<path d="M12 20c-4.5 0-8-2.8-8.5-7 2.8 0 5.6 1.2 8.5 4.2 2.9-3 5.7-4.2 8.5-4.2-.5 4.2-4 7-8.5 7Z"></path><path d="M12 17.2c-1.8-2.4-2.5-5-1.9-8C10.6 7 11.2 5.4 12 4c.8 1.4 1.4 3 1.9 5.2.6 3-.1 5.6-1.9 8Z"></path>''',
   'sparkle':
       r'''<path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5Z"></path><path d="M18.5 15.5c.3 1.6 1.1 2.4 2.5 2.7-1.4.3-2.2 1.1-2.5 2.6-.3-1.5-1.1-2.3-2.5-2.6 1.4-.3 2.2-1.1 2.5-2.7Z"></path>''',
+  'spray':
+      r'''<path d="M8 9h6v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"></path><path d="M9.5 9V6.5h3V9"></path><path d="M9 4h5l1.5 2.5"></path><path d="M18 5h.01M19.5 7.5h.01M18 10h.01"></path>''',
   'star': r'''<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z"></path>''',
   'suitcase':
       r'''<rect x="4" y="7" width="16" height="12" rx="1.5"></rect><path d="M9 7V5h6v2"></path><path d="M4 12h16"></path>''',
@@ -143,6 +145,8 @@ const Map<String, String> sheenStrokeIcons = {
       r'''<path d="M16.5 13.5V4.5h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3ZM16.5 13.5l-3.6 6.2a1.8 1.8 0 0 1-3.3-1.3l.8-3.4H5.6a2 2 0 0 1-2-2.3l1-6.5a2 2 0 0 1 2-1.7h9.9"></path>''',
   'trash': r'''<path d="M4.5 6.5h15"></path><path d="M9.5 6.5V4.5h5v2"></path><path d="M6.5 6.5l1 13h9l1-13"></path>''',
   'user': r'''<circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c1.2-3.3 4-5 7-5s5.8 1.7 7 5"></path>''',
+  'van':
+      r'''<path d="M2.5 16.5V8a1.5 1.5 0 0 1 1.5-1.5h10v10"></path><path d="M14 9.5h3.6l3.4 3.6v3.4h-1.5"></path><circle cx="7" cy="17" r="1.8"></circle><circle cx="17" cy="17" r="1.8"></circle><path d="M8.8 16.5h6.4"></path>''',
   'versions':
       r'''<rect x="3.5" y="7.5" width="12.5" height="12.5" rx="2.5"></rect><path d="M8 4h9.5A3 3 0 0 1 20.5 7v9.5"></path>''',
   'wallet':
