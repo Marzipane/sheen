@@ -68,7 +68,7 @@ class SheenActionBar extends StatelessWidget {
     final figure = value;
     final buttonHeight = switch (variant) {
       SheenPrimaryVariant.glass => 52.0,
-      SheenPrimaryVariant.satin => 48.0,
+      SheenPrimaryVariant.satin => SheenControlSize.button,
     };
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.actionBar));
     if (figure == null && leading == null) {

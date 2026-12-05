@@ -27,6 +27,7 @@ export 'src/widgets/alert.dart';
 export 'src/widgets/avatar.dart';
 export 'src/widgets/badge.dart';
 export 'src/widgets/banner.dart';
+export 'src/widgets/button_row.dart';
 export 'src/widgets/buttons.dart';
 export 'src/widgets/card_swiper.dart';
 export 'src/widgets/cards.dart';
