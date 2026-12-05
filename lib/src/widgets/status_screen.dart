@@ -218,7 +218,7 @@ class SheenStatusScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox.shrink(),
-              const SizedBox(height: 24),
+              const SizedBox(height: SheenSpace.xxl),
               Padding(
                 padding: inner,
                 child: Column(
