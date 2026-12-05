@@ -57,12 +57,12 @@ void main() {
     await t.tapAt(const Offset(195, 100));
     await t.pumpAndSettle();
     expect(answers, [true, false, null]);
-    expect(find.byType(SheenConfirmSheet), findsNothing);
+    expect(find.byType(SheenConfirmSheetBody), findsNothing);
   });
 
   testWidgets('it sits at the bottom, the grabber, title and message centred, the buttons spanning it', (t) async {
     await open(t, []);
-    final sheet = t.getRect(find.byType(SheenConfirmSheet));
+    final sheet = t.getRect(find.byType(SheenConfirmSheetBody));
     expect(sheet.bottom, 844);
     expect(sheet.width, 390);
     final title = t.getRect(find.text('Finish this job?'));
@@ -96,7 +96,7 @@ void main() {
       await open(t, [], brightness: b);
       final c = b == Brightness.light ? SheenColors.light() : SheenColors.dark();
       final box = t.widget<DecoratedBox>(
-        find.descendant(of: find.byType(SheenConfirmSheet), matching: find.byType(DecoratedBox)).first,
+        find.descendant(of: find.byType(SheenConfirmSheetBody), matching: find.byType(DecoratedBox)).first,
       );
       final d = box.decoration as BoxDecoration;
       expect(d.color, c.sheet, reason: '$b');
@@ -110,6 +110,6 @@ void main() {
     await open(t, []);
     t.view.physicalSize = const Size(1200, 844);
     await t.pumpAndSettle();
-    expect(t.getRect(find.byType(SheenConfirmSheet)).width, SheenLayout.sheet);
+    expect(t.getRect(find.byType(SheenConfirmSheetBody)).width, SheenLayout.sheet);
   });
 }

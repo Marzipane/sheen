@@ -105,7 +105,7 @@ SheenScope(
 | Navigation | `SheenTabBar` (with press-and-slide), `SheenTabShell`, `SheenTopTabBar`, `SheenToolbar`, `SheenSearchBar`, `SheenActionBar`, `SheenStepsLine` |
 | Inputs | `SheenTextField`, `SheenPasswordField`, `SheenSearchField`, `SheenCodeField`, `SheenSwitch`, `SheenSlider`, `SheenStepper` |
 | Selection | `SheenChip`, `SheenChipRow`, `SheenFilterTag`, `SheenSegmentedControl`, `SheenDateRangePicker`, `SheenDateRangeCalendar`, `SheenRangeHistogram`, `SheenChoiceList`, `showSheenChoiceSheet`, `SheenPullDownLink`, `showSheenMenu` |
-| Sheets | `showSheenSheet`, `showSheenCustomSheet`, `SheenSheetBody`, `showSheenConfirmSheet`, `SheenConfirmSheet`, `showSheenDateSheet`, `showSheenDocumentSheet`, `SheenFormSheet` |
+| Sheets | `showSheenSheet`, `showSheenCustomSheet`, `SheenSheetBody`, `showSheenConfirmSheet`, `SheenConfirmSheetBody`, `showSheenDateSheet`, `showSheenDocumentSheet`, `SheenFormSheet` |
 | Feedback | `showSheenAlert`, `SheenToast`, `SheenActionBanner`, `SheenStatusPill`, `SheenStatusNotice`, `SheenStatusScreen`, `SheenEmptyState`, `SheenSkeleton`, `SheenProgressBar`, `SheenProgressRing`, `SheenSpinner`, `SheenProgressCapsule`, `SheenCountdownPill`, `SheenBadge`, `SheenSuccessCheck` |
 | Content | `SheenCard`, `SheenListGroup`, `SheenListRow`, `SheenTileRow`, `SheenAccordion`, `SheenKeyValueCard`, `SheenCardSwiper`, `SheenPhotoPager`, `SheenAvatar`, `SheenStarRating`, `SheenScoreBar` |
 | Layout | `SheenPage`, `SheenSectionLabel`, `SheenSectionNote`, `SheenScrollEdge`, `SheenEdgeFade` |

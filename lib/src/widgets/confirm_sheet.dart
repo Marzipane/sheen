@@ -4,8 +4,11 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
-/// The dim behind a confirm sheet.
-const Color _dim = Color.fromRGBO(0, 0, 0, .35);
+/// The dim behind a confirm sheet: black at 35 %, the shadow colour sheen lays over photos.
+const Color _dim = SheenOnPhoto.shadow;
+
+/// How dark the confirm sheet's shadow is.
+const double _shadowAlpha = .18;
 
 /// The confirm sheet's grabber: its size, corner radius and the space under it.
 const double _grabberWidth = 36, _grabberHeight = 5, _grabberRadius = 3, _grabberGap = 4;
@@ -19,8 +22,14 @@ const double _bottom = SheenSpace.xl;
 /// The extra space between the message and the buttons.
 const double _messageBottom = SheenSpace.s;
 
-/// The confirm sheet's shadow.
-const List<BoxShadow> _shadow = [BoxShadow(color: Color.fromRGBO(0, 0, 0, .18), offset: Offset(0, -8), blurRadius: 30)];
+/// The confirm sheet's shadow, cast upwards.
+final List<BoxShadow> _shadow = [
+  BoxShadow(
+    color: SheenOnPhoto.shadow.withValues(alpha: _shadowAlpha),
+    offset: const Offset(0, -8),
+    blurRadius: 30,
+  ),
+];
 
 /// Shows a sheet that asks before an action, such as "Finish this job?", and returns true for the primary action,
 /// false for the secondary one and null when it is dismissed (a tap on the dim, or the back button).
@@ -59,7 +68,7 @@ Future<bool?> showSheenConfirmSheet({
     pageBuilder: (c, a, b) => themes.wrap(
       Align(
         alignment: Alignment.bottomCenter,
-        child: SheenConfirmSheet(
+        child: SheenConfirmSheetBody(
           title: title,
           message: message,
           primaryLabel: primaryLabel,
@@ -91,9 +100,9 @@ Future<bool?> showSheenConfirmSheet({
 /// least). At most [SheenLayout.sheet] wide.
 ///
 /// {@category Sheets}
-class SheenConfirmSheet extends StatelessWidget {
+class SheenConfirmSheetBody extends StatelessWidget {
   /// A confirm sheet titled [title].
-  const SheenConfirmSheet({
+  const SheenConfirmSheetBody({
     super.key,
     required this.title,
     required this.primaryLabel,
