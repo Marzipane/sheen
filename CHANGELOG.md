@@ -1,3 +1,17 @@
+## 0.6.13
+
+- `SheenAvatarStack.moreLabel`: a last circle that counts the people the stack leaves out, such as "+4" for six people
+  with `max: 3`. The stack then shows `max - 1` faces and the count, in the muted surface colour with secondary text at
+  35 % of the circle's size. A screen reader still hears every name. Stacks without it look the same.
+- Icons `van` and `spray` (a spray bottle): stroke glyphs on the 24-point grid, drawn like the rest of the set.
+- `SheenSecondaryButton` with no `onPressed` dims to 40 %, as a disabled `SheenPrimaryButton` does. Before, it looked
+  enabled and only ignored taps. `SheenOpacity.disabled` holds the 40 % for both buttons.
+- `SheenActionBanner.iconStyle`: `SheenBannerIcon.flat` draws the glyph alone, 18 across in the banner's tone and level
+  with the top of the title, as a note's info glyph. `SheenBannerIcon.circle`, the default, keeps the soft circle.
+- `SheenToast.show` takes an action: `actionLabel` and `onAction` add a small tonal button at the end, such as Retry.
+  Its tap closes the toast and then calls `onAction`, so the action may show a toast of its own. With a screen reader
+  on, a toast with an action stays until you tap it. Toasts without an action look and read the same.
+
 ## 0.6.12
 
 - `SheenTextField.hint`: a line inside the box under the text, in the secondary text colour, such as why the field
