@@ -22,6 +22,9 @@ const double _tintedGap = 10;
 /// The title and message sizes of a [SheenBannerFill.tinted] note.
 const double _tintedTitle = 14, _tintedMessage = 12.5;
 
+/// The line height of a [SheenBannerFill.tinted] note's text, as sheen's web pages set it.
+const double _tintedLine = 1.5;
+
 /// How a [SheenActionBanner] fills its card.
 ///
 /// {@category Feedback}
@@ -37,7 +40,7 @@ enum SheenBannerFill {
   /// A compact note in the banner's tone, such as a warning that the app is offline: the tone at 16 % over
   /// [SheenColors.surface], opaque and flat, with 16-point corners. With [SheenActionBanner.padding] null it keeps
   /// [SheenSpace.ml] at the sides and 10 above and below. The glyph sits 10 from the text, and the title and message
-  /// set at 14 and 12.5 points.
+  /// set at 14 and 12.5 points with a 1.5 line height.
   tinted,
 }
 
@@ -169,8 +172,8 @@ class SheenActionBanner extends StatelessWidget {
         align ?? (iconStyle == SheenBannerIcon.flat && !under ? SheenBannerAlign.top : SheenBannerAlign.center);
     final (titleStyle, messageStyle, gap) = switch (fill) {
       SheenBannerFill.tinted => (
-        t.type.sized(t.type.subhead, _tintedTitle),
-        t.type.sized(t.type.footnote, _tintedMessage),
+        t.type.sized(t.type.subhead, _tintedTitle).copyWith(height: _tintedLine),
+        t.type.sized(t.type.footnote, _tintedMessage).copyWith(height: _tintedLine),
         _tintedGap,
       ),
       SheenBannerFill.card || SheenBannerFill.muted => (t.type.subhead, t.type.footnote, SheenSpace.m),
@@ -243,12 +246,36 @@ class SheenActionBanner extends StatelessWidget {
   }
 }
 
+/// The size of a [SheenStatusPill].
+///
+/// {@category Feedback}
+enum SheenPillSize {
+  /// [SheenType.caption]'s 12 points, semibold, with 4 above and below: about 23 high, the tone at 14 %.
+  small,
+
+  /// The pill of sheen's web pages: 26 high, [SheenType.footnote]'s 13 points in bold, 10 at the sides and the tone
+  /// at 16 %, such as the state of a booking in a list row.
+  medium,
+}
+
+/// The height of a [SheenPillSize.medium] pill.
+const double _pillHeight = 26;
+
+/// How much of its tone a [SheenPillSize.medium] pill lays down.
+const double _pillTint = .16;
+
 /// A small capsule that names a state, such as "Confirmed" or "Pending", in the colour of its [tone].
 ///
 /// {@category Feedback}
 class SheenStatusPill extends StatelessWidget {
   /// A pill showing [label].
-  const SheenStatusPill({super.key, required this.label, this.tone = SheenTone.neutral, this.icon});
+  const SheenStatusPill({
+    super.key,
+    required this.label,
+    this.tone = SheenTone.neutral,
+    this.icon,
+    this.size = SheenPillSize.small,
+  });
 
   /// The state.
   final String label;
@@ -259,25 +286,41 @@ class SheenStatusPill extends StatelessWidget {
   /// A glyph before the label.
   final String? icon;
 
+  /// The small pill (the default) or the 26-point [SheenPillSize.medium] one.
+  final SheenPillSize size;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
     final color = tone.color(t.colors);
-    return DecoratedBox(
-      decoration: ShapeDecoration(shape: const StadiumBorder(), color: color.withValues(alpha: .14)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[SheenIcon(icon!, size: 13, stroke: 2.4, color: color), const SizedBox(width: 5)],
-            Text(
-              label,
-              style: t.type.caption.copyWith(color: color, fontWeight: FontWeight.w600),
-            ),
-          ],
+    final medium = size == SheenPillSize.medium;
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[SheenIcon(icon!, size: 13, stroke: 2.4, color: color), const SizedBox(width: 5)],
+        Text(
+          label,
+          style: medium
+              ? t.type.footnote.copyWith(color: color, fontWeight: SheenWeight.bold, height: 1)
+              : t.type.caption.copyWith(color: color, fontWeight: FontWeight.w600),
         ),
+      ],
+    );
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: color.withValues(alpha: medium ? _pillTint : .14),
       ),
+      child: medium
+          // 26 high at the usual text size; a larger text size grows it instead of clipping the label
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _pillHeight),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Center(widthFactor: 1, heightFactor: 1, child: row),
+              ),
+            )
+          : Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), child: row),
     );
   }
 }

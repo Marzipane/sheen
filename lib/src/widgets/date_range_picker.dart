@@ -7,8 +7,8 @@ import 'package:sheen/sheen.dart';
 /// to change the month, and the usual range logic ([pick]): the first tap starts a range, a later day ends it, an
 /// earlier one starts again.
 ///
-/// Months before [today]'s and after [lastDay]'s cannot be reached. Pass translated [weekdayLabels] (Monday first)
-/// and a [monthLabel] that formats a month in the reader's language.
+/// Months before [today]'s (or [firstDay]'s, for a range in the past) and after [lastDay]'s cannot be reached. Pass
+/// translated [weekdayLabels] (Monday first) and a [monthLabel] that formats a month in the reader's language.
 ///
 /// ```dart
 /// SheenDateRangePicker(
@@ -35,14 +35,19 @@ class SheenDateRangePicker extends StatefulWidget {
     required this.onChanged,
     this.start,
     this.end,
+    this.firstDay,
     this.lastDay,
     this.initialMonth,
     this.firstDayOfWeek = DateTime.monday,
     this.dayLabel,
   });
 
-  /// Today; earlier days and months cannot be picked.
+  /// Today; earlier days and months cannot be picked unless [firstDay] is earlier.
   final DateTime today;
+
+  /// The first day that can be picked, such as six months back with [lastDay] today for a range in the past; its
+  /// month is the first the arrows and swipe reach. [today] when null.
+  final DateTime? firstDay;
 
   /// The first day of the range.
   final DateTime? start;
@@ -87,7 +92,7 @@ class _SheenDateRangePickerState extends State<SheenDateRangePicker> {
 
   static DateTime _first(DateTime d) => DateTime(d.year, d.month);
 
-  bool get _canGoBack => _month.isAfter(_first(widget.today));
+  bool get _canGoBack => _month.isAfter(_first(widget.firstDay ?? widget.today));
 
   bool get _canGoOn {
     final last = widget.lastDay;
@@ -151,6 +156,7 @@ class _SheenDateRangePickerState extends State<SheenDateRangePicker> {
             today: widget.today,
             start: widget.start,
             end: widget.end,
+            firstDay: widget.firstDay,
             lastDay: widget.lastDay,
             weekdayLabels: widget.weekdayLabels,
             firstDayOfWeek: widget.firstDayOfWeek,

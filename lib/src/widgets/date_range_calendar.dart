@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
-/// One month of a date-range picker: past days off, today in the accent, the range ends on prominent glass and the
+/// One month of a date-range picker: days before [firstDay] (today by default) off, today in the accent, the range ends on prominent glass and the
 /// days between them on a band.
 ///
 /// It draws one month; [SheenDateRangePicker] adds the month header, arrows and swipe. Taps report a day through
@@ -32,6 +32,7 @@ class SheenDateRangeCalendar extends StatelessWidget {
     required this.onDay,
     this.start,
     this.end,
+    this.firstDay,
     this.lastDay,
     this.dayLabel,
     this.firstDayOfWeek = DateTime.monday,
@@ -41,8 +42,12 @@ class SheenDateRangeCalendar extends StatelessWidget {
   /// Any day of the month to show.
   final DateTime month;
 
-  /// Today; earlier days cannot be picked.
+  /// Today, drawn in the accent; earlier days cannot be picked unless [firstDay] is earlier.
   final DateTime today;
+
+  /// The first day that can be picked, such as six months back for a range in the past; earlier days are off. [today]
+  /// when null.
+  final DateTime? firstDay;
 
   /// The first day of the range, if picked.
   final DateTime? start;
@@ -81,6 +86,7 @@ class SheenDateRangeCalendar extends StatelessWidget {
     final cells = lead + days;
     final rows = (cells / 7).ceil();
     final today0 = _d(today);
+    final from = _d(firstDay ?? today);
     final s = start == null ? null : _d(start!);
     final e = end == null ? null : _d(end!);
     final last = lastDay == null ? null : _d(lastDay!);
@@ -91,7 +97,7 @@ class SheenDateRangeCalendar extends StatelessWidget {
       final n = index - lead + 1;
       if (n < 1 || n > days) return const SizedBox(height: 40);
       final day = DateTime(month.year, month.month, n);
-      final off = day.isBefore(today0) || (last != null && day.isAfter(last));
+      final off = day.isBefore(from) || (last != null && day.isAfter(last));
       final isStart = s != null && day == s;
       final isEnd = e != null && day == e;
       final inRange = s != null && e != null && day.isAfter(s) && day.isBefore(e);

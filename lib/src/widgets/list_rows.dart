@@ -174,6 +174,7 @@ class SheenListRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleLeading,
     this.below,
     this.titleWeight,
     this.tone,
@@ -193,6 +194,12 @@ class SheenListRow extends StatelessWidget {
 
   /// A second line under the title.
   final String? subtitle;
+
+  /// A small widget at the start of the [subtitle]'s line, [SheenSpace.xs] before its text and centred on it, such
+  /// as the faces of the people the row names (a `SheenAvatarStack` of 18-point avatars). The subtitle then keeps to
+  /// one line and ends in an ellipsis. Screen readers skip it; say what it shows in the [subtitle] or the
+  /// [semanticLabel].
+  final Widget? subtitleLeading;
 
   /// A widget under the title and [subtitle], at the start and 5 points below them, such as a [SheenStatusPill] that
   /// names the state of what the row shows. On a tappable row a screen reader hears it after the row's label.
@@ -247,6 +254,7 @@ class SheenListRow extends StatelessWidget {
     );
     // A tappable row says its label once; only the below widget keeps its own words, which follow the label.
     Widget quiet(Widget child) => onTap == null ? child : ExcludeSemantics(child: child);
+    final subStyle = t.type.footnote.copyWith(color: t.colors.textSecondary);
     final lines = subtitle == null
         ? Text(title, style: titleStyle)
         : Column(
@@ -254,7 +262,18 @@ class SheenListRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(title, style: titleStyle),
-              Text(subtitle!, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
+              if (subtitleLeading case final lead?)
+                Row(
+                  children: [
+                    ExcludeSemantics(child: lead),
+                    const SizedBox(width: SheenSpace.xs),
+                    Flexible(
+                      child: Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle),
+                    ),
+                  ],
+                )
+              else
+                Text(subtitle!, style: subStyle),
             ],
           );
     Widget row(bool pressed) => LayoutBuilder(

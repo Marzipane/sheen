@@ -87,8 +87,15 @@ const double _actionGap = 18;
 /// The widest an empty state's action grows.
 const double _actionWidth = 280;
 
+/// How much of its tone a toned empty state's circle lays down: warning 16 %, success and danger 14 %.
+double _discTint(SheenTone tone) => tone == SheenTone.warning ? .16 : .14;
+
 /// An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional [action].
 /// [compact] is the small form for sheets and side panes.
+///
+/// With a [tone] the circle is flat instead of glass, and the glyph takes the tone's colour: [SheenTone.info] and
+/// [SheenTone.neutral] on the tonal fill ([SheenColors.fillTonalOnMuted]), the other tones on their own colour at
+/// 14 % (16 % for [SheenTone.warning]), such as a load error in [SheenTone.danger].
 /// ```dart
 /// const SheenEmptyState(icon: SheenIcons.search, title: 'No results', message: 'Try fewer filters.')
 /// ```
@@ -102,6 +109,7 @@ class SheenEmptyState extends StatelessWidget {
     this.message,
     this.compact = false,
     this.action,
+    this.tone,
   });
 
   /// The glyph ([SheenIcons]).
@@ -120,22 +128,38 @@ class SheenEmptyState extends StatelessWidget {
   /// as the state's room allows up to 280 points, and stretched to that width.
   final Widget? action;
 
+  /// What the state means, which draws its circle flat and colours the glyph: the accent for [SheenTone.info], red
+  /// for [SheenTone.danger]. Null keeps the glass circle and the secondary text colour.
+  final SheenTone? tone;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
     final circle = compact ? 52.0 : 72.0;
+    final tone = this.tone;
+    Widget glyph(Color color) => SizedBox.square(
+      dimension: circle,
+      child: Center(
+        child: SheenIcon(icon, size: compact ? 24 : 32, stroke: 2, color: color),
+      ),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SheenGlass(
-          shape: const CircleBorder(),
-          child: SizedBox.square(
-            dimension: circle,
-            child: Center(
-              child: SheenIcon(icon, size: compact ? 24 : 32, stroke: 2, color: t.colors.textSecondary),
+        if (tone == null)
+          SheenGlass(shape: const CircleBorder(), child: glyph(t.colors.textSecondary))
+        else
+          DecoratedBox(
+            key: const ValueKey('sheen-empty-disc'),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: switch (tone) {
+                SheenTone.info || SheenTone.neutral => t.colors.fillTonalOnMuted,
+                _ => tone.color(t.colors).withValues(alpha: _discTint(tone)),
+              },
             ),
+            child: glyph(tone.color(t.colors)),
           ),
-        ),
         SizedBox(height: compact ? 6 : 16),
         Semantics(
           header: true,
