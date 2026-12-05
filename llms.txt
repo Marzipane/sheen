@@ -150,12 +150,12 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenBannerIcon](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerIcon.html): How a SheenActionBanner draws its glyph.
 - [SheenCountdownPill](https://pub.dev/documentation/sheen/latest/sheen/SheenCountdownPill-class.html): A pill counting down time left, such as a hold, an offer or a one-time code: in the warning colour while time remains, red with one pulse in the last two minutes (warnAt), grey at 0:00.
 - [SheenEmptyState](https://pub.dev/documentation/sheen/latest/sheen/SheenEmptyState-class.html): An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional action. compact is the small form for sheets and side panes.
+- [SheenPrimaryPlacement](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryPlacement.html): Where a SheenStatusScreen puts its primary action.
 - [SheenProgressBar](https://pub.dev/documentation/sheen/latest/sheen/SheenProgressBar-class.html): A thin progress bar: a track filled with the accent up to value, from the start edge.
 - [SheenProgressCapsule](https://pub.dev/documentation/sheen/latest/sheen/SheenProgressCapsule-class.html): A wait the user can see, such as "Checking live prices": a glass capsule with a spinner and a label, announced to screen readers as a live region.
 - [SheenProgressRing](https://pub.dev/documentation/sheen/latest/sheen/SheenProgressRing-class.html): A circular progress indicator: an arc in the accent over a faint ring, filled to value.
 - [SheenSkeleton](https://pub.dev/documentation/sheen/latest/sheen/SheenSkeleton-class.html): A placeholder block for content that is loading, swept by a soft highlight every 1.2 seconds; still with Reduce Motion. Without a width it fills the width it is given.
 - [SheenSpinner](https://pub.dev/documentation/sheen/latest/sheen/SheenSpinner-class.html): A ring spinner: a faint track with a bright quarter that turns. Like the system spinner it keeps turning with Reduce Motion, since the turning is the message.
-- [SheenStatusAction](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusAction.html): How a SheenStatusScreen offers its primary action.
 - [SheenStatusHero](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusHero.html): How a SheenStatusScreen draws its glyph, and spaces the title and message under it.
 - [SheenStatusNotice](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusNotice-class.html): A notice in a glass row with a glyph, such as "Payments are temporarily unavailable", with an optional action.
 - [SheenStatusPill](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusPill-class.html): A small capsule that names a state, such as "Confirmed" or "Pending", in the colour of its tone.
@@ -186,7 +186,7 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenSaveButton](https://pub.dev/documentation/sheen/latest/sheen/SheenSaveButton-class.html): A save (heart) button for photos: a clear glass circle with a white heart, filled once saved; size points across with a 44-point hit area. Off a photo (onPhoto false) the heart takes the text colour.
 - [SheenScoreBar](https://pub.dev/documentation/sheen/latest/sheen/SheenScoreBar-class.html): A sub-score: the label and value on one line and a 6-point bar below it, filled to fraction.
 - [SheenStarRating](https://pub.dev/documentation/sheen/latest/sheen/SheenStarRating-class.html): A star class: count filled stars in the rating colour, read as one label.
-- [SheenTileRow](https://pub.dev/documentation/sheen/latest/sheen/SheenTileRow-class.html): The head of a card that names one thing, such as a booking: a glyph tile at the start, as a SheenListRow has, then a caption, the title and a foot line, and an optional widget at the end, such as a SheenStatusPill. All of it centres on the row. A card often holds a SheenButtonRow under it.
+- [SheenTileRow](https://pub.dev/documentation/sheen/latest/sheen/SheenTileRow-class.html): The head of a card that names one thing, such as a booking: a glyph tile at the start, as a SheenListRow has, then a caption, the title and a subtitle line, and an optional trailing widget, such as a SheenStatusPill. All of it centres on the row. A card often holds a SheenButtonRow under it.
 
 ## Layout
 
