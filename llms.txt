@@ -163,6 +163,8 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenSuccessCheck](https://pub.dev/documentation/sheen/latest/sheen/SheenSuccessCheck-class.html): A filled check that springs in once with a success haptic, for a moment worth marking: a booking made, a payment done. With Reduce Motion it fades in instead.
 - [SheenSuggestionCard](https://pub.dev/documentation/sheen/latest/sheen/SheenSuggestionCard-class.html): A way out of an empty state ("Try instead"): a title, an optional line under it and a chevron.
 - [SheenToast](https://pub.dev/documentation/sheen/latest/sheen/SheenToast-class.html): A short message at the top of the screen, above every page, sheet and the keyboard: a glass capsule with a glyph in the colour of its SheenTone.
+- [SheenToastEdge](https://pub.dev/documentation/sheen/latest/sheen/SheenToastEdge.html): How a SheenToast draws its edge.
+- [SheenToastPlacement](https://pub.dev/documentation/sheen/latest/sheen/SheenToastPlacement.html): Where a SheenToast shows.
 - [showSheenAlert](https://pub.dev/documentation/sheen/latest/sheen/showSheenAlert.html): Shows a decision alert on glass and returns true for the primary action, false for the secondary and null when dismissed.
 
 ## Content

@@ -40,6 +40,14 @@ Every new option below defaults to the look a widget had before.
   style and the action give.
 - Accessibility: a disabled `SheenPressable` no longer offers screen readers a tap, and a disabled
   `SheenFloatingButton` or `SheenTextLink` dims to `SheenOpacity.disabled`, as the other buttons do.
+- `SheenToast.show(..., placement:)`: `SheenToastPlacement.belowBar` shows the toast 6 under a `SheenPage`'s bar, so
+  the bar's buttons stay in sight. `SheenToastPlacement.top`, the default, keeps it 8 under the safe area, over the bar.
+- `SheenToast.show(..., edge:)`: `SheenToastEdge.ring` draws a 1.5-point ring of the toast's tone at 60 % inside its
+  edge, such as round a failure. `SheenToastEdge.plain`, the default, keeps the glass edge alone.
+- `SheenPage.barTop` (7) and `SheenPage.barBottom` (51): where the page's bar starts and ends under the safe area.
+  The page reads them, and so does a toast placed under the bar.
+- `SheenCodeField` keeps the bottom bar's height clear under its boxes when it takes focus, as `SheenTextField` does,
+  so with the keyboard up the boxes no longer end under a page's bottom bar.
 
 ## 0.6.14
 
