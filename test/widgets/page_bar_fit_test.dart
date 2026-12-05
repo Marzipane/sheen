@@ -12,7 +12,7 @@ void main() {
     addTearDown(t.view.reset);
   }
 
-  Widget page({FlexFit fit = FlexFit.loose}) => SheenPage(
+  Widget page({SheenBarTitleFit fit = SheenBarTitleFit.text}) => SheenPage(
     barTitle: 'Today',
     barDetail: '9:00 to 12:00',
     barTitleFit: fit,
@@ -25,9 +25,9 @@ void main() {
 
   Rect capsule(WidgetTester t) => t.getRect(find.ancestor(of: find.text('Today'), matching: find.byType(SheenGlass)));
 
-  testWidgets('barTitleFit tight fills the bar between the buttons, 10 from each and 44 high', (t) async {
+  testWidgets('barTitleFit fill fills the bar between the buttons, 10 from each and 44 high', (t) async {
     phone(t);
-    await t.pumpWidget(host(page(fit: FlexFit.tight)));
+    await t.pumpWidget(host(page(fit: SheenBarTitleFit.fill)));
     final back = t.getRect(button(SheenIcons.back));
     final chat = t.getRect(button(SheenIcons.chat));
     final bar = capsule(t);
@@ -41,9 +41,9 @@ void main() {
     expect(t.getCenter(find.text('9:00 to 12:00')).dx, closeTo(bar.center.dx, .01));
   });
 
-  testWidgets('barTitleFit tight keeps its place right to left', (t) async {
+  testWidgets('barTitleFit fill keeps its place right to left', (t) async {
     phone(t);
-    await t.pumpWidget(host(page(fit: FlexFit.tight), direction: TextDirection.rtl));
+    await t.pumpWidget(host(page(fit: SheenBarTitleFit.fill), direction: TextDirection.rtl));
     final back = t.getRect(button(SheenIcons.back));
     final bar = capsule(t);
     expect(back.left - bar.right, 10, reason: 'back sits at the right in Arabic');
@@ -61,7 +61,7 @@ void main() {
 
   testWidgets('without barTitle the fit changes nothing: the large title still fades into the bar', (t) async {
     await t.pumpWidget(
-      host(const SheenPage(title: 'Trips', barTitleFit: FlexFit.tight, children: [SizedBox(height: 20)])),
+      host(const SheenPage(title: 'Trips', barTitleFit: SheenBarTitleFit.fill, children: [SizedBox(height: 20)])),
     );
     expect(find.byKey(const ValueKey('sheen-page-title')), findsOneWidget);
   });
@@ -110,5 +110,39 @@ void main() {
     final title = t.getRect(find.text('Trips').first);
     // the title block keeps 16 under it
     expect(t.getRect(find.byKey(const ValueKey('first'))).top - title.bottom, 16);
+  });
+
+  testWidgets('with aboveTitle the small title shows once the large title has scrolled 44 past its own top', (t) async {
+    phone(t);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    Widget page(Widget? above) => SheenPage(
+      title: 'Ask for the code',
+      controller: scroll,
+      aboveTitle: above,
+      children: const [SizedBox(height: 3000)],
+    );
+    double small() => t.widget<AnimatedOpacity>(find.byKey(const ValueKey('sheen-page-title'))).opacity;
+    Future<void> to(double offset) async {
+      scroll.jumpTo(offset);
+      await t.pumpAndSettle();
+    }
+
+    await t.pumpWidget(host(page(const SizedBox(height: 100))));
+    // the large title starts under the 100-point block and SheenSpace.l: 116 down
+    await to(60);
+    expect(small(), 0, reason: 'the block scrolled away, the large title still shows');
+    await to(116 + 40);
+    expect(small(), 0);
+    await to(116 + 50);
+    expect(small(), 1);
+    await to(0);
+    expect(small(), 0);
+    // the block goes while the page is scrolled: the small title follows without a scroll
+    await to(80);
+    expect(small(), 0);
+    await t.pumpWidget(host(page(null)));
+    await t.pumpAndSettle();
+    expect(small(), 1);
   });
 }
