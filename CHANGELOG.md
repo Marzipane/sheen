@@ -1,3 +1,45 @@
+## 0.6.15
+
+Every new option below defaults to the look a widget had before.
+
+- `SheenListRow.below`: a widget under the title and subtitle, such as a `SheenStatusPill` for the state of what the
+  row shows. It sits at the start, 5 points under the text, and the tile and chevron stay centred on the taller row.
+  On a tappable row a screen reader hears its words after the row's label.
+- `SheenGlyphTile`: the white glyph on a 30-point coloured tile that starts a `SheenListRow`, now a widget of its own.
+- `SheenTileRow`: the head of a card that names one thing, such as a booking. A `SheenGlyphTile`, then a caption
+  (`SheenType.caption`), a title (`SheenType.headline`) and a foot line (`SheenType.footnote`), with an optional widget
+  at the end, such as a status pill, `SheenSpace.m` apart and centred on the row.
+- `SheenButtonRow`: buttons side by side, `SheenSpace.s` apart. Each takes its label's width plus an equal share of
+  what is left, so one button spans the row and two share it by their labels. A button that does not fit moves to a
+  line of its own and spans it. Give it buttons with `expand: true`.
+- `SheenControlSize.button` (48): the height of a secondary button and of a satin primary button beside it, so an app
+  sets a primary button in a `SheenButtonRow` to the others' height without a number of its own.
+- `SheenSectionLabel.actionLabel` and `onAction`: a text link at the end of the label's line, such as "See all 18",
+  in the footnote size, regular weight and the accent text colour, on the label's baseline. Its tap area takes in
+  the space above and below the label, so it reaches 44 points without moving the line.
+- `SheenTextLink.weight` and `SheenTextLink.padding`: a regular-weight link beside small text, and space around the
+  label inside the tap area.
+- `SheenEmptyState.action`: a way out under the text, such as a primary button. It sits 18 points under the text, as
+  wide as the room allows up to 280 points, and stretched to that width.
+- Icon `sofa`: a stroke glyph of a sofa, drawn like the rest of the set.
+- `SheenStatusScreen.hero`: `SheenStatusHero.tile` draws the glyph 44 points on a 96-point tile with 30-point corners,
+  tinted with 12 % of the tone (of the accent for `SheenTone.info`), with 12 points between the tile, the title and the
+  message. `SheenStatusHero.circle`, the default, keeps the 72-point circle.
+- `SheenStatusScreen.action`: `SheenStatusAction.bar` puts the primary action in a `SheenActionBar` that floats at
+  the bottom of the screen, as a `SheenPage` bottom bar, with the content scrolling under it.
+  `SheenStatusScreen.variant` picks the button's look, such as `SheenPrimaryVariant.satin`. `SheenStatusAction.button`,
+  the default, keeps the full-width button at the end of the content.
+- `SheenStatusScreen.aboveIcon`: content at the top of the screen, such as a banner that says the app is offline. It
+  spans the page's side insets, `SheenSpace.l` or more above the glyph.
+- `SheenBannerFill.tinted`: a compact note in the banner's tone, such as an offline warning. The tone at 16 % over the
+  surface, opaque and flat, with 16-point corners, 14 at the sides and 10 above and below, the glyph 10 from the text,
+  and a 14-point title over a 12.5-point message.
+- `SheenActionBanner.align`: `SheenBannerAlign.center` centres the glyph and the link on the text, such as on an alert
+  with a flat glyph and no action. `SheenBannerAlign.top` sets them level with the title. Null keeps the look the glyph
+  style and the action give.
+- Accessibility: a disabled `SheenPressable` no longer offers screen readers a tap, and a disabled
+  `SheenFloatingButton` or `SheenTextLink` dims to `SheenOpacity.disabled`, as the other buttons do.
+
 ## 0.6.14
 
 Every new option below defaults to the look a widget had before.
