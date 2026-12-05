@@ -225,7 +225,7 @@ class _SheenMenu<T> extends StatelessWidget {
     final t = context.sheen;
     final color = item.destructive ? t.colors.danger : t.colors.text;
     return Opacity(
-      opacity: item.enabled ? 1 : .4,
+      opacity: item.enabled ? 1 : SheenOpacity.disabled,
       child: SheenPressable(
         pressedScale: 1,
         onTap: item.enabled
