@@ -87,8 +87,8 @@ const double _actionGap = 18;
 /// The widest an empty state's action grows.
 const double _actionWidth = 280;
 
-/// How much of its tone a toned empty state's circle lays down: warning 16 %, success and danger 14 %.
-double _discTint(SheenTone tone) => tone == SheenTone.warning ? .16 : .14;
+/// How much of its tone a toned empty state's circle lays down: 14 % for success and danger, 16 % for warning.
+const double _discTint = .14, _discTintWarning = .16;
 
 /// An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional [action].
 /// [compact] is the small form for sheets and side panes.
@@ -155,7 +155,7 @@ class SheenEmptyState extends StatelessWidget {
               shape: BoxShape.circle,
               color: switch (tone) {
                 SheenTone.info || SheenTone.neutral => t.colors.fillTonalOnMuted,
-                _ => tone.color(t.colors).withValues(alpha: _discTint(tone)),
+                _ => tone.color(t.colors).withValues(alpha: tone == SheenTone.warning ? _discTintWarning : _discTint),
               },
             ),
             child: glyph(tone.color(t.colors)),

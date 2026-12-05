@@ -43,7 +43,7 @@ class SheenChip extends StatelessWidget {
   /// A glyph after the label (e.g. a filled star for "3 ★").
   final String? trailingIcon;
 
-  /// A number after the label, such as how many results the chip leads to ("Home cleaning 10"): [SheenSpace.s]
+  /// A number after the label, such as how many results the chip leads to ("Free parking 10"): [SheenSpace.s]
   /// after it, in [SheenType.caption]'s size, the medium weight, tabular figures and the label's colour at 65 %. A
   /// screen reader hears it after the label.
   final String? count;
@@ -131,8 +131,10 @@ const double _tagText = 13.5;
 /// the accent at 10 % over the surface with a hairline ring of it at 28 %, the label in the accent text colour at 13.5
 /// points, and a 22-point round remove button at the end.
 ///
-/// Only the remove button acts. A screen reader hears the label, then the button as [removeLabel], such as "Remove
-/// this filter".
+/// Only the remove button acts. Its tap area is [SheenSpace.hit] square, the size [SheenPressable] gives other
+/// controls: it spans the tag's last 44 points, over the button, the end padding and the end of the label, so the tag
+/// takes a box 44 high and draws in the middle of it. A screen reader hears the label, then the button as
+/// [removeLabel], such as "Remove this filter".
 ///
 /// ```dart
 /// SheenFilterTag(label: 'Maria', removeLabel: 'Remove this filter', onRemove: () => drop(maria))
@@ -156,7 +158,7 @@ class SheenFilterTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final accent = t.colors.accent;
-    return Container(
+    final tag = Container(
       height: _tagHeight,
       padding: const EdgeInsetsDirectional.only(start: SheenSpace.m),
       decoration: ShapeDecoration(
@@ -185,31 +187,59 @@ class SheenFilterTag extends StatelessWidget {
                   .copyWith(fontWeight: SheenWeight.semibold, color: t.colors.accentText, height: 1),
             ),
           ),
-          const SizedBox(width: _tagGap),
-          Opacity(
-            opacity: onRemove == null ? SheenOpacity.disabled : 1,
-            // the tap area takes the tag's height and its end padding, more than the 22-point button it draws
-            child: SheenPressable(
-              key: const ValueKey('sheen-filter-tag-remove'),
-              onTap: onRemove,
-              semanticLabel: removeLabel,
-              minSize: 0,
-              child: SizedBox(
-                width: _tagRemove + SheenSpace.xs,
-                height: _tagHeight,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
+          // the room of the remove button, which the tap area below draws
+          const SizedBox(width: _tagGap + _tagRemove + SheenSpace.xs),
+        ],
+      ),
+    );
+    // The box is SheenSpace.hit high, so the remove button gets the 44 × 44 tap area SheenPressable gives other
+    // controls. The tap area spans the tag's last 44 points, over the button, the end padding and the label's end, and
+    // the tag draws 30 high in the middle. A wider box than the tag keeps the tag at its start, the button on it.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: SheenSpace.hit),
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            tag,
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: 0,
+              child: Opacity(
+                opacity: onRemove == null ? SheenOpacity.disabled : 1,
+                child: SheenPressable(
+                  key: const ValueKey('sheen-filter-tag-remove'),
+                  onTap: onRemove,
+                  semanticLabel: removeLabel,
                   child: SizedBox.square(
-                    dimension: _tagRemove,
-                    child: Center(
-                      child: SheenIcon(SheenIcons.close, size: _tagGlyph, stroke: 2.4, color: t.colors.textSecondary),
+                    dimension: SheenSpace.hit,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: SheenSpace.xs),
+                        child: SizedBox.square(
+                          dimension: _tagRemove,
+                          child: Center(
+                            child: SheenIcon(
+                              SheenIcons.close,
+                              size: _tagGlyph,
+                              stroke: 2.4,
+                              color: t.colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -4,14 +4,16 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import 'grabber.dart';
+
 /// The dim behind a confirm sheet: black at 35 %, the shadow colour sheen lays over photos.
 const Color _dim = SheenOnPhoto.shadow;
 
-/// How dark the confirm sheet's shadow is.
-const double _shadowAlpha = .18;
+/// The confirm sheet's shadow: how dark it is, how far up it is cast and how soft it is.
+const double _shadowAlpha = .18, _shadowRise = 8, _shadowBlur = 30;
 
-/// The confirm sheet's grabber: its size, corner radius and the space under it.
-const double _grabberWidth = 36, _grabberHeight = 5, _grabberRadius = 3, _grabberGap = 4;
+/// The space under the confirm sheet's grabber.
+const double _grabberGap = 4;
 
 /// The space above the grabber, at the sides, and between the title, the message and the buttons.
 const double _top = 14, _side = SheenSpace.xl, _gap = 10;
@@ -26,23 +28,23 @@ const double _messageBottom = SheenSpace.s;
 final List<BoxShadow> _shadow = [
   BoxShadow(
     color: SheenOnPhoto.shadow.withValues(alpha: _shadowAlpha),
-    offset: const Offset(0, -8),
-    blurRadius: 30,
+    offset: const Offset(0, -_shadowRise),
+    blurRadius: _shadowBlur,
   ),
 ];
 
-/// Shows a sheet that asks before an action, such as "Finish this job?", and returns true for the primary action,
+/// Shows a sheet that asks before an action, such as "Publish this post?", and returns true for the primary action,
 /// false for the secondary one and null when it is dismissed (a tap on the dim, or the back button).
 ///
 /// The sheet rises from the bottom with a grabber, a centred [title] and [message], and two buttons that span it, the
 /// primary over the secondary. It keeps the theme of the screen that opens it; with Reduce Motion it fades in.
 ///
 /// ```dart
-/// final finish = await showSheenConfirmSheet(
+/// final publish = await showSheenConfirmSheet(
 ///   context: context,
-///   title: 'Finish this job?',
-///   message: 'The client is asked to rate the visit.',
-///   primaryLabel: 'Finish job',
+///   title: 'Publish this post?',
+///   message: 'Everyone who follows you will see it.',
+///   primaryLabel: 'Publish',
 ///   secondaryLabel: 'Not now',
 /// );
 /// ```
@@ -94,10 +96,10 @@ Future<bool?> showSheenConfirmSheet({
 }
 
 /// The sheet that [showSheenConfirmSheet] shows, for apps that present it themselves: on [SheenColors.sheet] with
-/// [SheenRadius.sheet] top corners, a grabber, the [title] in [SheenType.title] and the [message] in the secondary
-/// text colour, both centred, then a primary button over a secondary one, each [SheenControlSize.button] high and
-/// [SheenSpace.s] apart. 14 above the grabber, 20 at the sides, and under the buttons the screen's bottom inset (20 at
-/// least). At most [SheenLayout.sheet] wide.
+/// [SheenRadius.sheet] top corners, the grabber of a [SheenSheetBody], the [title] in [SheenType.title] and the
+/// [message] in the secondary text colour, both centred, then a primary button over a secondary one, each
+/// [SheenControlSize.button] high and [SheenSpace.s] apart. 14 above the grabber, 20 at the sides, and under the
+/// buttons the screen's bottom inset (20 at least). At most [SheenLayout.sheet] wide.
 ///
 /// {@category Sheets}
 class SheenConfirmSheetBody extends StatelessWidget {
@@ -112,7 +114,7 @@ class SheenConfirmSheetBody extends StatelessWidget {
     this.message,
   });
 
-  /// The question, such as "Finish this job?".
+  /// The question, such as "Publish this post?".
   final String title;
 
   /// What the action does, under the title.
@@ -155,16 +157,7 @@ class SheenConfirmSheetBody extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(
-                    child: Container(
-                      width: _grabberWidth,
-                      height: _grabberHeight,
-                      decoration: BoxDecoration(
-                        color: t.colors.track,
-                        borderRadius: BorderRadius.circular(_grabberRadius),
-                      ),
-                    ),
-                  ),
+                  const Center(child: SheenGrabber()),
                   const SizedBox(height: _grabberGap + _gap),
                   Semantics(
                     header: true,

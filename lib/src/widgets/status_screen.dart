@@ -46,13 +46,19 @@ enum SheenStatusPlacement {
   /// A little above the middle of the screen: the spare height goes two parts above the content and three below it.
   centered,
 
-  /// At the top of the screen, [SheenSpace.xxl] under its top inset or under the content above the glyph
-  /// ([SheenStatusScreen.aboveIcon]), with the spare height between the content and the actions.
+  /// At the top of the screen, with the spare height between the content and the actions. The glyph sits
+  /// [SheenSpace.xxl] (24) under the screen's own 24-point top padding, so 48 under the top inset. With
+  /// [SheenStatusScreen.aboveIcon] it sits 24 under the [SheenSpace.l] gap that follows that content, so 40 under the
+  /// content itself.
   top,
 }
 
 /// The space between a [SheenStatusScreen]'s message and its details, unless [SheenStatusScreen.detailsGap] says.
 const double _detailsGap = 18;
+
+/// The space a [SheenStatusPlacement.top] screen adds over its glyph: under the screen's top padding, or under the
+/// gap that follows [SheenStatusScreen.aboveIcon].
+const double _topGap = SheenSpace.xxl;
 
 /// A whole screen that explains a state the app is in: offline, under maintenance, an update needed, a section
 /// closed, a booking confirmed.
@@ -276,7 +282,7 @@ class SheenStatusScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ?above,
-                    const SizedBox(height: SheenSpace.xxl),
+                    const SizedBox(height: _topGap),
                     content,
                   ],
                 ),

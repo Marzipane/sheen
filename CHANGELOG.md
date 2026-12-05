@@ -10,7 +10,8 @@ Changed.
   across and down, without scrolling. `SheenChipLayout.scroll`, the default, keeps one line that scrolls sideways.
 - `SheenFilterTag`: a filter that is on, such as "Maria ×" over a filtered list. It is 30 high, the accent at 10 %
   over the surface with a ring of it at 28 %, a 13.5-point semibold label in the accent text colour and a remove
-  button at the end. Only the button acts, and a screen reader hears it as its own `removeLabel`.
+  button at the end. Only the button acts, and a screen reader hears it as its own `removeLabel`. Its tap area is
+  `SheenSpace.hit` square over the tag's last 44 points, so the tag takes a box 44 high and draws in the middle of it.
 - `SheenSheetBody.footerButtons`: buttons at the foot of a sheet, such as Clear all and Show 9 results. They share
   the width equally, 10 apart, 12 under the content and clear of the home indicator (24 at least). A label that does
   not fit its share puts each button on a line of its own.
@@ -20,9 +21,9 @@ Changed.
   out; the sheet still closes when dragged down or from the dim, and a screen reader closes it from the grabber.
   `SheenSheetTitleAlign.start` sets the title and its line at the start, 16 from the sheet's edge without a close
   button.
-- `showSheenConfirmSheet` and `SheenConfirmSheetBody`: a sheet that asks before an action. A grabber, a centred title and
-  message, then a primary button over a secondary one, both 48 high and spanning the sheet. It returns true, false,
-  or null when you dismiss it.
+- `showSheenConfirmSheet` and `SheenConfirmSheetBody`: a sheet that asks before an action. The grabber of
+  `SheenSheetBody`, a centred title and message, then a primary button over a secondary one, both 48 high and spanning
+  the sheet. It returns true, false, or null when you dismiss it.
 - `SheenListRow.subtitleLeading`: a small widget at the start of the subtitle's line, 4 before its text, such as the
   faces of the people a row names. The subtitle then keeps to one line.
 - `SheenDateRangePicker.firstDay` and `SheenDateRangeCalendar.firstDay`: the first day you can pick, such as six
@@ -37,9 +38,10 @@ Changed.
   state under a row of tabs. A taller block follows the children and scrolls with them.
 - `SheenStatusPill.size`: `SheenPillSize.medium` draws the pill 26 high with a 13-point bold label, 10 at the sides
   and the tone at 16 %. `SheenPillSize.small` keeps the 12-point pill.
-- `SheenStatusScreen.placement`: `SheenStatusPlacement.top` sets the glyph 24 under the top inset, or 24 under the
-  content above it, with the spare height between the content and the actions. `SheenStatusScreen.detailsGap` sets
-  the space between the message and the details, 18 by default.
+- `SheenStatusScreen.placement`: `SheenStatusPlacement.top` sets the glyph 24 under the screen's 24-point top padding
+  (48 under the top inset), or 24 under the 16-point gap that follows `aboveIcon` (40 under that content), with the
+  spare height between the content and the actions. `SheenStatusScreen.detailsGap` sets the space between the message
+  and the details, 18 by default.
 - `SheenToast.show(..., width:)`: `SheenToastWidth.fill` spans the toast across the page, 16 from each side, as a card
   with 18-point corners, 12 above and below and 14 at the sides. `SheenToastWidth.content` keeps the capsule.
 - `SheenKeyValueCard.look`: `SheenKeyValueLook.tight` sets the card with 24-point corners, 14 at the sides and 12 above
@@ -55,7 +57,10 @@ Changed.
 
 - A tab's badge fills with the new `SheenColors.badge`: the danger colour where white figures read on it at 4.5:1,
   else a deeper red (#D93036). In the dark theme that replaces the danger text colour, which white figures read on at
-  2.5:1. The light theme keeps its red, and the figures stay white.
+  2.5:1. The light theme keeps its red.
+- A tab badge's figures take the on-colour of the badge's fill (`SheenColors.onColorFor`) instead of `onAccent`, which
+  gives white on both reds. With a light accent, whose `onAccent` is near-black, the figures turn from near-black to
+  white. With an accent whose `onAccent` is white, they stay as they were.
 - A disabled `SheenSwitch` and `SheenCheck` dim to `SheenOpacity.disabled` (.4) instead of .5, as the other controls
   do.
 - `SheenToast` draws its glyph, message and action above the glass, so the glass highlight no longer greys the first

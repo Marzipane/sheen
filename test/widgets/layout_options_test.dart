@@ -155,7 +155,7 @@ void main() {
       expect(tile(t).top, greaterThan(47 + 24 + 24 + 50));
     });
 
-    testWidgets('top sets the tile 24 under the top inset', (t) async {
+    testWidgets('top sets the tile 24 under the screen\'s 24-point top padding, 48 under the top inset', (t) async {
       phone(t);
       await t.pumpWidget(screen(placement: SheenStatusPlacement.top));
       expect(tile(t).top, 47 + 24 + SheenSpace.xxl);
@@ -163,7 +163,9 @@ void main() {
       expect(t.getRect(find.byType(SheenPrimaryButton)).bottom, 844 - 34 - SheenSpace.l);
     });
 
-    testWidgets('top with content above the glyph sets the tile 40 under it', (t) async {
+    testWidgets('top with content above the glyph sets the tile 24 under the 16-point gap after it, 40 under it', (
+      t,
+    ) async {
       phone(t);
       await t.pumpWidget(
         screen(

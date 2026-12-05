@@ -124,10 +124,9 @@ void main() {
       for (final b in Brightness.values) {
         await t.pumpWidget(tag(onRemove: () {}, b: b));
         final c = b == Brightness.light ? SheenColors.light() : SheenColors.dark();
-        expect(t.getSize(find.byType(SheenFilterTag)).height, 30);
-        final box = t.widget<Container>(
-          find.descendant(of: find.byType(SheenFilterTag), matching: find.byType(Container)).first,
-        );
+        final drawn = find.descendant(of: find.byType(SheenFilterTag), matching: find.byType(Container)).first;
+        expect(t.getSize(drawn).height, 30);
+        final box = t.widget<Container>(drawn);
         final fill = box.decoration! as ShapeDecoration;
         expect(fill.color, Color.alphaBlend(c.accent.withValues(alpha: .10), c.surface), reason: '$b');
         final ring = box.foregroundDecoration! as ShapeDecoration;
@@ -158,6 +157,42 @@ void main() {
       final rtl = t.getRect(find.byType(SheenFilterTag));
       expect(rtl.right - t.getRect(find.text('Maria')).right, 12);
       expect(t.getRect(find.byKey(const ValueKey('sheen-filter-tag-remove'))).left, rtl.left);
+    });
+
+    testWidgets('the remove button takes a 44 × 44 tap area at the tag\'s end; the tag draws as before', (t) async {
+      var removed = 0;
+      await t.pumpWidget(tag(onRemove: () => removed++));
+      final remove = find.byKey(const ValueKey('sheen-filter-tag-remove'));
+      final area = t.getRect(remove);
+      final drawn = t.getRect(find.descendant(of: find.byType(SheenFilterTag), matching: find.byType(Container)).first);
+      expect(area.size, const Size.square(SheenSpace.hit));
+      expect(area.right, drawn.right);
+      expect(area.center.dy, drawn.center.dy);
+      expect(t.getSize(find.byType(SheenFilterTag)).height, SheenSpace.hit);
+      // the drawn button: 22 square, 4 from the tag's end and 2 after the label, its glyph in the middle
+      expect(t.getRect(find.text('Maria')).right, drawn.right - SheenSpace.xs - 22 - 2);
+      final glyph = t.getRect(find.descendant(of: remove, matching: find.byType(SheenIcon)));
+      expect(glyph.center.dx, moreOrLessEquals(drawn.right - SheenSpace.xs - 11, epsilon: .01));
+      expect(glyph.center.dy, moreOrLessEquals(drawn.center.dy, epsilon: .01));
+      // the corners of the tap area lie outside the drawn tag, and a tap there removes the filter
+      expect(drawn.contains(area.topLeft + const Offset(1, 1)), isFalse);
+      await t.tapAt(area.topLeft + const Offset(1, 1));
+      await t.tapAt(area.bottomRight - const Offset(1, 1));
+      expect(removed, 2);
+    });
+
+    testWidgets('in a box wider than the tag the button stays on the tag', (t) async {
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 300,
+            child: SheenFilterTag(label: 'Maria', removeLabel: 'Remove this filter', onRemove: () {}),
+          ),
+        ),
+      );
+      final drawn = t.getRect(find.descendant(of: find.byType(SheenFilterTag), matching: find.byType(Container)).first);
+      expect(drawn.width, lessThan(300));
+      expect(t.getRect(find.byKey(const ValueKey('sheen-filter-tag-remove'))).right, drawn.right);
     });
 
     testWidgets('a screen reader hears the label and a button with its own label', (t) async {

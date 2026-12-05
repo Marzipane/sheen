@@ -716,7 +716,7 @@ Widget _face(
               badge,
               style: t.type
                   .sized(t.type.caption, 11)
-                  .copyWith(fontWeight: FontWeight.w700, color: SheenOnPhoto.text, height: 1),
+                  .copyWith(fontWeight: FontWeight.w700, color: SheenColors.onColorFor(t.colors.badge), height: 1),
             ),
           ),
         ),

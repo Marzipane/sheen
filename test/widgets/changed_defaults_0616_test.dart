@@ -48,6 +48,48 @@ void main() {
     }
   });
 
+  testWidgets('a tab badge takes its figures from its fill: white on both reds, whatever the accent', (t) async {
+    // 0.6.15 drew the figures in onAccent. Deep orange accents, whose onAccent is white, keep those figures; a light
+    // yellow accent, whose onAccent is near-black, now gets white figures too.
+    const white = Color(0xFFFFFFFF), nearBlack = Color(0xFF101318);
+    // (theme, accent, the onAccent 0.6.15 drew the figures in)
+    const cases = [
+      (Brightness.light, Color(0xFFB8520F), white),
+      (Brightness.light, Color(0xFFFFD60A), nearBlack),
+      (Brightness.dark, Color(0xFFC2570C), white),
+      (Brightness.dark, Color(0xFFFFD60A), nearBlack),
+    ];
+    for (final (b, accent, before) in cases) {
+      final theme = b == Brightness.light ? SheenThemeData.light(accent: accent) : SheenThemeData.dark(accent: accent);
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 390,
+            child: SheenTabBar(
+              items: const [
+                SheenTabItem(icon: SheenIcons.home, label: 'Home'),
+                SheenTabItem(icon: SheenIcons.calendar, label: 'Bookings', badge: '3'),
+              ],
+              index: 0,
+              onSelect: (_) {},
+              onSearch: () {},
+            ),
+          ),
+          brightness: b,
+          theme: theme,
+        ),
+      );
+      final fill = badgeFill(t, '3');
+      final text = t.widget<Text>(find.text('3').first).style!.color!;
+      final why = '$b, $accent';
+      expect(theme.colors.onAccent, before, reason: why);
+      expect(fill, b == Brightness.light ? theme.colors.danger : const Color(0xFFD93036), reason: why);
+      expect(text, SheenColors.onColorFor(fill), reason: why);
+      expect(text, white, reason: why);
+      if (before == white) expect(text, theme.colors.onAccent, reason: '$why: the same figures as 0.6.15');
+    }
+  });
+
   testWidgets('a disabled switch and check dim to SheenOpacity.disabled, as every other control', (t) async {
     await t.pumpWidget(
       host(

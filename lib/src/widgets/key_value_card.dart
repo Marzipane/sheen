@@ -34,12 +34,15 @@ enum SheenKeyValueLook {
 
   /// The tight card of sheen's web pages: [SheenRadius.card] corners and [SheenCardInset.tight] (14 at the sides, 12
   /// above and below), [SheenType.subhead]'s 15-point text with the values semibold, rows 11 above and below, and
-  /// 1-point lines. For a short summary, such as the payment of a job.
+  /// 1-point lines. For a short summary, such as the totals of a receipt.
   tight,
 }
 
 /// The space above and below a [SheenKeyValueLook.tight] row's text.
 const double _tightRow = 11;
+
+/// The width of the line between [SheenKeyValueLook.tight] rows.
+const double _tightLine = 1;
 
 /// A card of label and value rows with hairlines between them, such as a booking's details or a receipt.
 ///
@@ -101,7 +104,7 @@ class SheenKeyValueCard extends StatelessWidget {
                       border: i == 0
                           ? null
                           : Border(
-                              top: BorderSide(color: t.colors.separator, width: tight ? 1 : .5),
+                              top: BorderSide(color: t.colors.separator, width: tight ? _tightLine : .5),
                             ),
                     ),
                     child: SheenPressable(

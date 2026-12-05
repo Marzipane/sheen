@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
+import 'package:sheen/src/widgets/grabber.dart';
 
 import '../helpers.dart';
 
@@ -10,7 +11,7 @@ Future<void> open(
   List<bool?> answers, {
   Brightness brightness = Brightness.light,
   TextDirection direction = TextDirection.ltr,
-  String? message = 'The client is asked to rate the visit.',
+  String? message = 'Everyone who follows you will see it.',
   double bottom = 34,
 }) async {
   t.view
@@ -25,9 +26,9 @@ Future<void> open(
           onTap: () async => answers.add(
             await showSheenConfirmSheet(
               context: c,
-              title: 'Finish this job?',
+              title: 'Publish this post?',
               message: message,
-              primaryLabel: 'Finish job',
+              primaryLabel: 'Publish',
               secondaryLabel: 'Not now',
             ),
           ),
@@ -46,7 +47,7 @@ void main() {
   testWidgets('the primary action answers true, the secondary false, a tap on the dim null', (t) async {
     final answers = <bool?>[];
     await open(t, answers);
-    await t.tap(find.text('Finish job'));
+    await t.tap(find.text('Publish'));
     await t.pumpAndSettle();
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
@@ -65,8 +66,8 @@ void main() {
     final sheet = t.getRect(find.byType(SheenConfirmSheetBody));
     expect(sheet.bottom, 844);
     expect(sheet.width, 390);
-    final title = t.getRect(find.text('Finish this job?'));
-    final message = t.getRect(find.text('The client is asked to rate the visit.'));
+    final title = t.getRect(find.text('Publish this post?'));
+    final message = t.getRect(find.text('Everyone who follows you will see it.'));
     final primary = t.getRect(find.byType(SheenPrimaryButton));
     final secondary = t.getRect(find.byType(SheenSecondaryButton));
     expect(title.center.dx, moreOrLessEquals(195, epsilon: .5));
@@ -80,12 +81,12 @@ void main() {
     expect(secondary.top - primary.bottom, SheenSpace.s);
     expect(secondary.width, primary.width);
     expect(sheet.bottom - secondary.bottom, 34);
-    expect(t.widget<Text>(find.text('Finish this job?')).style!.fontSize, 22);
+    expect(t.widget<Text>(find.text('Publish this post?')).style!.fontSize, 22);
   });
 
   testWidgets('without a message the buttons sit 10 under the title; with no bottom inset 20 under them', (t) async {
     await open(t, [], message: null, bottom: 0);
-    final title = t.getRect(find.text('Finish this job?'));
+    final title = t.getRect(find.text('Publish this post?'));
     final primary = t.getRect(find.byType(SheenPrimaryButton));
     expect(primary.top - title.bottom, 10);
     expect(844 - t.getRect(find.byType(SheenSecondaryButton)).bottom, 20);
@@ -104,6 +105,32 @@ void main() {
       await t.tap(find.text('Not now'));
       await t.pumpAndSettle();
     }
+  });
+
+  testWidgets('it draws the grabber of SheenSheetBody: 36 × 5, the tertiary text colour at 60 %', (t) async {
+    for (final b in Brightness.values) {
+      await open(t, [], brightness: b);
+      final c = b == Brightness.light ? SheenColors.light() : SheenColors.dark();
+      final grabber = find.descendant(of: find.byType(SheenConfirmSheetBody), matching: find.byType(SheenGrabber));
+      expect(grabber, findsOneWidget);
+      expect(t.getSize(grabber), const Size(36, 5));
+      final bar = t.widget<Container>(find.descendant(of: grabber, matching: find.byType(Container)));
+      final d = bar.decoration! as BoxDecoration;
+      expect(d.color, c.textTertiary.withValues(alpha: .6), reason: '$b');
+      expect(d.borderRadius, BorderRadius.circular(3));
+      await t.tap(find.text('Not now'));
+      await t.pumpAndSettle();
+    }
+    await t.pumpWidget(
+      host(
+        SizedBox(
+          width: 390,
+          height: 400,
+          child: SheenSheetBody(title: 'Sort by', onCancel: () {}, child: const SizedBox()),
+        ),
+      ),
+    );
+    expect(find.descendant(of: find.byType(SheenSheetBody), matching: find.byType(SheenGrabber)), findsOneWidget);
   });
 
   testWidgets('it keeps to a readable width on a wide window', (t) async {

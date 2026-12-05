@@ -7,6 +7,7 @@ import 'package:sheen/sheen.dart';
 
 import '../foundation/material_bridge.dart';
 import '../glass/painters.dart';
+import 'grabber.dart';
 
 /// Opens a sheet with a header: a grabber, a close button, the [title] and, when [doneLabel] is given, a prominent
 /// Done button. It has two heights (detents), [medium] and [large] (fractions of the screen), snaps between them
@@ -262,7 +263,7 @@ class SheenNested extends InheritedWidget {
   bool updateShouldNotify(SheenNested oldWidget) => false;
 }
 
-const double _grabberTop = 6, _grabberRadius = 3, _headerTop = 5;
+const double _grabberTop = 6, _headerTop = 5;
 
 // the width of the close button, kept on the other side so the title stays centred
 const double _headerButton = 44;
@@ -380,14 +381,7 @@ class SheenSheetBody extends StatelessWidget {
                   // without a close button the grabber is how a screen reader closes the sheet
                   button: close == SheenSheetClose.none ? true : null,
                   onTap: close == SheenSheetClose.none ? onCancel : null,
-                  child: Container(
-                    width: 36,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: t.colors.textTertiary.withValues(alpha: .6),
-                      borderRadius: BorderRadius.circular(_grabberRadius),
-                    ),
-                  ),
+                  child: const SheenGrabber(),
                 ),
                 // Text can make the header tall on a short sheet: it takes half at most and only the text scrolls, so the body and
                 // the buttons stay.
