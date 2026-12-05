@@ -1,3 +1,67 @@
+## 0.6.16
+
+Every new option below defaults to the look a widget had before. The changes to existing looks are listed under
+Changed.
+
+- `SheenChip.count`: a number after the label, such as how many results a filter option leads to. It sits 8 after
+  the label in the caption size, medium weight and tabular figures, in the label's colour at 65 %. A screen reader
+  hears it after the label.
+- `SheenChipRow.layout`: `SheenChipLayout.wrap` lays the chips out on as many lines as they need, `spacing` apart
+  across and down, without scrolling. `SheenChipLayout.scroll`, the default, keeps one line that scrolls sideways.
+- `SheenFilterTag`: a filter that is on, such as "Maria ×" over a filtered list. It is 30 high, the accent at 10 %
+  over the surface with a ring of it at 28 %, a 13.5-point semibold label in the accent text colour and a remove
+  button at the end. Only the button acts, and a screen reader hears it as its own `removeLabel`.
+- `SheenSheetBody.footerButtons`: buttons at the foot of a sheet, such as Clear all and Show 9 results. They share
+  the width equally, 10 apart, 12 under the content and clear of the home indicator (24 at least). A label that does
+  not fit its share puts each button on a line of its own.
+- `SheenButtonRow.widths` and `spacing`: `SheenButtonWidths.equal` gives each button the same width.
+  `SheenButtonWidths.label`, the default, shares the row by the labels, `SheenSpace.s` apart.
+- `showSheenSheet` and `SheenSheetBody` take `close` and `titleAlign`. `SheenSheetClose.none` leaves the close button
+  out; the sheet still closes when dragged down or from the dim, and a screen reader closes it from the grabber.
+  `SheenSheetTitleAlign.start` sets the title and its line at the start, 16 from the sheet's edge without a close
+  button.
+- `showSheenConfirmSheet` and `SheenConfirmSheet`: a sheet that asks before an action. A grabber, a centred title and
+  message, then a primary button over a secondary one, both 48 high and spanning the sheet. It returns true, false,
+  or null when you dismiss it.
+- `SheenListRow.subtitleLeading`: a small widget at the start of the subtitle's line, 4 before its text, such as the
+  faces of the people a row names. The subtitle then keeps to one line.
+- `SheenDateRangePicker.firstDay` and `SheenDateRangeCalendar.firstDay`: the first day you can pick, such as six
+  months back for a range in the past. Today stays the first day when you leave it out.
+- `SheenEmptyState.tone`: a flat circle instead of glass, with the glyph in the tone's colour. `SheenTone.info` draws
+  the tonal fill with the glyph in the accent text colour; `SheenTone.danger` draws red at 14 %, `SheenTone.warning`
+  at 16 %.
+- `SheenButtonSize.small` on `SheenPrimaryButton.size` and `SheenSecondaryButton.size`: a 40-point capsule
+  (`SheenControlSize.buttonSmall`) with 16 at the sides (`SheenButtonInset.small`) and a 14.5-point label, such as
+  Retry under an error.
+- `SheenPage.centered`: a block after the children, centred in the height they leave, such as an empty or error
+  state under a row of tabs. A taller block follows the children and scrolls with them.
+- `SheenStatusPill.size`: `SheenPillSize.medium` draws the pill 26 high with a 13-point bold label, 10 at the sides
+  and the tone at 16 %. `SheenPillSize.small` keeps the 12-point pill.
+- `SheenStatusScreen.placement`: `SheenStatusPlacement.top` sets the glyph 24 under the top inset, or 24 under the
+  content above it, with the spare height between the content and the actions. `SheenStatusScreen.detailsGap` sets
+  the space between the message and the details, 18 by default.
+- `SheenToast.show(..., width:)`: `SheenToastWidth.fill` spans the toast across the page, 16 from each side, as a card
+  with 18-point corners, 12 above and below and 14 at the sides. `SheenToastWidth.content` keeps the capsule.
+- `SheenKeyValueCard.look`: `SheenKeyValueLook.tight` sets the card with 24-point corners, 14 at the sides and 12 above
+  and below, rows 11 above and below, 15-point text with semibold values and 1-point lines.
+- `SheenTabShell`: the current tab's page under a floating tab bar. The bar floats 16 from the sides and 8 above the
+  bottom inset, and the page's `MediaQuery` padding gains the bar's height and those 8, so a `SheenPage` keeps its
+  last rows and its bottom bar clear of the tab bar.
+- Icon `camera`: a stroke glyph of a camera, drawn like the rest of the set.
+- `SheenCodeField` counts the boxes' height under the caret line in its scroll padding. With the keyboard up, the whole
+  boxes now come clear of a page's bottom bar, where 0.6.15 left their lower part under it.
+
+### Changed
+
+- A tab's badge in the dark theme fills with a deeper red (#D93036) instead of the danger text colour, which white
+  figures read on at 2.5:1. The light theme keeps its red, and the figures stay white.
+- A disabled `SheenSwitch` and `SheenCheck` dim to `SheenOpacity.disabled` (.4) instead of .5, as the other controls
+  do.
+- `SheenToast` draws its glyph, message and action above the glass, so the glass highlight no longer greys the first
+  line of a toast whose action sits under its message.
+- `SheenBannerFill.tinted` sets its title and message at a 1.5 line height, as sheen's web pages set the note.
+- A `SheenChip` says its label once: the chip's visible words no longer repeat after its label for a screen reader.
+
 ## 0.6.15
 
 Every new option below defaults to the look a widget had before.

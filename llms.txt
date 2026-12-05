@@ -66,6 +66,8 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 - [SheenButtonGroup](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroup-class.html): Related toolbar buttons sharing one glass capsule, such as Share and Save (Apple's guidelines: group related items).
 - [SheenButtonGroupItem](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroupItem-class.html): One button of a SheenButtonGroup.
 - [SheenButtonRow](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonRow-class.html): Buttons side by side across the width they are given, SheenSpace.s apart, as the actions under a card.
+- [SheenButtonSize](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonSize.html): The size of a SheenPrimaryButton or SheenSecondaryButton.
+- [SheenButtonWidths](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonWidths.html): How a SheenButtonRow shares a line among its buttons.
 - [SheenFloatingButton](https://pub.dev/documentation/sheen/latest/sheen/SheenFloatingButton-class.html): A glass capsule that floats over content, such as a Map button over a list.
 - [SheenIconButton](https://pub.dev/documentation/sheen/latest/sheen/SheenIconButton-class.html): A 44-point glass circle with one glyph.
 - [SheenPrimaryButton](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryButton-class.html): The one prominent action of a view: a capsule of accent-tinted glass with a SheenColors.onAccent label.
@@ -84,6 +86,7 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 - [SheenTabAccessory](https://pub.dev/documentation/sheen/latest/sheen/SheenTabAccessory-class.html): The accessory of a minimized SheenTabBar: a thumbnail, a title and subtitle and a trailing value, such as a playing track or an item on hold with its countdown.
 - [SheenTabBar](https://pub.dev/documentation/sheen/latest/sheen/SheenTabBar-class.html): The floating tab bar of iOS 26 and later: the tabs on one glass capsule with the selected tab on a lens, and search as its own circle.
 - [SheenTabItem](https://pub.dev/documentation/sheen/latest/sheen/SheenTabItem-class.html): One tab of a SheenTabBar or SheenTopTabBar: a glyph and its label.
+- [SheenTabShell](https://pub.dev/documentation/sheen/latest/sheen/SheenTabShell-class.html): A screen of tabs: the current tab's page with a floating tab bar over its bottom, as a Scaffold with extendBody gives.
 - [SheenToolbar](https://pub.dev/documentation/sheen/latest/sheen/SheenToolbar-class.html): A floating toolbar row: leading, center and trailing, 10 points apart, with no bar behind them (pair it with SheenScrollEdge).
 - [SheenToolbarSummary](https://pub.dev/documentation/sheen/latest/sheen/SheenToolbarSummary-class.html): A tappable glass capsule that sums up a search or a filter ("Lisbon" over "20–22 Oct · 2 adults") and opens it for editing.
 - [SheenToolbarTitle](https://pub.dev/documentation/sheen/latest/sheen/SheenToolbarTitle-class.html): An inline toolbar title (17 points, semibold).
@@ -107,11 +110,13 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 Chips in a `SheenChipRow`, a `SheenSegmentedControl`, a `SheenDateRangePicker` (any first day of the week), a `SheenRangeHistogram`, choice lists and sheets, a `SheenPullDownLink` and a glass menu (`showSheenMenu`).
 
 - [SheenChip](https://pub.dev/documentation/sheen/latest/sheen/SheenChip-class.html): A filter or sort chip: a 36-point capsule. Selected, it is inverted (text-coloured fill); unselected, it is glass. It can lead with a glyph, end with one (trailingIcon) and show a menu chevron (menu).
-- [SheenChipRow](https://pub.dev/documentation/sheen/latest/sheen/SheenChipRow-class.html): A row of chips that scrolls sideways and never wraps, its edges fading into the page only where more chips wait.
+- [SheenChipLayout](https://pub.dev/documentation/sheen/latest/sheen/SheenChipLayout.html): How a SheenChipRow lays out chips that do not fit its width.
+- [SheenChipRow](https://pub.dev/documentation/sheen/latest/sheen/SheenChipRow-class.html): A row of chips that scrolls sideways and never wraps, its edges fading into the page only where more chips wait; with layout SheenChipLayout.wrap the chips wrap onto more lines instead.
 - [SheenChoice](https://pub.dev/documentation/sheen/latest/sheen/SheenChoice-class.html): One choice of a SheenChoiceList: its value, how it reads, and a short tag before it (a currency's code).
 - [SheenChoiceList](https://pub.dev/documentation/sheen/latest/sheen/SheenChoiceList-class.html): A list of choices with the current one ticked, as showSheenChoiceSheet shows it; usable on its own in a page.
-- [SheenDateRangeCalendar](https://pub.dev/documentation/sheen/latest/sheen/SheenDateRangeCalendar-class.html): One month of a date-range picker: past days off, today in the accent, the range ends on prominent glass and the days between them on a band.
+- [SheenDateRangeCalendar](https://pub.dev/documentation/sheen/latest/sheen/SheenDateRangeCalendar-class.html): One month of a date-range picker: days before firstDay (today by default) off, today in the accent, the range ends on prominent glass and the days between them on a band.
 - [SheenDateRangePicker](https://pub.dev/documentation/sheen/latest/sheen/SheenDateRangePicker-class.html): A date-range picker: a month header with previous and next arrows over a SheenDateRangeCalendar, a sideways swipe to change the month, and the usual range logic (pick): the first tap starts a range, a later day ends it, an earlier one starts again.
+- [SheenFilterTag](https://pub.dev/documentation/sheen/latest/sheen/SheenFilterTag-class.html): A filter that is on, shown as a tag with a remove button, such as "Maria ×" over a filtered list: 30 points high, the accent at 10 % over the surface with a hairline ring of it at 28 %, the label in the accent text colour at 13.5 points, and a 22-point round remove button at the end.
 - [SheenMenuItem](https://pub.dev/documentation/sheen/latest/sheen/SheenMenuItem-class.html): One item of a showSheenMenu menu.
 - [SheenPullDownLink](https://pub.dev/documentation/sheen/latest/sheen/SheenPullDownLink-class.html): A pull-down link: a short label in the accent colour with a chevron, such as "USD ▾" next to a list of prices, that opens a choice (usually showSheenChoiceSheet). A 44-point target.
 - [SheenRange](https://pub.dev/documentation/sheen/latest/sheen/SheenRange-class.html): A range of values, from start to end, for SheenRangeHistogram.
@@ -123,15 +128,19 @@ Chips in a `SheenChipRow`, a `SheenSegmentedControl`, a `SheenDateRangePicker` (
 
 ## Sheets
 
-`showSheenSheet` opens a sheet with two heights, a grabber and a header; `showSheenCustomSheet` lets you draw the whole surface. `showSheenDateSheet` picks a date on wheels, `showSheenDocumentSheet` shows long text, and `SheenFormSheet` turns a page into a centred card on tablets.
+`showSheenSheet` opens a sheet with two heights, a grabber and a header; `showSheenCustomSheet` lets you draw the whole surface. `showSheenDateSheet` picks a date on wheels, `showSheenDocumentSheet` shows long text, and `SheenFormSheet` turns a page into a centred card on tablets. `showSheenConfirmSheet` asks before an action, with a primary button over a secondary one.
 
+- [SheenConfirmSheet](https://pub.dev/documentation/sheen/latest/sheen/SheenConfirmSheet-class.html): The sheet that showSheenConfirmSheet shows, for apps that present it themselves: on SheenColors.sheet with SheenRadius.sheet top corners, a grabber, the title in SheenType.title and the message in the secondary text colour, both centred, then a primary button over a secondary one, each SheenControlSize.button high and SheenSpace.s apart. 14 above the grabber, 20 at the sides, and under the buttons the screen's bottom inset (20 at least). At most SheenLayout.sheet wide.
 - [SheenDateOrder](https://pub.dev/documentation/sheen/latest/sheen/SheenDateOrder.html): The order of the wheels in showSheenDateSheet.
 - [SheenDateWheels](https://pub.dev/documentation/sheen/latest/sheen/SheenDateWheels-class.html): Day, month and year wheels, as showSheenDateSheet shows them; usable on their own in a page.
 - [SheenDetentHaptics](https://pub.dev/documentation/sheen/latest/sheen/SheenDetentHaptics-class.html): A light tap when a dragged sheet reaches one of its detents, as iOS sheets give; nothing while it opens.
 - [SheenFormSheet](https://pub.dev/documentation/sheen/latest/sheen/SheenFormSheet-class.html): A form page that becomes a centred card on wide windows.
 - [SheenNested](https://pub.dev/documentation/sheen/latest/sheen/SheenNested-class.html): Marks a subtree on a raised ground, such as a sheet: lists and fields inside it take SheenColors.surfaceMuted instead of SheenColors.surface, so they stay apart from the ground.
-- [SheenSheetBody](https://pub.dev/documentation/sheen/latest/sheen/SheenSheetBody-class.html): The surface of a sheet: the grabber, a header with a close button, the title and Done (or trailing), and the content, marked SheenNested. For showSheenCustomSheet.
+- [SheenSheetBody](https://pub.dev/documentation/sheen/latest/sheen/SheenSheetBody-class.html): The surface of a sheet: the grabber, a header with a close button, the title and Done (or trailing), the content, marked SheenNested, and optional footerButtons. For showSheenCustomSheet.
+- [SheenSheetClose](https://pub.dev/documentation/sheen/latest/sheen/SheenSheetClose.html): Whether a sheet's header has a close button.
 - [SheenSheetRoute](https://pub.dev/documentation/sheen/latest/sheen/SheenSheetRoute-class.html): The route behind showSheenSheet and showSheenCustomSheet, for apps that push routes themselves.
+- [SheenSheetTitleAlign](https://pub.dev/documentation/sheen/latest/sheen/SheenSheetTitleAlign.html): How a sheet's header lines up its title and subtitle.
+- [showSheenConfirmSheet](https://pub.dev/documentation/sheen/latest/sheen/showSheenConfirmSheet.html): Shows a sheet that asks before an action, such as "Finish this job?", and returns true for the primary action, false for the secondary one and null when it is dismissed (a tap on the dim, or the back button).
 - [showSheenCustomSheet](https://pub.dev/documentation/sheen/latest/sheen/showSheenCustomSheet.html): Opens a sheet whose whole surface builder draws, usually a SheenSheetBody whose header it controls itself (for example a Done button that waits for a valid choice). The presentation is that of showSheenSheet, and so is useRootNavigator.
 - [showSheenDateSheet](https://pub.dev/documentation/sheen/latest/sheen/showSheenDateSheet.html): Opens a sheet with day, month and year wheels and returns the date shown when Done is tapped, or null when the sheet is closed.
 - [showSheenDocumentSheet](https://pub.dev/documentation/sheen/latest/sheen/showSheenDocumentSheet.html): Opens a long text, such as terms or a policy, in a large sheet with a close button.
@@ -150,6 +159,7 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenBannerIcon](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerIcon.html): How a SheenActionBanner draws its glyph.
 - [SheenCountdownPill](https://pub.dev/documentation/sheen/latest/sheen/SheenCountdownPill-class.html): A pill counting down time left, such as a hold, an offer or a one-time code: in the warning colour while time remains, red with one pulse in the last two minutes (warnAt), grey at 0:00.
 - [SheenEmptyState](https://pub.dev/documentation/sheen/latest/sheen/SheenEmptyState-class.html): An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional action. compact is the small form for sheets and side panes.
+- [SheenPillSize](https://pub.dev/documentation/sheen/latest/sheen/SheenPillSize.html): The size of a SheenStatusPill.
 - [SheenPrimaryPlacement](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryPlacement.html): Where a SheenStatusScreen puts its primary action.
 - [SheenProgressBar](https://pub.dev/documentation/sheen/latest/sheen/SheenProgressBar-class.html): A thin progress bar: a track filled with the accent up to value, from the start edge.
 - [SheenProgressCapsule](https://pub.dev/documentation/sheen/latest/sheen/SheenProgressCapsule-class.html): A wait the user can see, such as "Checking live prices": a glass capsule with a spinner and a label, announced to screen readers as a live region.
@@ -159,12 +169,14 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenStatusHero](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusHero.html): How a SheenStatusScreen draws its glyph, and spaces the title and message under it.
 - [SheenStatusNotice](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusNotice-class.html): A notice in a glass row with a glyph, such as "Payments are temporarily unavailable", with an optional action.
 - [SheenStatusPill](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusPill-class.html): A small capsule that names a state, such as "Confirmed" or "Pending", in the colour of its tone.
+- [SheenStatusPlacement](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusPlacement.html): Where a SheenStatusScreen sets its glyph, title and message.
 - [SheenStatusScreen](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusScreen-class.html): A whole screen that explains a state the app is in: offline, under maintenance, an update needed, a section closed, a booking confirmed.
 - [SheenSuccessCheck](https://pub.dev/documentation/sheen/latest/sheen/SheenSuccessCheck-class.html): A filled check that springs in once with a success haptic, for a moment worth marking: a booking made, a payment done. With Reduce Motion it fades in instead.
 - [SheenSuggestionCard](https://pub.dev/documentation/sheen/latest/sheen/SheenSuggestionCard-class.html): A way out of an empty state ("Try instead"): a title, an optional line under it and a chevron.
 - [SheenToast](https://pub.dev/documentation/sheen/latest/sheen/SheenToast-class.html): A short message at the top of the screen, above every page, sheet and the keyboard: a glass capsule with a glyph in the colour of its SheenTone.
 - [SheenToastEdge](https://pub.dev/documentation/sheen/latest/sheen/SheenToastEdge.html): How a SheenToast draws its edge.
 - [SheenToastPlacement](https://pub.dev/documentation/sheen/latest/sheen/SheenToastPlacement.html): Where a SheenToast shows.
+- [SheenToastWidth](https://pub.dev/documentation/sheen/latest/sheen/SheenToastWidth.html): How wide a SheenToast is.
 - [showSheenAlert](https://pub.dev/documentation/sheen/latest/sheen/showSheenAlert.html): Shows a decision alert on glass and returns true for the primary action, false for the secondary and null when dismissed.
 
 ## Content
@@ -179,6 +191,7 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenImagePlaceholder](https://pub.dev/documentation/sheen/latest/sheen/SheenImagePlaceholder-class.html): A stand-in for a missing photo: a soft gradient with a glyph and an optional label.
 - [SheenKeyValue](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValue-class.html): One row of a SheenKeyValueCard.
 - [SheenKeyValueCard](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueCard-class.html): A card of label and value rows with hairlines between them, such as a booking's details or a receipt.
+- [SheenKeyValueLook](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueLook.html): How a SheenKeyValueCard sets its rows.
 - [SheenListGroup](https://pub.dev/documentation/sheen/latest/sheen/SheenListGroup-class.html): Inset grouped rows, as in iOS Settings: one rounded group with hairline separators between the rows.
 - [SheenListRow](https://pub.dev/documentation/sheen/latest/sheen/SheenListRow-class.html): One row of a SheenListGroup: an optional 30-point glyph tile in iconColor, the title with an optional subtitle and an optional below widget under it, an optional value, then trailing (a switch) or, for a tappable row, a chevron that mirrors in right-to-left text. At least 50 points high.
 - [SheenPagerDots](https://pub.dev/documentation/sheen/latest/sheen/SheenPagerDots-class.html): Page dots over a photo: 6-point dots at half white, the current one a 16-point white pill. At most five dots show; with more pages the window follows the current page.
