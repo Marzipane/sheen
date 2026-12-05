@@ -8,6 +8,37 @@ import 'package:sheen/sheen.dart';
 
 import 'capsule_action.dart';
 
+/// Where a [SheenToast] shows.
+///
+/// {@category Feedback}
+enum SheenToastPlacement {
+  /// At the top of the screen, 8 below the safe area, over a page's bar.
+  top,
+
+  /// Under a [SheenPage]'s bar ([SheenPage.barBottom]), 6 below it, so the bar's buttons stay in sight.
+  belowBar,
+}
+
+/// How a [SheenToast] draws its edge.
+///
+/// {@category Feedback}
+enum SheenToastEdge {
+  /// The glass edge alone.
+  plain,
+
+  /// A 1.5-point ring of the toast's tone at 60 % inside the edge, such as round a toast that says something failed.
+  ring,
+}
+
+/// The space between a page's bar and a toast placed under it ([SheenToastPlacement.belowBar]).
+const double _belowBar = 6;
+
+/// The width of a [SheenToastEdge.ring].
+const double _ringWidth = 1.5;
+
+/// How much of the tone a [SheenToastEdge.ring] shows.
+const double _ringAlpha = .6;
+
 /// A short message at the top of the screen, above every page, sheet and the keyboard: a glass capsule with a glyph in
 /// the colour of its [SheenTone].
 ///
@@ -39,6 +70,9 @@ abstract final class SheenToast {
   /// [icon] replaces the tone's glyph; [duration] replaces the reading time. [actionLabel] adds an action button that
   /// calls [onAction] after it closes the toast, so [onAction] may show a toast of its own. Give [actionLabel] and
   /// [onAction] together, or neither.
+  ///
+  /// [placement] [SheenToastPlacement.belowBar] shows the toast under a page's bar rather than over it, and [edge]
+  /// [SheenToastEdge.ring] rings it in its tone, such as a failure in [SheenTone.danger].
   static bool show(
     BuildContext context,
     String message, {
@@ -47,6 +81,8 @@ abstract final class SheenToast {
     Duration? duration,
     String? actionLabel,
     VoidCallback? onAction,
+    SheenToastPlacement placement = SheenToastPlacement.top,
+    SheenToastEdge edge = SheenToastEdge.plain,
   }) {
     assert((actionLabel == null) == (onAction == null), 'SheenToast.show: give actionLabel and onAction together');
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -61,7 +97,16 @@ abstract final class SheenToast {
           };
     final entry = OverlayEntry(
       builder: (_) => themes.wrap(
-        _SheenToastView(message: message, tone: tone, icon: icon, onTap: hide, actionLabel: actionLabel, onAction: act),
+        _SheenToastView(
+          message: message,
+          tone: tone,
+          icon: icon,
+          onTap: hide,
+          actionLabel: actionLabel,
+          onAction: act,
+          placement: placement,
+          edge: edge,
+        ),
       ),
     );
     _entry = entry;
@@ -128,6 +173,8 @@ class _SheenToastView extends StatefulWidget {
     required this.onTap,
     required this.actionLabel,
     required this.onAction,
+    required this.placement,
+    required this.edge,
   });
 
   final String message;
@@ -136,6 +183,8 @@ class _SheenToastView extends StatefulWidget {
   final VoidCallback onTap;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final SheenToastPlacement placement;
+  final SheenToastEdge edge;
 
   @override
   State<_SheenToastView> createState() => _SheenToastViewState();
@@ -159,7 +208,14 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final t = context.sheen;
     final mq = MediaQuery.of(context);
     // a wide window has its tabs at the top: the toast comes under them
-    final top = mq.padding.top + 8 + (SheenLayout.isWide(mq.size.width) ? SheenTopTabBar.height + 8 : 0);
+    final tabs = SheenLayout.isWide(mq.size.width) ? SheenTopTabBar.height + 8 : 0.0;
+    final top =
+        mq.padding.top +
+        tabs +
+        switch (widget.placement) {
+          SheenToastPlacement.top => 8.0,
+          SheenToastPlacement.belowBar => SheenPage.barBottom + _belowBar,
+        };
     final glyph =
         widget.icon ??
         switch (widget.tone) {
@@ -188,10 +244,29 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final message = ExcludeSemantics(
       child: Text(widget.message, maxLines: _messageLines, overflow: TextOverflow.ellipsis, style: messageStyle),
     );
-    final lead = [
-      SheenIcon(glyph, size: _glyphSize, color: widget.tone.color(t.colors), stroke: 2.6),
-      const SizedBox(width: _gap),
-    ];
+    final toneColor = widget.tone.color(t.colors);
+    final lead = [SheenIcon(glyph, size: _glyphSize, color: toneColor, stroke: 2.6), const SizedBox(width: _gap)];
+    // two rows would not fit a capsule's round ends: a toast with its action under the message is a card
+    final OutlinedBorder shape = under
+        ? const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(SheenRadius.card)))
+        : const StadiumBorder();
+    Widget edged(Widget glass) => switch (widget.edge) {
+      SheenToastEdge.plain => glass,
+      // the ring sits inside the edge, over the glass
+      SheenToastEdge.ring => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(
+          shape: shape.copyWith(
+            side: BorderSide(
+              color: toneColor.withValues(alpha: _ringAlpha),
+              width: _ringWidth,
+              strokeAlign: BorderSide.strokeAlignInside,
+            ),
+          ),
+        ),
+        child: glass,
+      ),
+    };
     return Positioned(
       left: SheenSpace.l,
       right: SheenSpace.l,
@@ -216,44 +291,40 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                   child: ConstrainedBox(
                     key: const ValueKey('sheen-toast'),
                     constraints: const BoxConstraints(maxWidth: _maxWidth),
-                    child: SheenGlass(
-                      // two rows would not fit a capsule's round ends: a toast with its action under the message is a
-                      // card
-                      shape: under
-                          ? const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(SheenRadius.card)),
-                            )
-                          : const StadiumBorder(),
-                      // the action's capsule sits about one gap from the end, near concentric with the toast's
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        SheenSpace.l,
-                        _gap,
-                        hasAction ? _gap : SheenSpace.l,
-                        _gap,
+                    child: edged(
+                      SheenGlass(
+                        shape: shape,
+                        // the action's capsule sits about one gap from the end, near concentric with the toast's
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          SheenSpace.l,
+                          _gap,
+                          hasAction ? _gap : SheenSpace.l,
+                          _gap,
+                        ),
+                        child: under
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      ...lead,
+                                      Flexible(child: message),
+                                    ],
+                                  ),
+                                  const SizedBox(height: _gap),
+                                  Align(alignment: AlignmentDirectional.centerEnd, child: _action(label)),
+                                ],
+                              )
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ...lead,
+                                  Flexible(child: message),
+                                  if (label != null) ...[const SizedBox(width: _gap), _action(label)],
+                                ],
+                              ),
                       ),
-                      child: under
-                          ? Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  children: [
-                                    ...lead,
-                                    Flexible(child: message),
-                                  ],
-                                ),
-                                const SizedBox(height: _gap),
-                                Align(alignment: AlignmentDirectional.centerEnd, child: _action(label)),
-                              ],
-                            )
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ...lead,
-                                Flexible(child: message),
-                                if (label != null) ...[const SizedBox(width: _gap), _action(label)],
-                              ],
-                            ),
                     ),
                   ),
                 ),

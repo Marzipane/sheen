@@ -61,10 +61,11 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 
 ## Buttons
 
-`SheenPrimaryButton` for the one main action, `SheenSecondaryButton` beside it, `SheenFloatingButton` over content, `SheenTextLink` for light actions, `SheenIconButton` and `SheenButtonGroup` on bars. Icon-only buttons require a label for screen readers.
+`SheenPrimaryButton` for the one main action, `SheenSecondaryButton` beside it, `SheenFloatingButton` over content, `SheenTextLink` for light actions, `SheenIconButton` and `SheenButtonGroup` on bars, `SheenButtonRow` for buttons side by side under a card. Icon-only buttons require a label for screen readers.
 
 - [SheenButtonGroup](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroup-class.html): Related toolbar buttons sharing one glass capsule, such as Share and Save (Apple's guidelines: group related items).
 - [SheenButtonGroupItem](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroupItem-class.html): One button of a SheenButtonGroup.
+- [SheenButtonRow](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonRow-class.html): Buttons side by side across the width they are given, SheenSpace.s apart, as the actions under a card.
 - [SheenFloatingButton](https://pub.dev/documentation/sheen/latest/sheen/SheenFloatingButton-class.html): A glass capsule that floats over content, such as a Map button over a list.
 - [SheenIconButton](https://pub.dev/documentation/sheen/latest/sheen/SheenIconButton-class.html): A 44-point glass circle with one glyph.
 - [SheenPrimaryButton](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryButton-class.html): The one prominent action of a view: a capsule of accent-tinted glass with a SheenColors.onAccent label.
@@ -144,21 +145,26 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenAlert](https://pub.dev/documentation/sheen/latest/sheen/SheenAlert-class.html): The alert that showSheenAlert shows, for apps that present it themselves.
 - [SheenBadge](https://pub.dev/documentation/sheen/latest/sheen/SheenBadge-class.html): A count or a dot at the top-end corner of child, in red with white figures, as iOS badges are: unread messages, items in a cart.
 - [SheenBannerAction](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerAction.html): How a SheenActionBanner offers its action.
+- [SheenBannerAlign](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerAlign.html): How a SheenActionBanner lines its glyph and its action link up with the text.
 - [SheenBannerFill](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerFill.html): How a SheenActionBanner fills its card.
 - [SheenBannerIcon](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerIcon.html): How a SheenActionBanner draws its glyph.
 - [SheenCountdownPill](https://pub.dev/documentation/sheen/latest/sheen/SheenCountdownPill-class.html): A pill counting down time left, such as a hold, an offer or a one-time code: in the warning colour while time remains, red with one pulse in the last two minutes (warnAt), grey at 0:00.
-- [SheenEmptyState](https://pub.dev/documentation/sheen/latest/sheen/SheenEmptyState-class.html): An empty list or a dead end: a glyph in a glass circle, a title and your message. compact is the small form for sheets and side panes.
+- [SheenEmptyState](https://pub.dev/documentation/sheen/latest/sheen/SheenEmptyState-class.html): An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional action. compact is the small form for sheets and side panes.
+- [SheenPrimaryPlacement](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryPlacement.html): Where a SheenStatusScreen puts its primary action.
 - [SheenProgressBar](https://pub.dev/documentation/sheen/latest/sheen/SheenProgressBar-class.html): A thin progress bar: a track filled with the accent up to value, from the start edge.
 - [SheenProgressCapsule](https://pub.dev/documentation/sheen/latest/sheen/SheenProgressCapsule-class.html): A wait the user can see, such as "Checking live prices": a glass capsule with a spinner and a label, announced to screen readers as a live region.
 - [SheenProgressRing](https://pub.dev/documentation/sheen/latest/sheen/SheenProgressRing-class.html): A circular progress indicator: an arc in the accent over a faint ring, filled to value.
 - [SheenSkeleton](https://pub.dev/documentation/sheen/latest/sheen/SheenSkeleton-class.html): A placeholder block for content that is loading, swept by a soft highlight every 1.2 seconds; still with Reduce Motion. Without a width it fills the width it is given.
 - [SheenSpinner](https://pub.dev/documentation/sheen/latest/sheen/SheenSpinner-class.html): A ring spinner: a faint track with a bright quarter that turns. Like the system spinner it keeps turning with Reduce Motion, since the turning is the message.
+- [SheenStatusHero](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusHero.html): How a SheenStatusScreen draws its glyph, and spaces the title and message under it.
 - [SheenStatusNotice](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusNotice-class.html): A notice in a glass row with a glyph, such as "Payments are temporarily unavailable", with an optional action.
 - [SheenStatusPill](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusPill-class.html): A small capsule that names a state, such as "Confirmed" or "Pending", in the colour of its tone.
 - [SheenStatusScreen](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusScreen-class.html): A whole screen that explains a state the app is in: offline, under maintenance, an update needed, a section closed, a booking confirmed.
 - [SheenSuccessCheck](https://pub.dev/documentation/sheen/latest/sheen/SheenSuccessCheck-class.html): A filled check that springs in once with a success haptic, for a moment worth marking: a booking made, a payment done. With Reduce Motion it fades in instead.
 - [SheenSuggestionCard](https://pub.dev/documentation/sheen/latest/sheen/SheenSuggestionCard-class.html): A way out of an empty state ("Try instead"): a title, an optional line under it and a chevron.
 - [SheenToast](https://pub.dev/documentation/sheen/latest/sheen/SheenToast-class.html): A short message at the top of the screen, above every page, sheet and the keyboard: a glass capsule with a glyph in the colour of its SheenTone.
+- [SheenToastEdge](https://pub.dev/documentation/sheen/latest/sheen/SheenToastEdge.html): How a SheenToast draws its edge.
+- [SheenToastPlacement](https://pub.dev/documentation/sheen/latest/sheen/SheenToastPlacement.html): Where a SheenToast shows.
 - [showSheenAlert](https://pub.dev/documentation/sheen/latest/sheen/showSheenAlert.html): Shows a decision alert on glass and returns true for the primary action, false for the secondary and null when dismissed.
 
 ## Content
@@ -174,12 +180,13 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenKeyValue](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValue-class.html): One row of a SheenKeyValueCard.
 - [SheenKeyValueCard](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueCard-class.html): A card of label and value rows with hairlines between them, such as a booking's details or a receipt.
 - [SheenListGroup](https://pub.dev/documentation/sheen/latest/sheen/SheenListGroup-class.html): Inset grouped rows, as in iOS Settings: one rounded group with hairline separators between the rows.
-- [SheenListRow](https://pub.dev/documentation/sheen/latest/sheen/SheenListRow-class.html): One row of a SheenListGroup: an optional 30-point glyph tile in iconColor, the title with an optional subtitle under it, an optional value, then trailing (a switch) or, for a tappable row, a chevron that mirrors in right-to-left text. At least 50 points high.
+- [SheenListRow](https://pub.dev/documentation/sheen/latest/sheen/SheenListRow-class.html): One row of a SheenListGroup: an optional 30-point glyph tile in iconColor, the title with an optional subtitle and an optional below widget under it, an optional value, then trailing (a switch) or, for a tappable row, a chevron that mirrors in right-to-left text. At least 50 points high.
 - [SheenPagerDots](https://pub.dev/documentation/sheen/latest/sheen/SheenPagerDots-class.html): Page dots over a photo: 6-point dots at half white, the current one a 16-point white pill. At most five dots show; with more pages the window follows the current page.
 - [SheenPhotoPager](https://pub.dev/documentation/sheen/latest/sheen/SheenPhotoPager-class.html): Swipeable photos with page dots at the bottom (dots only when there is more than one photo).
 - [SheenSaveButton](https://pub.dev/documentation/sheen/latest/sheen/SheenSaveButton-class.html): A save (heart) button for photos: a clear glass circle with a white heart, filled once saved; size points across with a 44-point hit area. Off a photo (onPhoto false) the heart takes the text colour.
 - [SheenScoreBar](https://pub.dev/documentation/sheen/latest/sheen/SheenScoreBar-class.html): A sub-score: the label and value on one line and a 6-point bar below it, filled to fraction.
 - [SheenStarRating](https://pub.dev/documentation/sheen/latest/sheen/SheenStarRating-class.html): A star class: count filled stars in the rating colour, read as one label.
+- [SheenTileRow](https://pub.dev/documentation/sheen/latest/sheen/SheenTileRow-class.html): The head of a card that names one thing, such as a booking: a glyph tile at the start, as a SheenListRow has, then a caption, the title and a subtitle line, and an optional trailing widget, such as a SheenStatusPill. All of it centres on the row. A card often holds a SheenButtonRow under it.
 
 ## Layout
 

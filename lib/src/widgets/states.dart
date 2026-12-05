@@ -81,15 +81,28 @@ class _Slide extends GradientTransform {
   Matrix4? transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(bounds.width * t, 0, 0);
 }
 
-/// An empty list or a dead end: a glyph in a glass circle, a title and your message. [compact] is the small form for
-/// sheets and side panes.
+/// The space between an empty state's text and its action.
+const double _actionGap = 18;
+
+/// The widest an empty state's action grows.
+const double _actionWidth = 280;
+
+/// An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional [action].
+/// [compact] is the small form for sheets and side panes.
 /// ```dart
 /// const SheenEmptyState(icon: SheenIcons.search, title: 'No results', message: 'Try fewer filters.')
 /// ```
 /// {@category Feedback}
 class SheenEmptyState extends StatelessWidget {
   /// An empty state titled [title].
-  const SheenEmptyState({super.key, required this.icon, required this.title, this.message, this.compact = false});
+  const SheenEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.message,
+    this.compact = false,
+    this.action,
+  });
 
   /// The glyph ([SheenIcons]).
   final String icon;
@@ -102,6 +115,10 @@ class SheenEmptyState extends StatelessWidget {
 
   /// Uses the small form.
   final bool compact;
+
+  /// A way out under the text, such as a [SheenPrimaryButton] with `expand: true`: 18 points below the text, as wide
+  /// as the state's room allows up to 280 points, and stretched to that width.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +154,13 @@ class SheenEmptyState extends StatelessWidget {
             style: (compact ? t.type.footnote : t.type.subhead.copyWith(height: 1.45)).copyWith(
               color: t.colors.textSecondary,
             ),
+          ),
+        ],
+        if (action != null) ...[
+          const SizedBox(height: _actionGap),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _actionWidth),
+            child: SizedBox(width: double.infinity, child: action),
           ),
         ],
       ],

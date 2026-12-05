@@ -7,6 +7,21 @@ import 'capsule_action.dart';
 /// The corner radius of a [SheenActionBanner].
 const double _radius = 18;
 
+/// The corner radius of a [SheenBannerFill.tinted] note.
+const double _tintedRadius = 16;
+
+/// How much of the tone a [SheenBannerFill.tinted] note lays over the surface.
+const double _tint = .16;
+
+/// The space above and below the text of a [SheenBannerFill.tinted] note.
+const double _tintedInset = 10;
+
+/// The space between the glyph and the text of a [SheenBannerFill.tinted] note.
+const double _tintedGap = 10;
+
+/// The title and message sizes of a [SheenBannerFill.tinted] note.
+const double _tintedTitle = 14, _tintedMessage = 12.5;
+
 /// How a [SheenActionBanner] fills its card.
 ///
 /// {@category Feedback}
@@ -18,6 +33,23 @@ enum SheenBannerFill {
   /// A note set into the page: flat [SheenColors.surfaceMuted] with no shadow, in both themes. With
   /// [SheenActionBanner.padding] null it keeps [SheenSpace.l] at the sides and [SheenSpace.ml] above and below.
   muted,
+
+  /// A compact note in the banner's tone, such as a warning that the app is offline: the tone at 16 % over
+  /// [SheenColors.surface], opaque and flat, with 16-point corners. With [SheenActionBanner.padding] null it keeps
+  /// [SheenSpace.ml] at the sides and 10 above and below. The glyph sits 10 from the text, and the title and message
+  /// set at 14 and 12.5 points.
+  tinted,
+}
+
+/// How a [SheenActionBanner] lines its glyph and its action link up with the text.
+///
+/// {@category Feedback}
+enum SheenBannerAlign {
+  /// Level with the top of the title.
+  top,
+
+  /// Centred on the text, such as an alert about the page's state that has no action.
+  center,
 }
 
 /// How a [SheenActionBanner] offers its action.
@@ -48,7 +80,8 @@ enum SheenBannerIcon {
 /// A banner in the flow of a page that tells about a change and offers one action: "Prices changed · Show".
 ///
 /// A glyph in a soft circle of its [tone] (or flat, see [iconStyle]), a title, an optional message, and the action as
-/// a text link at the end (or a small capsule under the text, see [action]), on a card (or a muted note, see [fill]).
+/// a text link at the end (or a small capsule under the text, see [action]), on a card (or a muted or tinted note,
+/// see [fill]).
 ///
 /// {@category Feedback}
 class SheenActionBanner extends StatelessWidget {
@@ -60,6 +93,7 @@ class SheenActionBanner extends StatelessWidget {
     this.message,
     this.tone = SheenTone.info,
     this.iconStyle = SheenBannerIcon.circle,
+    this.align,
     this.fill = SheenBannerFill.card,
     this.titleWeight,
     this.padding,
@@ -74,14 +108,21 @@ class SheenActionBanner extends StatelessWidget {
 
   /// The space inside the card when given. When null: on a [SheenBannerFill.card], 14 at the start, 12 above and below
   /// and 10 at the end, where the action keeps its own tap area; on a [SheenBannerFill.muted] note, [SheenSpace.l] at
-  /// the sides and [SheenSpace.ml] above and below.
+  /// the sides and [SheenSpace.ml] above and below; on a [SheenBannerFill.tinted] note, [SheenSpace.ml] at the sides
+  /// and 10 above and below.
   final EdgeInsetsGeometry? padding;
 
   /// How the glyph is drawn: in a soft circle (the default) or flat. Flat also sets the action link at the top of the
   /// banner, level with the title, instead of centred.
   final SheenBannerIcon iconStyle;
 
-  /// What the banner sits on: a card of the page (the default) or a flat muted note with no shadow.
+  /// How the glyph and the action link line up with the text: [SheenBannerAlign.center] centres them, such as on an
+  /// alert with a flat glyph and no action. Null keeps the look of [iconStyle] and [action]: centred with a circled
+  /// glyph or a capsule action, at the top with a flat glyph.
+  final SheenBannerAlign? align;
+
+  /// What the banner sits on: a card of the page (the default), a flat muted note with no shadow, or a compact note
+  /// tinted in its [tone].
   final SheenBannerFill fill;
 
   /// The title's weight, a [SheenWeight] such as [SheenWeight.bold] for a note's title; [SheenWeight.semibold] when
@@ -124,13 +165,24 @@ class SheenActionBanner extends StatelessWidget {
     };
     final label = actionLabel;
     final under = label != null && action == SheenBannerAction.button;
+    final lineUp =
+        align ?? (iconStyle == SheenBannerIcon.flat && !under ? SheenBannerAlign.top : SheenBannerAlign.center);
+    final (titleStyle, messageStyle, gap) = switch (fill) {
+      SheenBannerFill.tinted => (
+        t.type.sized(t.type.subhead, _tintedTitle),
+        t.type.sized(t.type.footnote, _tintedMessage),
+        _tintedGap,
+      ),
+      SheenBannerFill.card || SheenBannerFill.muted => (t.type.subhead, t.type.footnote, SheenSpace.m),
+    };
     final content = Row(
-      crossAxisAlignment: iconStyle == SheenBannerIcon.flat && !under
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
+      crossAxisAlignment: switch (lineUp) {
+        SheenBannerAlign.top => CrossAxisAlignment.start,
+        SheenBannerAlign.center => CrossAxisAlignment.center,
+      },
       children: [
         glyph,
-        const SizedBox(width: SheenSpace.m),
+        SizedBox(width: gap),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,17 +190,18 @@ class SheenActionBanner extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: t.type.subhead.copyWith(color: t.colors.text, fontWeight: titleWeight ?? FontWeight.w600),
+                style: titleStyle.copyWith(color: t.colors.text, fontWeight: titleWeight ?? FontWeight.w600),
               ),
-              if (message != null) Text(message!, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
+              if (message != null) Text(message!, style: messageStyle.copyWith(color: t.colors.textSecondary)),
               if (label != null && under) ...[
                 // the capsule's tap area reaches past it, so the gap leaves SheenSpace.s to the capsule itself
                 const SizedBox(height: SheenSpace.s - (SheenSpace.hit - SheenCapsuleAction.height) / 2),
                 SheenCapsuleAction(
                   label: label,
                   onTap: onAction,
-                  // a muted note, or a card in a sheet, is surfaceMuted: the plain tonal fill would vanish on it
-                  fill: fill == SheenBannerFill.muted || SheenNested.of(context) ? t.colors.fillTonalOnMuted : null,
+                  // a muted or tinted note, or a card in a sheet, is not the page's surface: the plain tonal fill
+                  // would vanish on it
+                  fill: fill != SheenBannerFill.card || SheenNested.of(context) ? t.colors.fillTonalOnMuted : null,
                 ),
               ],
             ],
@@ -172,6 +225,15 @@ class SheenActionBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: t.colors.surfaceMuted,
           borderRadius: const BorderRadius.all(Radius.circular(_radius)),
+        ),
+        child: content,
+      ),
+      SheenBannerFill.tinted => Container(
+        padding: padding ?? const EdgeInsets.symmetric(horizontal: SheenSpace.ml, vertical: _tintedInset),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(color.withValues(alpha: _tint), t.colors.surface),
+          borderRadius: const BorderRadius.all(Radius.circular(_tintedRadius)),
         ),
         child: content,
       ),

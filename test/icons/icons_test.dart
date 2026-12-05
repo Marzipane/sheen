@@ -126,6 +126,22 @@ void main() {
     expect(find.byType(Transform), findsNothing);
   });
 
+  test('sofa is a stroke glyph drawn like the rest of the set: a back, two arms on a seat, two feet', () {
+    final svg = const SheenIcon(SheenIcons.sofa).svg();
+    expect(svg, contains('stroke="#000"'));
+    expect(svg, contains('stroke-linecap="round"'));
+    expect(
+      sheenStrokeIcons[SheenIcons.sofa],
+      contains('M3.5 12.5a1.5 1.5 0 0 1 3 0V14h11v-1.5a1.5 1.5 0 0 1 3 0V18H3.5Z'),
+    );
+    expect(sheenFilledIcons[SheenIcons.sofa], isNull);
+  });
+
+  testWidgets('sofa keeps its drawing right to left', (t) async {
+    await t.pumpWidget(box(const SheenIcon(SheenIcons.sofa), dir: TextDirection.rtl));
+    expect(find.byType(Transform), findsNothing);
+  });
+
   test('an unknown name fails loudly in debug', () {
     expect(() => const SheenIcon('no-such-icon').svg(), throwsA(isA<AssertionError>()));
   });

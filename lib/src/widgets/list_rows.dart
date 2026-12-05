@@ -4,8 +4,121 @@ import 'package:sheen/sheen.dart';
 
 import '../travel/deal.dart';
 
-/// The corner radius of a [SheenListRow] glyph tile with [BoxShape.rectangle].
+/// The corner radius of a glyph tile with [BoxShape.rectangle].
 const double _tileRadius = 8;
+
+/// The side of a glyph tile.
+const double _tileSize = 30;
+
+/// The space between a [SheenListRow]'s text and its [SheenListRow.below] widget.
+const double _belowGap = 5;
+
+/// The glyph tile at the start of a [SheenListRow] and a [SheenTileRow]: [icon] on a 30-point tile of [color] with
+/// 8-point corners, or round. With no [color] the tile is the accent and its glyph [SheenColors.onAccent]; on a tile
+/// colour of the app's the glyph is [SheenTint.glyph]. A [glyph] colour wins over both.
+Widget _glyphTile(
+  BuildContext context,
+  String icon, {
+  Color? color,
+  Color? glyph,
+  BoxShape shape = BoxShape.rectangle,
+}) {
+  final colors = context.sheen.colors;
+  return Container(
+    width: _tileSize,
+    height: _tileSize,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: color ?? colors.accent,
+      shape: shape,
+      borderRadius: shape == BoxShape.rectangle ? BorderRadius.circular(_tileRadius) : null,
+    ),
+    child: SheenIcon(icon, size: 18, stroke: 2, color: glyph ?? (color == null ? colors.onAccent : SheenTint.glyph)),
+  );
+}
+
+/// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has,
+/// then a [caption], the [title] and a [subtitle] line, and an optional [trailing] widget, such as a [SheenStatusPill].
+/// All of it centres on the row. A card often holds a [SheenButtonRow] under it.
+///
+/// ```dart
+/// SheenCard(
+///   padding: const EdgeInsets.all(SheenSpace.l),
+///   child: Column(
+///     crossAxisAlignment: CrossAxisAlignment.stretch,
+///     children: [
+///       const SheenTileRow(icon: SheenIcons.calendar, caption: 'Tomorrow', title: 'Deep clean', subtitle: '10:00 to 13:00'),
+///       const SizedBox(height: SheenSpace.m),
+///       SheenButtonRow(
+///         children: [
+///           SheenPrimaryButton(label: 'Track', expand: true, height: SheenControlSize.button, onPressed: track),
+///         ],
+///       ),
+///     ],
+///   ),
+/// )
+/// ```
+///
+/// {@category Content}
+class SheenTileRow extends StatelessWidget {
+  /// A row titled [title].
+  const SheenTileRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.iconColor,
+    this.glyphColor,
+    this.caption,
+    this.subtitle,
+    this.trailing,
+  });
+
+  /// The glyph on the tile ([SheenIcons]).
+  final String icon;
+
+  /// The tile colour; [SheenColors.accent] when null.
+  final Color? iconColor;
+
+  /// The glyph's colour on the tile, such as [SheenColors.onColorFor] a light tile; when null, [SheenColors.onAccent]
+  /// on the accent tile and [SheenTint.glyph] on an [iconColor].
+  final Color? glyphColor;
+
+  /// A small line over the title, such as when, in [SheenType.caption] and the secondary text colour.
+  final String? caption;
+
+  /// The title, in [SheenType.headline].
+  final String title;
+
+  /// A line under the title, in [SheenType.footnote] and the secondary text colour.
+  final String? subtitle;
+
+  /// A widget at the end, [SheenSpace.m] after the text, such as a [SheenStatusPill].
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.sheen;
+    final muted = t.colors.textSecondary;
+    return Row(
+      children: [
+        _glyphTile(context, icon, color: iconColor, glyph: glyphColor),
+        const SizedBox(width: SheenSpace.m),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (caption != null) Text(caption!, style: t.type.caption.copyWith(color: muted)),
+              Text(title, style: t.type.headline.copyWith(color: t.colors.text)),
+              if (subtitle != null) Text(subtitle!, style: t.type.footnote.copyWith(color: muted)),
+            ],
+          ),
+        ),
+        if (trailing != null) ...[const SizedBox(width: SheenSpace.m), trailing!],
+      ],
+    );
+  }
+}
 
 /// Inset grouped rows, as in iOS Settings: one rounded group with hairline separators between the rows.
 /// ```dart
@@ -48,8 +161,8 @@ class SheenListGroup extends StatelessWidget {
 }
 
 /// One row of a [SheenListGroup]: an optional 30-point glyph tile in [iconColor], the title with an optional [subtitle]
-/// under it, an optional [value], then [trailing] (a switch) or, for a tappable row, a chevron that mirrors in
-/// right-to-left text. At least 50 points high.
+/// and an optional [below] widget under it, an optional [value], then [trailing] (a switch) or, for a tappable row, a
+/// chevron that mirrors in right-to-left text. At least 50 points high.
 ///
 /// A row with a [tone] is an action rather than a setting, such as Sign out in [SheenTone.danger]: its title takes the
 /// tone's colour and it has no chevron.
@@ -61,11 +174,13 @@ class SheenListRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.below,
     this.titleWeight,
     this.tone,
     this.icon,
     this.iconColor,
     this.iconShape = BoxShape.rectangle,
+    this.glyphColor,
     this.value,
     this.wasValue,
     this.trailing,
@@ -78,6 +193,10 @@ class SheenListRow extends StatelessWidget {
 
   /// A second line under the title.
   final String? subtitle;
+
+  /// A widget under the title and [subtitle], at the start and 5 points below them, such as a [SheenStatusPill] that
+  /// names the state of what the row shows. On a tappable row a screen reader hears it after the row's label.
+  final Widget? below;
 
   /// The title's weight, a [SheenWeight] such as [SheenWeight.semibold] for rows that name things rather than settings;
   /// the body weight when null.
@@ -97,6 +216,10 @@ class SheenListRow extends StatelessWidget {
   /// [BoxShape.circle] draws it round, such as a done step's check in a list of steps.
   final BoxShape iconShape;
 
+  /// The glyph's colour on the tile, such as [SheenColors.onColorFor] a light [iconColor]; when null,
+  /// [SheenColors.onAccent] on the accent tile and [SheenTint.glyph] on an [iconColor].
+  final Color? glyphColor;
+
   /// A value before the chevron, such as the current setting.
   final String? value;
 
@@ -109,7 +232,7 @@ class SheenListRow extends StatelessWidget {
   /// Called when the row is tapped; null makes the row static.
   final VoidCallback? onTap;
 
-  /// What a screen reader says; the title, subtitle and value when null.
+  /// What a screen reader says; the title, subtitle and value when null. A [below] widget adds its own words after it.
   final String? semanticLabel;
 
   @override
@@ -122,6 +245,18 @@ class SheenListRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: t.type.body.copyWith(color: t.colors.textSecondary),
     );
+    // A tappable row says its label once; only the below widget keeps its own words, which follow the label.
+    Widget quiet(Widget child) => onTap == null ? child : ExcludeSemantics(child: child);
+    final lines = subtitle == null
+        ? Text(title, style: titleStyle)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title, style: titleStyle),
+              Text(subtitle!, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
+            ],
+          );
     Widget row(bool pressed) => LayoutBuilder(
       builder: (context, box) {
         final valueMax = box.maxWidth * .45;
@@ -133,28 +268,19 @@ class SheenListRow extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                Container(
-                  width: 30,
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: iconColor ?? t.colors.accent,
-                    shape: iconShape,
-                    borderRadius: iconShape == BoxShape.rectangle ? BorderRadius.circular(_tileRadius) : null,
-                  ),
-                  child: SheenIcon(icon!, size: 18, stroke: 2, color: const Color(0xFFFFFFFF)),
-                ),
+                quiet(_glyphTile(context, icon!, color: iconColor, glyph: glyphColor, shape: iconShape)),
                 const SizedBox(width: 12),
               ],
               Expanded(
-                child: subtitle == null
-                    ? Text(title, style: titleStyle)
+                child: below == null
+                    ? quiet(lines)
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(title, style: titleStyle),
-                          Text(subtitle!, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
+                          quiet(lines),
+                          const SizedBox(height: _belowGap),
+                          below!,
                         ],
                       ),
               ),
@@ -163,19 +289,21 @@ class SheenListRow extends StatelessWidget {
                 // At most 45 % of the row, so a long value ellipsizes before the title does.
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: valueMax),
-                  child: wasValue == null
-                      ? valueText
-                      // on a deal the usual value struck under it, as a hotel room shows it
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [valueText, SheenWasPrice(wasValue!, size: 13)],
-                        ),
+                  child: quiet(
+                    wasValue == null
+                        ? valueText
+                        // on a deal the usual value struck under it, as a hotel room shows it
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [valueText, SheenWasPrice(wasValue!, size: 13)],
+                          ),
+                  ),
                 ),
               ],
               if (trailing != null) ...[
                 const SizedBox(width: 12),
-                trailing!,
+                quiet(trailing!),
               ] else if (onTap != null && tone == null) ...[
                 const SizedBox(width: 12),
                 SheenIcon(SheenIcons.chevron, size: 16, stroke: 2, color: t.colors.textTertiary),
@@ -190,7 +318,7 @@ class SheenListRow extends StatelessWidget {
       onTap: onTap,
       pressedScale: 1,
       semanticLabel: semanticLabel ?? [title, ?subtitle, ?value, ?wasValue].join(', '),
-      builder: (context, pressed) => ExcludeSemantics(child: row(pressed)),
+      builder: (context, pressed) => row(pressed),
     );
   }
 }

@@ -249,6 +249,9 @@ abstract final class SheenIcons {
   /// The sliders icon.
   static const String sliders = 'sliders';
 
+  /// The sofa icon.
+  static const String sofa = 'sofa';
+
   /// The spa icon.
   static const String spa = 'spa';
 
@@ -440,6 +443,7 @@ abstract final class SheenIcons {
     skipBack,
     skipForward,
     sliders,
+    sofa,
     spa,
     sparkle,
     spray,

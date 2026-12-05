@@ -103,6 +103,10 @@ abstract final class SheenControlSize {
 
   /// The space between [SheenActionBar]'s edge and its action button.
   static const double actionBarInset = 10;
+
+  /// The height of a capsule button that stands beside others: a [SheenSecondaryButton], and a
+  /// [SheenPrimaryVariant.satin] primary button in a [SheenActionBar] or, as its `height`, in a [SheenButtonRow].
+  static const double button = 48;
 }
 
 /// Widths for larger windows (tablets, desktop, the web).

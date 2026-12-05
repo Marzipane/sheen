@@ -2,11 +2,49 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+/// The side of a [SheenStatusHero.tile].
+const double _tileSize = 96;
+
+/// The corner radius of a [SheenStatusHero.tile].
+const double _tileRadius = 30;
+
+/// The glyph size on a [SheenStatusHero.tile].
+const double _tileGlyph = 44;
+
+/// How much of the tone a [SheenStatusHero.tile] lays down.
+const double _tileTint = .12;
+
+/// How a [SheenStatusScreen] draws its glyph, and spaces the title and message under it.
+///
+/// {@category Feedback}
+enum SheenStatusHero {
+  /// A soft circle of the screen's tone, 72 across with a 32-point glyph; 20 to the title and 10 from the title to
+  /// the message.
+  circle,
+
+  /// A tile with 30-point corners, 96 across with a 44-point glyph, tinted with 12 % of the tone (of the accent itself
+  /// for [SheenTone.info]); 12 between the tile, the title and the message.
+  tile,
+}
+
+/// Where a [SheenStatusScreen] puts its primary action.
+///
+/// {@category Feedback}
+enum SheenPrimaryPlacement {
+  /// A full-width button, 54 high, at the end of the content, over the secondary action.
+  content,
+
+  /// A [SheenActionBar] that floats at the bottom of the screen, as a [SheenPage]'s bottom bar, with the content
+  /// scrolling under it. The secondary action stays at the end of the content.
+  bar,
+}
+
 /// A whole screen that explains a state the app is in: offline, under maintenance, an update needed, a section
 /// closed, a booking confirmed.
 ///
-/// A glyph in a soft circle of its [tone], a title, the [message], optional [details], and up to two actions at the
-/// bottom. It scrolls when the text is large, so nothing is cut.
+/// A glyph in a soft circle of its [tone] (or on a tile, see [hero]), a title, the [message], optional [details], and
+/// up to two actions at the bottom (the primary one may float in a bar, see [primaryPlacement]). Content [aboveIcon],
+/// such as an offline banner, sits at the top. It scrolls when the text is large, so nothing is cut.
 ///
 /// ```dart
 /// SheenStatusScreen(
@@ -28,10 +66,14 @@ class SheenStatusScreen extends StatelessWidget {
     required this.title,
     required this.message,
     this.tone = SheenTone.info,
+    this.hero = SheenStatusHero.circle,
+    this.aboveIcon,
     this.details = const [],
     this.primaryLabel,
     this.onPrimary,
     this.primaryLoading = false,
+    this.primaryPlacement = SheenPrimaryPlacement.content,
+    this.primaryVariant = SheenPrimaryVariant.glass,
     this.secondaryLabel,
     this.secondaryIcon,
     this.onSecondary,
@@ -46,8 +88,15 @@ class SheenStatusScreen extends StatelessWidget {
   /// What it means and what to do.
   final String message;
 
-  /// The colour of the glyph and its circle.
+  /// The colour of the glyph and its circle or tile.
   final SheenTone tone;
+
+  /// How the glyph is drawn: in a 72-point circle (the default) or on a 96-point tile.
+  final SheenStatusHero hero;
+
+  /// Content at the top of the screen, above the glyph, such as a banner that says the app is offline. It spans the
+  /// page's side insets, and [SheenSpace.l] at least separates it from the glyph.
+  final Widget? aboveIcon;
 
   /// More lines under the message, such as when a service is back.
   final List<Widget> details;
@@ -60,6 +109,14 @@ class SheenStatusScreen extends StatelessWidget {
 
   /// Shows a spinner in the primary action and ignores taps.
   final bool primaryLoading;
+
+  /// Where the primary action sits: a button at the end of the content (the default) or a bar that floats at the
+  /// bottom of the screen.
+  final SheenPrimaryPlacement primaryPlacement;
+
+  /// The look of the primary action: accent glass (the default) or the calmer satin capsule, which also sets the
+  /// bar's height ([SheenActionBar.variant]).
+  final SheenPrimaryVariant primaryVariant;
 
   /// The secondary action's label; no button when null.
   final String? secondaryLabel;
@@ -74,32 +131,67 @@ class SheenStatusScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final pad = MediaQuery.paddingOf(context);
-    final inset = context.contentInset + 4;
+    final side = context.contentInset;
     final color = tone.color(t.colors);
-    return ColoredBox(
-      color: t.colors.background,
-      child: LayoutBuilder(
-        builder: (context, box) => SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(inset, pad.top + 24, inset, pad.bottom + 16),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: box.maxHeight - pad.top - pad.bottom - 40),
-            // No intrinsic measuring, so details can hold any widget that sizes itself, list rows included. The empty boxes share the spare height: two gaps
-            // above the content and three below it keep the content a little above the middle.
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+    final label = primaryLabel;
+    final inBar = label != null && primaryPlacement == SheenPrimaryPlacement.bar;
+    // the bar floats over the end of the content, which scrolls clear of it
+    final bottom = pad.bottom + SheenSpace.l + (inBar ? SheenBottomBarSpace.bar : 0);
+    final (glyph, toTitle, toMessage) = switch (hero) {
+      SheenStatusHero.circle => (
+        Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(color: color.withValues(alpha: .14), shape: BoxShape.circle),
+          child: Center(child: SheenIcon(icon, size: 32, stroke: 2, color: color)),
+        ),
+        20.0,
+        10.0,
+      ),
+      SheenStatusHero.tile => (
+        Container(
+          width: _tileSize,
+          height: _tileSize,
+          decoration: BoxDecoration(
+            // an info tile tints with the accent itself, as the glyph tiles of sheen's web pages do
+            color: (tone == SheenTone.info ? t.colors.accent : color).withValues(alpha: _tileTint),
+            borderRadius: const BorderRadius.all(Radius.circular(_tileRadius)),
+          ),
+          child: Center(
+            child: SheenIcon(icon, size: _tileGlyph, color: color),
+          ),
+        ),
+        SheenSpace.m,
+        SheenSpace.m,
+      ),
+    };
+    // the glyph, the text and the actions sit 4 further in than the content above the glyph
+    const inner = EdgeInsets.symmetric(horizontal: SheenSpace.xs);
+    final screen = LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(side, pad.top + 24, side, bottom),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight - pad.top - 24 - bottom),
+          // No intrinsic measuring, so details can hold any widget that sizes itself, list rows included. The empty boxes share the spare height: two gaps
+          // above the content and three below it keep the content a little above the middle.
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (aboveIcon != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SheenSpace.l),
+                  child: SizedBox(width: double.infinity, child: aboveIcon),
+                )
+              else
                 const SizedBox.shrink(),
-                const SizedBox.shrink(),
-                Column(
+              const SizedBox.shrink(),
+              Padding(
+                padding: inner,
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(color: color.withValues(alpha: .14), shape: BoxShape.circle),
-                      child: Center(child: SheenIcon(icon, size: 32, stroke: 2, color: color)),
-                    ),
-                    const SizedBox(height: 20),
+                    glyph,
+                    SizedBox(height: toTitle),
                     Semantics(
                       header: true,
                       child: Text(
@@ -108,7 +200,7 @@ class SheenStatusScreen extends StatelessWidget {
                         style: t.type.title.copyWith(color: t.colors.text),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: toMessage),
                     Text(
                       message,
                       textAlign: TextAlign.center,
@@ -124,18 +216,22 @@ class SheenStatusScreen extends StatelessWidget {
                     ],
                   ],
                 ),
-                const SizedBox.shrink(),
-                const SizedBox(height: 24),
-                Column(
+              ),
+              const SizedBox.shrink(),
+              const SizedBox(height: SheenSpace.xxl),
+              Padding(
+                padding: inner,
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (primaryLabel != null)
+                    if (label != null && !inBar)
                       SheenPrimaryButton(
-                        label: primaryLabel!,
+                        label: label,
                         expand: true,
                         height: 54,
                         loading: primaryLoading,
                         onPressed: primaryLoading ? null : onPrimary,
+                        variant: primaryVariant,
                       ),
                     if (secondaryLabel != null) ...[
                       const SizedBox(height: 12),
@@ -143,11 +239,35 @@ class SheenStatusScreen extends StatelessWidget {
                     ],
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+    return ColoredBox(
+      color: t.colors.background,
+      child: !inBar
+          ? screen
+          : Stack(
+              // the screen fills the window, as it does without the bar
+              fit: StackFit.expand,
+              children: [
+                SheenBottomBarSpace(height: SheenBottomBarSpace.bar, child: screen),
+                SheenScrollEdge.bottom(height: pad.bottom + SheenBottomBarSpace.bar),
+                PositionedDirectional(
+                  start: side,
+                  end: side,
+                  bottom: pad.bottom + SheenSpace.l,
+                  child: SheenActionBar(
+                    actionLabel: label,
+                    onAction: primaryLoading ? null : onPrimary,
+                    loading: primaryLoading,
+                    variant: primaryVariant,
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

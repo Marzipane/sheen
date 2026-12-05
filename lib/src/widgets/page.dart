@@ -109,6 +109,13 @@ class SheenPage extends StatefulWidget {
   /// The scroll controller of the content.
   final ScrollController? controller;
 
+  /// How far below the top of the safe area the page's bar starts: its buttons and its title.
+  static const double barTop = 7;
+
+  /// How far below the top of the safe area the page's bar ends: [barTop] and the bar's [SheenSpace.hit] height. A
+  /// toast placed under the bar ([SheenToastPlacement.belowBar]) starts a little below it.
+  static const double barBottom = barTop + SheenSpace.hit;
+
   @override
   State<SheenPage> createState() => _SheenPageState();
 }
@@ -241,10 +248,10 @@ class _SheenPageState extends State<SheenPage> {
           ),
           SheenScrollEdge.top(height: pad.top + 72),
           Positioned(
-            top: pad.top + 7,
+            top: pad.top + SheenPage.barTop,
             left: inset + (fills ? SheenSpace.hit + _barGap : 52),
             right: inset + (fills ? SheenSpace.hit + _barGap : 52),
-            height: 44,
+            height: SheenSpace.hit,
             child: IgnorePointer(
               child: fills
                   ? SheenGlass(
@@ -282,7 +289,7 @@ class _SheenPageState extends State<SheenPage> {
           if (canGoBack)
             PositionedDirectional(
               start: inset,
-              top: pad.top + 7,
+              top: pad.top + SheenPage.barTop,
               child: SheenIconButton(
                 icon: w.close ? SheenIcons.close : SheenIcons.back,
                 semanticLabel: w.backLabel ?? (w.close ? strings.close : strings.back),
@@ -290,8 +297,10 @@ class _SheenPageState extends State<SheenPage> {
                 onTap: w.onBack ?? () => Navigator.of(context).maybePop(),
               ),
             ),
-          if (!canGoBack && w.leading != null) PositionedDirectional(start: inset, top: pad.top + 7, child: w.leading!),
-          if (w.trailing != null) PositionedDirectional(end: inset, top: pad.top + 7, child: w.trailing!),
+          if (!canGoBack && w.leading != null)
+            PositionedDirectional(start: inset, top: pad.top + SheenPage.barTop, child: w.leading!),
+          if (w.trailing != null)
+            PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: w.trailing!),
           if (w.bottom != null) ...[
             SheenScrollEdge.bottom(height: pad.bottom + 100),
             PositionedDirectional(start: inset, end: inset, bottom: pad.bottom + 16, child: w.bottom!),
@@ -328,10 +337,13 @@ class SheenBottomBarSpace extends InheritedWidget {
 
 /// A small upper-case label over a group of rows, such as "PERSONAL DETAILS"; a header for screen readers.
 ///
+/// With an [actionLabel] it ends in a text link, such as "See all 18": in [SheenType.footnote]'s size and the regular
+/// weight, at the end of the line, [SheenSpace.m] at least from the label.
+///
 /// {@category Layout}
 class SheenSectionLabel extends StatelessWidget {
   /// A label showing [text] in capitals.
-  const SheenSectionLabel(this.text, {super.key, this.top = 20});
+  const SheenSectionLabel(this.text, {super.key, this.top = 20, this.actionLabel, this.onAction});
 
   /// The label; it is shown in capitals.
   final String text;
@@ -339,22 +351,41 @@ class SheenSectionLabel extends StatelessWidget {
   /// The space above the label.
   final double top;
 
+  /// The label of a text link at the end, as written; no link when null.
+  final String? actionLabel;
+
+  /// Called by the link; null disables it.
+  final VoidCallback? onAction;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(4, top, 4, 8),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text.toUpperCase(),
-          style: t.type.footnote.copyWith(
-            color: t.colors.textSecondary,
-            fontWeight: FontWeight.w600,
-            letterSpacing: .5,
-          ),
-        ),
+    final label = Semantics(
+      header: true,
+      child: Text(
+        text.toUpperCase(),
+        style: t.type.footnote.copyWith(color: t.colors.textSecondary, fontWeight: FontWeight.w600, letterSpacing: .5),
       ),
+    );
+    final action = actionLabel;
+    if (action == null) return Padding(padding: EdgeInsetsDirectional.fromSTEB(4, top, 4, 8), child: label);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: Padding(padding: EdgeInsetsDirectional.fromSTEB(4, top, 0, 8), child: label),
+        ),
+        // The link's tap area takes in the space above and below the label, so it reaches SheenSpace.hit without
+        // moving the line; a smaller [top] leaves the line a little lower instead.
+        SheenTextLink(
+          label: action,
+          onPressed: onAction,
+          size: t.type.footnote.fontSize!,
+          weight: SheenWeight.regular,
+          padding: EdgeInsetsDirectional.fromSTEB(SheenSpace.m, top, 0, 8),
+        ),
+      ],
     );
   }
 }

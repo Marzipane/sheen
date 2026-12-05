@@ -326,6 +326,9 @@ abstract final class SheenTint {
 
   /// All tints, in a stable order (for picking one by a hash, as avatars do).
   static const List<Color> all = [blue, red, green, orange, purple, teal, violet, gray];
+
+  /// The glyph on a tint: white in both themes, the white of text over a photo.
+  static const Color glyph = SheenOnPhoto.text;
 }
 
 /// Opacities that mark a state, the same in both themes.

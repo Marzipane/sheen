@@ -121,6 +121,14 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
                 child: SizedBox(
                   height: height,
                   child: EditableText(
+                    // as a SheenTextField: Flutter's 20 points around the focused boxes, plus any bar floating over
+                    // the bottom, so the keyboard never leaves them under a page's bottom bar
+                    scrollPadding: EdgeInsets.fromLTRB(
+                      SheenSpace.xl,
+                      SheenSpace.xl,
+                      SheenSpace.xl,
+                      SheenSpace.xl + SheenBottomBarSpace.of(context),
+                    ),
                     controller: widget.controller,
                     focusNode: _focus,
                     autofocus: widget.autofocus,
