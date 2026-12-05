@@ -174,7 +174,6 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenAvatarSize](https://pub.dev/documentation/sheen/latest/sheen/SheenAvatarSize-class.html): Avatar sizes, for SheenAvatar.size and the stack of faces in package:sheen/social.dart (SheenAvatarStack.size and SheenAvatarStack.overlap).
 - [SheenCard](https://pub.dev/documentation/sheen/latest/sheen/SheenCard-class.html): A card: SheenColors.surface with 24-point corners and, in light, a soft two-layer shadow. Inside a sheet (SheenNested) it takes SheenColors.surfaceMuted and no shadow. It clips its child to its corners.
 - [SheenCardSwiper](https://pub.dev/documentation/sheen/latest/sheen/SheenCardSwiper-class.html): One card at a time from a list, changed by a sideways swipe: the next card slides in from the end of the line.
-- [SheenGlyphTile](https://pub.dev/documentation/sheen/latest/sheen/SheenGlyphTile-class.html): A white glyph on a small tile of color: 30 points across with 8-point corners, or round. The start of a SheenListRow and of a SheenTileRow.
 - [SheenImagePlaceholder](https://pub.dev/documentation/sheen/latest/sheen/SheenImagePlaceholder-class.html): A stand-in for a missing photo: a soft gradient with a glyph and an optional label.
 - [SheenKeyValue](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValue-class.html): One row of a SheenKeyValueCard.
 - [SheenKeyValueCard](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueCard-class.html): A card of label and value rows with hairlines between them, such as a booking's details or a receipt.
@@ -185,7 +184,7 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenSaveButton](https://pub.dev/documentation/sheen/latest/sheen/SheenSaveButton-class.html): A save (heart) button for photos: a clear glass circle with a white heart, filled once saved; size points across with a 44-point hit area. Off a photo (onPhoto false) the heart takes the text colour.
 - [SheenScoreBar](https://pub.dev/documentation/sheen/latest/sheen/SheenScoreBar-class.html): A sub-score: the label and value on one line and a 6-point bar below it, filled to fraction.
 - [SheenStarRating](https://pub.dev/documentation/sheen/latest/sheen/SheenStarRating-class.html): A star class: count filled stars in the rating colour, read as one label.
-- [SheenTileRow](https://pub.dev/documentation/sheen/latest/sheen/SheenTileRow-class.html): The head of a card that names one thing, such as a booking: a SheenGlyphTile at the start, then a caption, the title and a foot line, and an optional widget at the end, such as a SheenStatusPill. All of it centres on the row. A card often holds a SheenButtonRow under it.
+- [SheenTileRow](https://pub.dev/documentation/sheen/latest/sheen/SheenTileRow-class.html): The head of a card that names one thing, such as a booking: a glyph tile at the start, as a SheenListRow has, then a caption, the title and a foot line, and an optional widget at the end, such as a SheenStatusPill. All of it centres on the row. A card often holds a SheenButtonRow under it.
 
 ## Layout
 

@@ -5,10 +5,11 @@ Every new option below defaults to the look a widget had before.
 - `SheenListRow.below`: a widget under the title and subtitle, such as a `SheenStatusPill` for the state of what the
   row shows. It sits at the start, 5 points under the text, and the tile and chevron stay centred on the taller row.
   On a tappable row a screen reader hears its words after the row's label.
-- `SheenGlyphTile`: the white glyph on a 30-point coloured tile that starts a `SheenListRow`, now a widget of its own.
-- `SheenTileRow`: the head of a card that names one thing, such as a booking. A `SheenGlyphTile`, then a caption
-  (`SheenType.caption`), a title (`SheenType.headline`) and a foot line (`SheenType.footnote`), with an optional widget
-  at the end, such as a status pill, `SheenSpace.m` apart and centred on the row.
+- `SheenTileRow`: the head of a card that names one thing, such as a booking. The glyph tile of a `SheenListRow`,
+  then a caption (`SheenType.caption`), a title (`SheenType.headline`) and a foot line (`SheenType.footnote`), with an
+  optional widget at the end, such as a status pill, `SheenSpace.m` apart and centred on the row.
+- The glyph on a list-row tile takes `SheenColors.onColorFor` the tile: white on the accent and on every `SheenTint`,
+  as before, and near-black on a light tile colour of your own, where white would not read.
 - `SheenButtonRow`: buttons side by side, `SheenSpace.s` apart. Each takes its label's width plus an equal share of
   what is left, so one button spans the row and two share it by their labels. A button that does not fit moves to a
   line of its own and spans it. Give it buttons with `expand: true`.
