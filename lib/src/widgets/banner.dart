@@ -2,9 +2,21 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+/// How a [SheenActionBanner] draws its glyph.
+///
+/// {@category Feedback}
+enum SheenBannerIcon {
+  /// In a soft circle of the banner's tone, 36 across, centred on the text.
+  circle,
+
+  /// Alone, 18 across in the banner's tone, level with the top of the title, as a note's info glyph.
+  flat,
+}
+
 /// A banner in the flow of a page that tells about a change and offers one action: "Prices changed · Show".
 ///
-/// A glyph in a soft circle of its [tone], a title, an optional message, and the action as a text link at the end.
+/// A glyph in a soft circle of its [tone] (or flat, see [iconStyle]), a title, an optional message, and the action as
+/// a text link at the end.
 ///
 /// {@category Feedback}
 class SheenActionBanner extends StatelessWidget {
@@ -15,6 +27,7 @@ class SheenActionBanner extends StatelessWidget {
     required this.title,
     this.message,
     this.tone = SheenTone.info,
+    this.iconStyle = SheenBannerIcon.circle,
     this.actionLabel,
     this.onAction,
     this.onTap,
@@ -22,6 +35,9 @@ class SheenActionBanner extends StatelessWidget {
 
   /// The glyph ([SheenIcons]).
   final String icon;
+
+  /// How the glyph is drawn: in a soft circle (the default) or flat.
+  final SheenBannerIcon iconStyle;
 
   /// What changed.
   final String title;
@@ -45,17 +61,22 @@ class SheenActionBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final color = tone.color(t.colors);
+    final glyph = switch (iconStyle) {
+      SheenBannerIcon.circle => Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(color: color.withValues(alpha: .14), shape: BoxShape.circle),
+        child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: color)),
+      ),
+      SheenBannerIcon.flat => SheenIcon(icon, size: 18, color: color),
+    };
     Widget body = SheenCard(
       radius: 18,
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
       child: Row(
+        crossAxisAlignment: iconStyle == SheenBannerIcon.flat ? CrossAxisAlignment.start : CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: color.withValues(alpha: .14), shape: BoxShape.circle),
-            child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: color)),
-          ),
+          glyph,
           const SizedBox(width: 12),
           Expanded(
             child: Column(
