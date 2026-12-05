@@ -4,10 +4,11 @@ import 'package:sheen/sheen.dart';
 
 import '../helpers.dart';
 
-Widget tileRow({Widget? end}) => SizedBox(
+Widget tileRow({Widget? end, Color? iconColor}) => SizedBox(
   width: 307,
   child: SheenTileRow(
     icon: SheenIcons.sofa,
+    iconColor: iconColor,
     caption: 'Tomorrow',
     title: 'Sofa & carpet',
     foot: '10:00 to 13:00',
@@ -17,30 +18,65 @@ Widget tileRow({Widget? end}) => SizedBox(
 
 TextStyle styleOf(WidgetTester t, String text) => t.widget<Text>(find.text(text)).style!;
 
+/// The glyph [name] and the tile under it.
+Finder glyph(String name) => find.byWidgetPredicate((w) => w is SheenIcon && w.name == name);
+Finder tileOf(String name) => find.ancestor(of: glyph(name), matching: find.byType(Container)).first;
+BoxDecoration tileDecoration(WidgetTester t, String name) =>
+    t.widget<Container>(tileOf(name)).decoration! as BoxDecoration;
+
 void main() {
-  testWidgets('the glyph tile: 30 across, 8-point corners, accent fill, a white 18-point glyph', (t) async {
-    await t.pumpWidget(host(const SheenGlyphTile(icon: SheenIcons.sofa)));
-    expect(t.getSize(find.byType(SheenGlyphTile)), const Size(30, 30));
-    final box =
-        t
-                .widget<Container>(find.descendant(of: find.byType(SheenGlyphTile), matching: find.byType(Container)))
-                .decoration!
-            as BoxDecoration;
-    expect(box.color, SheenColors.light().accent);
-    expect(box.borderRadius, BorderRadius.circular(8));
-    final glyph = t.widget<SheenIcon>(find.byType(SheenIcon));
-    expect((glyph.size, glyph.color), (18, const Color(0xFFFFFFFF)));
+  testWidgets('the tile: 30 across, 8-point corners, the accent, a white 18-point glyph, as a list row draws it', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      host(
+        Column(
+          children: [
+            tileRow(),
+            const SizedBox(
+              width: 307,
+              child: SheenListRow(title: 'Home', icon: SheenIcons.home),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final name in [SheenIcons.sofa, SheenIcons.home]) {
+      expect(t.getSize(tileOf(name)), const Size(30, 30), reason: name);
+      final box = tileDecoration(t, name);
+      expect((box.color, box.borderRadius), (SheenColors.light().accent, BorderRadius.circular(8)), reason: name);
+      final icon = t.widget<SheenIcon>(glyph(name));
+      expect((icon.size, icon.color), (18, const Color(0xFFFFFFFF)), reason: name);
+    }
   });
 
-  testWidgets('a round tile in a colour of its own', (t) async {
+  testWidgets('every tint keeps a white glyph; a light tile colour of your own takes a near-black one', (t) async {
+    for (final tint in SheenTint.all) {
+      await t.pumpWidget(host(tileRow(iconColor: tint)));
+      expect(tileDecoration(t, SheenIcons.sofa).color, tint);
+      expect(t.widget<SheenIcon>(glyph(SheenIcons.sofa)).color, const Color(0xFFFFFFFF), reason: '$tint');
+    }
+    const light = Color(0xFFFFE9A8);
+    await t.pumpWidget(host(tileRow(iconColor: light)));
+    expect(t.widget<SheenIcon>(glyph(SheenIcons.sofa)).color, SheenColors.onColorFor(light));
+    expect(SheenColors.onColorFor(light), isNot(const Color(0xFFFFFFFF)));
+  });
+
+  testWidgets('a round list-row tile keeps its colour', (t) async {
     await t.pumpWidget(
-      host(const SheenGlyphTile(icon: SheenIcons.check, color: SheenTint.green, shape: BoxShape.circle)),
+      host(
+        const SizedBox(
+          width: 307,
+          child: SheenListRow(
+            title: 'Done',
+            icon: SheenIcons.check,
+            iconColor: SheenTint.green,
+            iconShape: BoxShape.circle,
+          ),
+        ),
+      ),
     );
-    final box =
-        t
-                .widget<Container>(find.descendant(of: find.byType(SheenGlyphTile), matching: find.byType(Container)))
-                .decoration!
-            as BoxDecoration;
+    final box = tileDecoration(t, SheenIcons.check);
     expect((box.color, box.shape, box.borderRadius), (SheenTint.green, BoxShape.circle, null));
   });
 
@@ -68,7 +104,7 @@ void main() {
         ),
       );
       final rowBox = t.getRect(find.byType(SheenTileRow));
-      final tile = t.getRect(find.byType(SheenGlyphTile));
+      final tile = t.getRect(tileOf(SheenIcons.sofa));
       final title = t.getRect(find.text('Sofa & carpet'));
       final pill = t.getRect(find.byType(SheenStatusPill));
       final ltr = dir == TextDirection.ltr;
@@ -76,7 +112,7 @@ void main() {
       expect(ltr ? rowBox.right - pill.right : pill.left - rowBox.left, 0, reason: '$dir');
       expect(tile.center.dy, moreOrLessEquals(rowBox.center.dy), reason: '$dir');
       expect(pill.center.dy, moreOrLessEquals(rowBox.center.dy), reason: '$dir');
-      expect(ltr ? tile.left : rowBox.right - tile.right, ltr ? rowBox.left : 0, reason: '$dir');
+      expect(ltr ? tile.left - rowBox.left : rowBox.right - tile.right, 0, reason: '$dir');
     }
   });
 

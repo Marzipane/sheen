@@ -47,7 +47,9 @@ void main() {
       ),
     );
     final rowBox = t.getRect(find.byType(SheenListRow));
-    expect(t.getRect(find.byType(SheenGlyphTile)).center.dy, moreOrLessEquals(rowBox.center.dy));
+    final calendar = find.byWidgetPredicate((w) => w is SheenIcon && w.name == SheenIcons.calendar);
+    final tile = find.ancestor(of: calendar, matching: find.byType(Container)).first;
+    expect(t.getRect(tile).center.dy, moreOrLessEquals(rowBox.center.dy));
     final chevron = find.byWidgetPredicate((w) => w is SheenIcon && w.name == SheenIcons.chevron);
     expect(t.getRect(chevron).center.dy, moreOrLessEquals(rowBox.center.dy));
   });

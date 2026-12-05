@@ -4,49 +4,36 @@ import 'package:sheen/sheen.dart';
 
 import '../travel/deal.dart';
 
-/// The corner radius of a [SheenGlyphTile] with [BoxShape.rectangle].
+/// The corner radius of a glyph tile with [BoxShape.rectangle].
 const double _tileRadius = 8;
 
-/// The side of a [SheenGlyphTile].
+/// The side of a glyph tile.
 const double _tileSize = 30;
 
 /// The space between a [SheenListRow]'s text and its [SheenListRow.below] widget.
 const double _belowGap = 5;
 
-/// A white glyph on a small tile of [color]: 30 points across with 8-point corners, or round. The start of a
-/// [SheenListRow] and of a [SheenTileRow].
-///
-/// {@category Content}
-class SheenGlyphTile extends StatelessWidget {
-  /// A tile showing [icon].
-  const SheenGlyphTile({super.key, required this.icon, this.color, this.shape = BoxShape.rectangle});
-
-  /// The glyph ([SheenIcons]).
-  final String icon;
-
-  /// The tile colour; [SheenColors.accent] when null. [SheenTint] has the usual ones.
-  final Color? color;
-
-  /// [BoxShape.rectangle], the default, rounds the corners by 8 points; [BoxShape.circle] draws the tile round.
-  final BoxShape shape;
-
-  @override
-  Widget build(BuildContext context) => Container(
+/// The glyph tile at the start of a [SheenListRow] and a [SheenTileRow]: [icon] on a 30-point tile of [color] (the
+/// accent when null) with 8-point corners, or round. The glyph is white, or near-black on a light tile
+/// ([SheenColors.onColorFor]).
+Widget _glyphTile(BuildContext context, String icon, {Color? color, BoxShape shape = BoxShape.rectangle}) {
+  final fill = color ?? context.sheen.colors.accent;
+  return Container(
     width: _tileSize,
     height: _tileSize,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: color ?? context.sheen.colors.accent,
+      color: fill,
       shape: shape,
       borderRadius: shape == BoxShape.rectangle ? BorderRadius.circular(_tileRadius) : null,
     ),
-    child: SheenIcon(icon, size: 18, stroke: 2, color: const Color(0xFFFFFFFF)),
+    child: SheenIcon(icon, size: 18, stroke: 2, color: SheenColors.onColorFor(fill)),
   );
 }
 
-/// The head of a card that names one thing, such as a booking: a [SheenGlyphTile] at the start, then a [caption], the
-/// [title] and a [foot] line, and an optional widget at the [end], such as a [SheenStatusPill]. All of it centres on
-/// the row. A card often holds a [SheenButtonRow] under it.
+/// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has,
+/// then a [caption], the [title] and a [foot] line, and an optional widget at the [end], such as a [SheenStatusPill].
+/// All of it centres on the row. A card often holds a [SheenButtonRow] under it.
 ///
 /// ```dart
 /// SheenCard(
@@ -103,7 +90,7 @@ class SheenTileRow extends StatelessWidget {
     final muted = t.colors.textSecondary;
     return Row(
       children: [
-        SheenGlyphTile(icon: icon, color: iconColor),
+        _glyphTile(context, icon, color: iconColor),
         const SizedBox(width: SheenSpace.m),
         Expanded(
           child: Column(
@@ -265,7 +252,7 @@ class SheenListRow extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                quiet(SheenGlyphTile(icon: icon!, color: iconColor, shape: iconShape)),
+                quiet(_glyphTile(context, icon!, color: iconColor, shape: iconShape)),
                 const SizedBox(width: 12),
               ],
               Expanded(
