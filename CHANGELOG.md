@@ -15,6 +15,9 @@
   padded by `SheenButtonInset.toastAction`. Its tap closes the toast and then calls `onAction`, so the action may show
   a toast of its own. With a screen reader on, a toast with an action stays until you tap it. Toasts without an action
   look and read the same.
+- Flutter 3.47 and later deprecate `package:flutter/material.dart` in favour of `package:material_ui`. sheen still
+  supports Flutter 3.41, which has no `material_ui`, so its six Material imports keep the old library and say why. The
+  analyzer reports no issues on 3.41 or on 3.50.
 
 ## 0.6.12
 
