@@ -95,7 +95,7 @@ class _SheenComposerState extends State<SheenComposer> {
       onTap: onTap,
       semanticLabel: label,
       child: AnimatedOpacity(
-        opacity: onTap == null ? .4 : 1,
+        opacity: onTap == null ? SheenOpacity.disabled : 1,
         duration: const Duration(milliseconds: 150),
         child: Container(
           width: 44,

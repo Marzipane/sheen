@@ -301,7 +301,7 @@ class SheenStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     Widget button(String icon, String label, bool enabled, int to) => Opacity(
-      opacity: enabled ? 1 : .4,
+      opacity: enabled ? 1 : SheenOpacity.disabled,
       child: SheenPressable(
         onTap: enabled
             ? () {

@@ -158,7 +158,7 @@ class _SheenSliderState extends State<SheenSlider> {
               child: SizedBox(
                 height: SheenSpace.hit,
                 child: Opacity(
-                  opacity: enabled ? 1 : .4,
+                  opacity: enabled ? 1 : SheenOpacity.disabled,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [

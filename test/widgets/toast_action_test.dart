@@ -26,6 +26,7 @@ Future<void> phone(WidgetTester t) async {
 
 void main() {
   tearDown(SheenToast.hide);
+  warningGlyphTests();
 
   for (final dir in TextDirection.values) {
     testWidgets('on a 360 wide phone at 100 % the action stays in the row (${dir.name})', (t) async {
@@ -227,5 +228,17 @@ void main() {
     await t.pump(const Duration(seconds: 3, milliseconds: 100));
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('Saved'), findsNothing);
+  });
+}
+
+void warningGlyphTests() {
+  testWidgets('a danger toast takes the warning triangle as its glyph; the X stays its default', (t) async {
+    await open(t, (c) => SheenToast.show(c, 'No connection', tone: SheenTone.danger, icon: SheenIcons.warning));
+    expect(t.widget<SheenIcon>(find.byType(SheenIcon)).name, SheenIcons.warning);
+    expect(t.widget<SheenIcon>(find.byType(SheenIcon)).color, SheenColors.light().danger);
+    SheenToast.hide();
+    await open(t, (c) => SheenToast.show(c, 'No connection', tone: SheenTone.danger));
+    expect(t.widget<SheenIcon>(find.byType(SheenIcon)).name, SheenIcons.xCircle);
+    SheenToast.hide();
   });
 }

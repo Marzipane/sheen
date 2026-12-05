@@ -2,6 +2,22 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+/// Avatar sizes, for [SheenAvatar.size] and the stack of faces in `package:sheen/social.dart`
+/// (`SheenAvatarStack.size` and `SheenAvatarStack.overlap`).
+///
+/// ```dart
+/// SheenAvatarStack(names: crew, size: SheenAvatarSize.small, overlap: SheenAvatarSize.smallOverlap)
+/// ```
+///
+/// {@category Content}
+abstract final class SheenAvatarSize {
+  /// 30 pt: small faces, such as a stack of people in a card's row.
+  static const double small = 30;
+
+  /// 8 pt: how far each [small] face covers the one before it in a stack.
+  static const double smallOverlap = 8;
+}
+
 /// A person's picture in a circle: the [image] when it loads, else their initials on a tint chosen by their [name]
 /// (always the same tint for the same name), else a person glyph.
 ///

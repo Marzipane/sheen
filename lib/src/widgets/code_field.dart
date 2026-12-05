@@ -23,6 +23,7 @@ class SheenCodeField extends StatefulWidget {
     this.length = 6,
     this.onCompleted,
     this.autofocus = true,
+    this.focusNode,
   }) : assert(length > 0);
 
   /// Holds the code.
@@ -40,13 +41,20 @@ class SheenCodeField extends StatefulWidget {
   /// Focuses the field (and shows the keyboard) when it appears.
   final bool autofocus;
 
+  /// The field's focus, for moving the focus to it yourself, such as back to the first empty box when a code is sent
+  /// too short: `focusNode.requestFocus()` rings the next box to type in and shows the keyboard. When null the field
+  /// keeps its own; one you give stays yours to dispose of.
+  final FocusNode? focusNode;
+
   @override
   State<SheenCodeField> createState() => _SheenCodeFieldState();
 }
 
 class _SheenCodeFieldState extends State<SheenCodeField> {
-  final FocusNode _focus = FocusNode();
+  FocusNode? _own;
   late String _last = widget.controller.text;
+
+  FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
 
   @override
   void initState() {
@@ -63,12 +71,18 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
       widget.controller.addListener(_changed);
       _last = widget.controller.text;
     }
+    final before = old.focusNode ?? _own;
+    if (before != _focus) {
+      before?.removeListener(_refresh);
+      _focus.addListener(_refresh);
+    }
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_changed);
-    _focus.dispose();
+    _focus.removeListener(_refresh);
+    _own?.dispose();
     super.dispose();
   }
 

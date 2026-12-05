@@ -1,3 +1,41 @@
+## 0.6.14
+
+Every new option below defaults to the look a widget had before.
+
+- `SheenPage.barTitleFit`: `SheenBarTitleFit.fill` stretches the `barTitle` capsule to the bar's 44-point height and
+  across the room between the buttons, 10 points from each, with the title centred in it. `SheenBarTitleFit.text`,
+  the default, keeps the capsule to its text.
+- `SheenPage.aboveTitle`: content above the large title, such as an alert about the page's state. It scrolls with the
+  page, and `SheenSpace.l` separates it from the title. The small title in the bar waits until the large title, under
+  that content, has scrolled away.
+- `SheenListRow.iconShape`: `BoxShape.circle` draws the glyph tile round, such as a done step's check.
+  `BoxShape.rectangle`, the default, keeps its 8-point corners.
+- `SheenActionBanner.fill`: `SheenBannerFill.muted` draws a note set into the page: flat `surfaceMuted` with no shadow
+  in both themes, and with no `padding` given, 16 at the sides and 14 above and below. `SheenBannerFill.card`, the
+  default, keeps the card.
+- `SheenActionBanner.titleWeight`, such as `SheenWeight.bold` for a note's title. Null keeps semibold.
+- `SheenActionBanner.action`: `SheenBannerAction.button` puts the action in a small tonal capsule under the text, 8
+  below it, 40 high in a 44-point tap area, as a toast's action. The glyph then centres on the text and the capsule.
+  On a muted note, or a card in a sheet, the capsule takes the new `SheenColors.fillTonalOnMuted` (text at 5 % in
+  light, as sheen-web's tonal fill; the tonal fill in dark), so it shows on the note. `SheenBannerAction.link`, the
+  default, keeps the text link at the end.
+- `SheenPrimaryVariant.satin` for `SheenPrimaryButton.variant` and `SheenActionBar.variant`: the calmer accent capsule
+  of sheen's web buttons. It has a faint white sheen (10 % at the top, gone at 60 %), a half-point highlight along the
+  top edge, a soft rim and an accent shadow (0 6 16 at 24 %), the same in light and dark, and a 16/600 label. In the
+  action bar its button stands 48 high, centred in the bar's 72. Alone in the bar, it runs from 22 after the start to
+  10 before the end. `SheenGlassStyle.satin(accent:)` holds the recipe. `SheenPrimaryVariant.glass`, the default, keeps
+  the glass button, 52 high in the bar.
+- `SheenAvatarSize.small` (30) and `SheenAvatarSize.smallOverlap` (8): small faces for `SheenAvatarStack`, so an app
+  passes no numbers of its own.
+- `SheenSpace.ml`: a 14-point half step between `m` and `l` for dense surfaces. It stays out of `SheenSpace.values`,
+  which holds the 4-point grid. `SheenCardInset.tight` pads a dense card with it: 14 at the sides, 12 above and below.
+- Icon `warning`: a triangle with an exclamation mark, a stroke glyph drawn like the rest of the set. A danger toast
+  takes it with `SheenToast.show(..., icon: SheenIcons.warning)`; its default glyph stays `xCircle`.
+- `SheenCodeField.focusNode`: give the field a focus node to move the focus to it yourself, such as back to the first
+  empty box when someone sends a code that is too short. The field disposes only of a node it made.
+- Five disabled states read `SheenOpacity.disabled` in place of a written 40 %: a menu item, the stepper's buttons, the
+  slider, a disabled `SheenIconButton` and the composer's round buttons. They look the same.
+
 ## 0.6.13
 
 - `SheenAvatarStack.moreLabel`: a last circle that counts the people the stack leaves out, such as "+4" for six people

@@ -2,6 +2,20 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+/// The two looks of a [SheenPrimaryButton], and of [SheenActionBar]'s button.
+///
+/// {@category Buttons}
+enum SheenPrimaryVariant {
+  /// Accent glass with a bright sheen from above and a darker lower edge (the theme's [SheenGlassStyles.prominent]),
+  /// and a 17-point label.
+  glass,
+
+  /// A calmer accent capsule, as sheen's web buttons draw it ([SheenGlassStyle.satin]): a faint white sheen, a
+  /// half-point highlight along the top, a soft rim and an accent shadow, the same in light and dark, and a 16-point
+  /// label, as the secondary button's.
+  satin,
+}
+
 /// The one prominent action of a view: a capsule of accent-tinted glass with a [SheenColors.onAccent] label.
 ///
 /// It darkens while pressed. While [loading] it shows a spinner before the label and ignores taps; with [onPressed]
@@ -21,7 +35,11 @@ class SheenPrimaryButton extends StatelessWidget {
     this.height = 50,
     this.expand = false,
     this.icon,
+    this.variant = SheenPrimaryVariant.glass,
   });
+
+  /// The look: accent glass (the default) or the calmer satin capsule.
+  final SheenPrimaryVariant variant;
 
   /// The label.
   final String label;
@@ -48,7 +66,14 @@ class SheenPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final enabled = onPressed != null && !loading;
-    final text = t.type.headline.copyWith(color: t.colors.onAccent);
+    final text = switch (variant) {
+      SheenPrimaryVariant.glass => t.type.headline,
+      SheenPrimaryVariant.satin => t.type.sized(t.type.headline, 16),
+    }.copyWith(color: t.colors.onAccent);
+    final glass = switch (variant) {
+      SheenPrimaryVariant.glass => null,
+      SheenPrimaryVariant.satin => SheenGlassStyle.satin(accent: t.colors.accent),
+    };
     Widget content(bool pressed) {
       // The pressable says [label]; its visible copy is hidden from screen readers so it isn't read twice. The second
       // line stays readable, so a screen reader says both, once each.
@@ -74,6 +99,7 @@ class SheenPrimaryButton extends StatelessWidget {
         children: [
           SheenGlass(
             variant: SheenGlassVariant.prominent,
+            style: glass,
             // [height] is the minimum: with a large text size the button grows instead of clipping its label.
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: height, minWidth: expand ? double.infinity : 0),

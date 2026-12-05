@@ -110,6 +110,12 @@ class SheenColors with Diagnosticable {
   Color get fillTonal => _fillTonal ?? surfaceMuted;
   final Color? _fillTonal;
 
+  /// The fill of a tonal control on a [surfaceMuted] ground, such as the action capsule of a muted note, where
+  /// [fillTonal] in light would draw in the ground's own colour: [text] at 5 % in light, as sheen-web's tonal fill, so
+  /// the control shows on any ground. A palette with a [fillTonal] of its own, such as dark (white at 8 %, already
+  /// see-through), uses that.
+  Color get fillTonalOnMuted => _fillTonal ?? text.withValues(alpha: .05);
+
   /// Tracks of sliders, progress bars and switches; skeleton placeholders.
   final Color track;
 

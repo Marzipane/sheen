@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// The 4 pt spacing grid.
+/// The 4 pt spacing grid, and one half step, [ml].
 ///
 /// {@category Foundation}
 abstract final class SheenSpace {
@@ -12,6 +12,11 @@ abstract final class SheenSpace {
 
   /// 12 pt.
   static const double m = 12;
+
+  /// 14 pt, the half step between [m] and [l]: the sides of dense surfaces, such as a tight card
+  /// ([SheenCardInset.tight]) or a bar title capsule that fills its bar, and above and below a muted note
+  /// ([SheenBannerFill.muted]). It is not in [values], which holds the grid.
+  static const double ml = 14;
 
   /// 16 pt: the side inset of a phone screen.
   static const double l = 16;
@@ -43,8 +48,18 @@ abstract final class SheenButtonInset {
   /// [SheenFloatingButton]: 18 pt at the sides, 6 pt above and below, a little tighter for a glass capsule over content.
   static const EdgeInsets floating = EdgeInsets.symmetric(horizontal: 18, vertical: 6);
 
-  /// The action of a [SheenToast]: 16 pt at the sides, 6 pt above and below, on a 40 pt capsule.
+  /// The action of a [SheenToast], and of a [SheenActionBanner] with [SheenBannerAction.button]: 16 pt at the sides,
+  /// 6 pt above and below, on a 40 pt capsule.
   static const EdgeInsets toastAction = EdgeInsets.symmetric(horizontal: SheenSpace.l, vertical: 6);
+}
+
+/// Inner padding of cards, for [SheenCard.padding].
+///
+/// {@category Foundation}
+abstract final class SheenCardInset {
+  /// A dense card, such as a row of faces over a button: [SheenSpace.ml] (14 pt) at the sides, [SheenSpace.m]
+  /// (12 pt) above and below.
+  static const EdgeInsets tight = EdgeInsets.symmetric(horizontal: SheenSpace.ml, vertical: SheenSpace.m);
 }
 
 /// Corner radii. Capsules use height / 2; a nested corner uses the outer radius minus the inset.

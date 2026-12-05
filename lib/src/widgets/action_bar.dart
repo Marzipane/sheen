@@ -2,6 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+/// The bar's height when it shows a figure, or a [SheenPrimaryVariant.satin] action alone.
+const double _barHeight = 72;
+
+/// The space between the bar's start and its figure, or a [SheenPrimaryVariant.satin] action alone.
+const double _barStart = 22;
+
 /// A bottom bar on glass with a figure and one prominent action: a total and Book, a count and Continue.
 ///
 /// When [value] changes, its digits roll ([SheenRollingDigits]). The bar keeps its text at the system size, as
@@ -27,6 +33,7 @@ class SheenActionBar extends StatelessWidget {
     this.caption,
     this.loading = false,
     this.leading,
+    this.variant = SheenPrimaryVariant.glass,
   });
 
   /// The figure, already formatted (a total, a count); null for a bar that holds only its action.
@@ -47,6 +54,11 @@ class SheenActionBar extends StatelessWidget {
   /// Replaces the value block (for example a countdown or a note).
   final Widget? leading;
 
+  /// The look of the action button. [SheenPrimaryVariant.glass], the default, sets it 52 high. With
+  /// [SheenPrimaryVariant.satin] it is 48 high and centred in the bar's 72, as the web's bar sets it: alone, it spans
+  /// the bar from 22 after the start to 10 before the end.
+  final SheenPrimaryVariant variant;
+
   @override
   Widget build(BuildContext context) => MediaQuery.withNoTextScaling(child: Builder(builder: _build));
 
@@ -54,27 +66,48 @@ class SheenActionBar extends StatelessWidget {
   Widget _build(BuildContext context) {
     final t = context.sheen;
     final figure = value;
+    final buttonHeight = switch (variant) {
+      SheenPrimaryVariant.glass => 52.0,
+      SheenPrimaryVariant.satin => 48.0,
+    };
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.actionBar));
     if (figure == null && leading == null) {
+      final button = SheenPrimaryButton(
+        label: actionLabel,
+        onPressed: onAction,
+        loading: loading,
+        height: buttonHeight,
+        expand: true,
+        variant: variant,
+      );
       return SheenGlass(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.actionBar)),
-        child: Padding(
-          padding: const EdgeInsets.all(SheenControlSize.actionBarInset),
-          child: SheenPrimaryButton(
-            label: actionLabel,
-            onPressed: onAction,
-            loading: loading,
-            height: 52,
-            expand: true,
+        shape: shape,
+        child: switch (variant) {
+          SheenPrimaryVariant.glass => Padding(
+            padding: const EdgeInsets.all(SheenControlSize.actionBarInset),
+            child: button,
           ),
-        ),
+          SheenPrimaryVariant.satin => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _barHeight),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                _barStart,
+                SheenControlSize.actionBarInset,
+                SheenControlSize.actionBarInset,
+                SheenControlSize.actionBarInset,
+              ),
+              child: Center(heightFactor: 1, child: button),
+            ),
+          ),
+        },
       );
     }
     return SheenGlass(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.actionBar)),
+      shape: shape,
       child: SizedBox(
-        height: 72,
+        height: _barHeight,
         child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 22, end: SheenControlSize.actionBarInset),
+          padding: const EdgeInsetsDirectional.only(start: _barStart, end: SheenControlSize.actionBarInset),
           child: Row(
             children: [
               Expanded(
@@ -104,7 +137,13 @@ class SheenActionBar extends StatelessWidget {
                     ),
               ),
               const SizedBox(width: SheenControlSize.actionBarInset),
-              SheenPrimaryButton(label: actionLabel, onPressed: onAction, loading: loading, height: 52),
+              SheenPrimaryButton(
+                label: actionLabel,
+                onPressed: onAction,
+                loading: loading,
+                height: buttonHeight,
+                variant: variant,
+              ),
             ],
           ),
         ),

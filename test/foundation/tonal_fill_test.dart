@@ -100,4 +100,13 @@ void main() {
       expect(fills, contains(expected), reason: 'alert second action');
     });
   }
+
+  test("on a muted ground the tonal fill is text at 5 % in light, and a palette's own tonal fill elsewhere", () {
+    final light = SheenColors.light();
+    expect(light.fillTonalOnMuted, light.text.withValues(alpha: .05));
+    expect(Color.alphaBlend(light.fillTonalOnMuted, light.surfaceMuted), isNot(light.surfaceMuted));
+    expect(SheenColors.dark().fillTonalOnMuted, SheenColors.dark().fillTonal);
+    const own = Color(0x22FF0000);
+    expect(light.copyWith(fillTonal: own).fillTonalOnMuted, own);
+  });
 }

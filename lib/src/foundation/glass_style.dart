@@ -51,6 +51,23 @@ class SheenGlassStyle with Diagnosticable {
     required this.shadows,
   });
 
+  /// Satin glass tinted with [accent]: the calmer prominent recipe of sheen's web buttons, the same in light and dark.
+  /// A faint white sheen (10 % at the top, gone at 60 %), a half-point highlight along the top edge, a soft 1 px rim
+  /// and an accent shadow (0 6 16 at 24 %), with no blur. [SheenPrimaryVariant.satin] draws with it.
+  factory SheenGlassStyle.satin({required Color accent}) => SheenGlassStyle(
+    tint: accent,
+    body: [_w(.1), _w(0)],
+    bodyStops: const [0, .6],
+    blur: 0,
+    saturation: 1,
+    brightness: 1,
+    rim: [_w(.3), _w(.08), _w(.12)],
+    rimStops: const [0, .5, 1],
+    rimAngle: 170,
+    innerTop: _w(.3),
+    shadows: [cssShadow(0, 6, 16, accent.withValues(alpha: .24))],
+  );
+
   /// A CSS `box-shadow` as a [BoxShadow] with the same Gaussian: CSS takes the blur as 2σ, while Flutter's
   /// `blurRadius` maps to σ = r · 0.57735 + 0.5.
   static BoxShadow cssShadow(double x, double y, double blur, Color color) =>

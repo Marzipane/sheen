@@ -71,7 +71,7 @@ class SheenIconButton extends StatelessWidget {
         ),
       ),
     );
-    return onTap == null ? Opacity(opacity: .4, child: button) : button;
+    return onTap == null ? Opacity(opacity: SheenOpacity.disabled, child: button) : button;
   }
 }
 
