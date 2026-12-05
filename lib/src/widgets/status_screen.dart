@@ -245,7 +245,7 @@ class SheenStatusScreen extends StatelessWidget {
               variant: primaryVariant,
             ),
           if (secondaryLabel != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: SheenSpace.m),
             SheenSecondaryButton(label: secondaryLabel!, icon: secondaryIcon, onPressed: onSecondary),
           ],
         ],

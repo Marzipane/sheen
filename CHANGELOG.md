@@ -20,7 +20,7 @@ Changed.
   out; the sheet still closes when dragged down or from the dim, and a screen reader closes it from the grabber.
   `SheenSheetTitleAlign.start` sets the title and its line at the start, 16 from the sheet's edge without a close
   button.
-- `showSheenConfirmSheet` and `SheenConfirmSheet`: a sheet that asks before an action. A grabber, a centred title and
+- `showSheenConfirmSheet` and `SheenConfirmSheetBody`: a sheet that asks before an action. A grabber, a centred title and
   message, then a primary button over a secondary one, both 48 high and spanning the sheet. It returns true, false,
   or null when you dismiss it.
 - `SheenListRow.subtitleLeading`: a small widget at the start of the subtitle's line, 4 before its text, such as the
@@ -53,8 +53,9 @@ Changed.
 
 ### Changed
 
-- A tab's badge in the dark theme fills with a deeper red (#D93036) instead of the danger text colour, which white
-  figures read on at 2.5:1. The light theme keeps its red, and the figures stay white.
+- A tab's badge fills with the new `SheenColors.badge`: the danger colour where white figures read on it at 4.5:1,
+  else a deeper red (#D93036). In the dark theme that replaces the danger text colour, which white figures read on at
+  2.5:1. The light theme keeps its red, and the figures stay white.
 - A disabled `SheenSwitch` and `SheenCheck` dim to `SheenOpacity.disabled` (.4) instead of .5, as the other controls
   do.
 - `SheenToast` draws its glyph, message and action above the glass, so the glass highlight no longer greys the first

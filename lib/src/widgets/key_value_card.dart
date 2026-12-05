@@ -90,7 +90,9 @@ class SheenKeyValueCard extends StatelessWidget {
         children: [
           ?header,
           Padding(
-            padding: tight ? SheenCardInset.tight : const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            padding: tight
+                ? SheenCardInset.tight
+                : const EdgeInsets.fromLTRB(SheenSpace.l, SheenSpace.xs, SheenSpace.l, 6),
             child: Column(
               children: [
                 for (final (i, r) in rows.indexed)

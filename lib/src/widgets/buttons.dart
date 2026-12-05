@@ -32,6 +32,9 @@ enum SheenButtonSize {
 /// The label size of a [SheenButtonSize.small] button.
 const double _smallLabel = 14.5;
 
+/// The space at the sides of a [SheenButtonSize.regular] primary button's label.
+const double _primarySide = 22;
+
 /// The glyph size of a [SheenButtonSize.small] button.
 const double _smallGlyph = 16;
 
@@ -132,7 +135,9 @@ class SheenPrimaryButton extends StatelessWidget {
                 minWidth: expand ? double.infinity : 0,
               ),
               child: Padding(
-                padding: small ? SheenButtonInset.small : const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
+                padding: small
+                    ? SheenButtonInset.small
+                    : const EdgeInsets.symmetric(horizontal: _primarySide, vertical: 6),
                 child: Row(
                   mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,

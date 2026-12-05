@@ -121,6 +121,9 @@ const double _tagRemove = 22, _tagGlyph = 12;
 /// How much of the accent a [SheenFilterTag] lays over the surface, and its ring.
 const double _tagTint = .10, _tagRing = .28;
 
+/// The space between a [SheenFilterTag]'s label and its remove button.
+const double _tagGap = 2;
+
 /// The text size of a [SheenFilterTag].
 const double _tagText = 13.5;
 
@@ -182,7 +185,7 @@ class SheenFilterTag extends StatelessWidget {
                   .copyWith(fontWeight: SheenWeight.semibold, color: t.colors.accentText, height: 1),
             ),
           ),
-          const SizedBox(width: 2),
+          const SizedBox(width: _tagGap),
           Opacity(
             opacity: onRemove == null ? SheenOpacity.disabled : 1,
             // the tap area takes the tag's height and its end padding, more than the 22-point button it draws

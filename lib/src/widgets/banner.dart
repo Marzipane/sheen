@@ -261,6 +261,12 @@ enum SheenPillSize {
 /// The height of a [SheenPillSize.medium] pill.
 const double _pillHeight = 26;
 
+/// The space at the sides of a status pill, and above and below a [SheenPillSize.small] one's label.
+const double _pillSide = 10, _pillTop = 4;
+
+/// The space between a status pill's glyph and its label.
+const double _pillGlyphGap = 5;
+
 /// How much of its tone a [SheenPillSize.medium] pill lays down.
 const double _pillTint = .16;
 
@@ -297,7 +303,10 @@ class SheenStatusPill extends StatelessWidget {
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[SheenIcon(icon!, size: 13, stroke: 2.4, color: color), const SizedBox(width: 5)],
+        if (icon != null) ...[
+          SheenIcon(icon!, size: 13, stroke: 2.4, color: color),
+          const SizedBox(width: _pillGlyphGap),
+        ],
         Text(
           label,
           style: medium
@@ -316,11 +325,14 @@ class SheenStatusPill extends StatelessWidget {
           ? ConstrainedBox(
               constraints: const BoxConstraints(minHeight: _pillHeight),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: _pillSide),
                 child: Center(widthFactor: 1, heightFactor: 1, child: row),
               ),
             )
-          : Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), child: row),
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _pillSide, vertical: _pillTop),
+              child: row,
+            ),
     );
   }
 }
