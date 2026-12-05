@@ -681,6 +681,18 @@ class _SheenTabBarState extends State<SheenTabBar> with TickerProviderStateMixin
   }
 }
 
+/// The figures of a tab's badge.
+const Color _badgeText = Color(0xFFFFFFFF);
+
+/// The red of a tab's badge in a palette whose [SheenColors.danger] does not hold white figures, such as the dark one,
+/// whose danger is lightened for text: the deeper red of sheen's web badges.
+const Color _deepBadge = Color(0xFFD93036);
+
+/// The fill of a tab's badge: [SheenColors.danger] when white figures read on it at 4.5:1 (the light palette), else
+/// [_deepBadge].
+Color _badgeFill(SheenColors colors) =>
+    SheenColors.contrastOf(colors.danger, _badgeText) >= 4.5 ? colors.danger : _deepBadge;
+
 /// A tab's glyph (with its badge) over its label, in [color]; [dip] scales the glyph, [fringe] adds the slight
 /// colour fringe a zooming lens gives its glyph.
 Widget _face(
@@ -710,13 +722,13 @@ Widget _face(
             constraints: const BoxConstraints(minWidth: 16),
             height: 16,
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.danger),
+            decoration: ShapeDecoration(shape: const StadiumBorder(), color: _badgeFill(t.colors)),
             alignment: Alignment.center,
             child: Text(
               badge,
               style: t.type
                   .sized(t.type.caption, 11)
-                  .copyWith(fontWeight: FontWeight.w700, color: t.colors.onAccent, height: 1),
+                  .copyWith(fontWeight: FontWeight.w700, color: _badgeText, height: 1),
             ),
           ),
         ),

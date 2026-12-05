@@ -1,0 +1,98 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sheen/sheen.dart';
+
+import '../helpers.dart';
+
+/// The fill of the tab badge that shows [badge].
+Color badgeFill(WidgetTester t, String badge) =>
+    (t.widget<Container>(find.ancestor(of: find.text(badge).first, matching: find.byType(Container)).first).decoration!
+            as ShapeDecoration)
+        .color!;
+
+void main() {
+  testWidgets('a tab badge reads white on red in both themes: danger in light, a deeper red in dark', (t) async {
+    for (final b in Brightness.values) {
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 390,
+            child: SheenTabBar(
+              items: const [
+                SheenTabItem(icon: SheenIcons.home, label: 'Home'),
+                SheenTabItem(icon: SheenIcons.calendar, label: 'Bookings', badge: '1'),
+              ],
+              index: 0,
+              onSelect: (_) {},
+              onSearch: () {},
+            ),
+          ),
+          brightness: b,
+        ),
+      );
+      final fill = badgeFill(t, '1');
+      final text = t.widget<Text>(find.text('1').first).style!.color!;
+      expect(text, const Color(0xFFFFFFFF), reason: '$b');
+      expect(fill, b == Brightness.light ? SheenColors.light().danger : const Color(0xFFD93036), reason: '$b');
+      expect(SheenColors.contrastOf(fill, text), greaterThanOrEqualTo(4.5), reason: '$b');
+    }
+  });
+
+  testWidgets('a disabled switch and check dim to SheenOpacity.disabled, as every other control', (t) async {
+    await t.pumpWidget(
+      host(
+        const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SheenSwitch(value: true, onChanged: null, semanticLabel: 'Notifications'),
+            SizedBox(width: 300, child: SheenCheck(value: true, onChanged: null, label: 'Help improve the app')),
+          ],
+        ),
+      ),
+    );
+    for (final control in [find.byType(SheenSwitch), find.byType(SheenCheck)]) {
+      final dim = t.widget<Opacity>(find.descendant(of: control, matching: find.byType(Opacity)).first);
+      expect(dim.opacity, SheenOpacity.disabled);
+    }
+  });
+
+  testWidgets('an enabled switch and check do not dim', (t) async {
+    await t.pumpWidget(
+      host(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SheenSwitch(value: true, onChanged: (_) {}, semanticLabel: 'Notifications'),
+            SizedBox(
+              width: 300,
+              child: SheenCheck(value: true, onChanged: (_) {}, label: 'Help improve the app'),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final control in [find.byType(SheenSwitch), find.byType(SheenCheck)]) {
+      expect(t.widget<Opacity>(find.descendant(of: control, matching: find.byType(Opacity)).first).opacity, 1);
+    }
+  });
+
+  testWidgets('a tinted note sets its title and message at a 1.5 line height; the other fills keep theirs', (t) async {
+    Widget note(SheenBannerFill fill) => SizedBox(
+      width: 339,
+      child: SheenActionBanner(
+        icon: SheenIcons.wifi,
+        iconStyle: SheenBannerIcon.flat,
+        fill: fill,
+        tone: SheenTone.warning,
+        title: 'You are offline',
+        message: 'Saved 09:40.',
+      ),
+    );
+    await t.pumpWidget(host(note(SheenBannerFill.tinted)));
+    expect(t.widget<Text>(find.text('You are offline')).style!.height, 1.5);
+    expect(t.widget<Text>(find.text('Saved 09:40.')).style!.height, 1.5);
+    expect(t.getSize(find.text('Saved 09:40.')).height, moreOrLessEquals(12.5 * 1.5, epsilon: .5));
+    await t.pumpWidget(host(note(SheenBannerFill.muted)));
+    expect(t.widget<Text>(find.text('You are offline')).style!.height, 1.3);
+  });
+}

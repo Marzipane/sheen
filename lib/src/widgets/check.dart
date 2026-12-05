@@ -58,7 +58,7 @@ class SheenCheck extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: enabled ? _toggle : null,
           child: Opacity(
-            opacity: enabled ? 1 : .5,
+            opacity: enabled ? 1 : SheenOpacity.disabled,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: SheenSpace.hit),
               child: Row(
