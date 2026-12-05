@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -109,6 +111,15 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
         const gap = 12.0;
         final width = box.maxWidth.isFinite ? ((box.maxWidth - gap * n) / n).clamp(28.0, 56.0) : 56.0;
         final height = width * 64 / 56;
+        // Flutter reveals the caret's line, which sits at the top of the boxes: the rest of their height goes into the
+        // bottom padding, so the whole boxes come clear
+        final line = TextPainter(
+          text: TextSpan(text: '0', style: t.type.title),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final below = math.max(0.0, height - line.height);
+        line.dispose();
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _focus.requestFocus,
@@ -122,12 +133,13 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
                   height: height,
                   child: EditableText(
                     // as a SheenTextField: Flutter's 20 points around the focused boxes, plus any bar floating over
-                    // the bottom, so the keyboard never leaves them under a page's bottom bar
+                    // the bottom and the boxes' height under the caret's line, so the keyboard never leaves them
+                    // under a page's bottom bar
                     scrollPadding: EdgeInsets.fromLTRB(
                       SheenSpace.xl,
                       SheenSpace.xl,
                       SheenSpace.xl,
-                      SheenSpace.xl + SheenBottomBarSpace.of(context),
+                      SheenSpace.xl + SheenBottomBarSpace.of(context) + below,
                     ),
                     controller: widget.controller,
                     focusNode: _focus,
