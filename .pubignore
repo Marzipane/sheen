@@ -6,6 +6,7 @@ pubspec.lock
 .DS_Store
 .github/
 test/goldens/
+test/fonts/
 **/failures/
 doc/api/
 doc/screenshots/raw/

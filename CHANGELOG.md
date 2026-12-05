@@ -15,8 +15,9 @@
   the default, keeps the soft circle and the centred link.
 - `SheenToast.show` takes an action: `actionLabel` and `onAction`, given together, add a small tonal button at the end,
   such as Retry, padded by `SheenButtonInset.toastAction` in a tap area of at least `SheenSpace.hit`. Its tap closes
-  the toast and then calls `onAction`, so the action may show a toast of its own. When the action would take more than
-  half the row, as at a large text size, it moves under the message. With a screen reader on, a toast with an action
+  the toast and then calls `onAction`, so the action may show a toast of its own. When the message would not fit its
+  four lines beside the action, or the action would take more than half the row, as at a large text size, the action
+  moves under the message. With a screen reader on, a toast with an action
   stays until you tap it, and the reader hears the message, the action and the new
   `SheenStrings.staysUntilTapped` ("Stays until you tap it"). Toasts without an action look and read the same.
 - Flutter 3.47 and later deprecate `package:flutter/material.dart` in favour of `package:material_ui`. sheen still

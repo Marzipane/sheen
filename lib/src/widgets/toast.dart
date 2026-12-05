@@ -13,7 +13,8 @@ import 'package:sheen/sheen.dart';
 /// while the app is inactive (a system alert over it) its time does not run.
 ///
 /// An action, such as Retry, sits at the end as a small tonal button. Its tap closes the toast and then calls it. When
-/// the action would take more than half the row, as at a large text size, it moves under the message. With a screen
+/// the message would not fit its four lines beside the action, or the action would take more than half the row, as at a
+/// large text size, the action moves under the message. With a screen
 /// reader on, a toast with an action stays until it is tapped, so the reader can reach the action, and the reader
 /// hears the message, the action and [SheenStrings.staysUntilTapped].
 ///
@@ -100,6 +101,23 @@ const double _glyphSize = 16;
 /// The toast's widest, on a tablet or a desktop window.
 const double _maxWidth = 520;
 
+/// The most lines the message shows.
+const int _messageLines = 4;
+
+/// Whether [message] fits its [_messageLines] in [width].
+bool _fits(String message, TextStyle style, double width, TextScaler scaler, TextDirection direction) {
+  if (width <= 0) return false;
+  final painter = TextPainter(
+    text: TextSpan(text: message, style: style),
+    textDirection: direction,
+    textScaler: scaler,
+    maxLines: _messageLines,
+  )..layout(maxWidth: width);
+  final fits = !painter.didExceedMaxLines;
+  painter.dispose();
+  return fits;
+}
+
 class _SheenToastView extends StatefulWidget {
   const _SheenToastView({
     required this.message,
@@ -148,19 +166,23 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final curve = CurvedAnimation(parent: _in, curve: SheenMotion.easeOut);
     final label = widget.actionLabel;
     final hasAction = label != null;
+    final base = t.type.body.copyWith(color: t.colors.text);
     final labelStyle = t.type.sized(t.type.headline, 14.5).copyWith(color: t.colors.text);
-    // the action goes under the message when it would take more than half of what the row leaves for both
+    final messageStyle = t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text);
+    // The action goes under the message when the message would not fit its lines beside the action, or the action
+    // would take more than half of what the row leaves for both. Both are measured as the row would draw them.
+    final direction = Directionality.of(context);
     final width = math.min(mq.size.width - 2 * SheenSpace.l, _maxWidth);
     final room = width - SheenSpace.l - _glyphSize - 3 * _gap;
+    final actionWidth = label == null
+        ? 0.0
+        : _ToastAction.widthOf(label, base.merge(labelStyle), mq.textScaler, direction);
     final under =
-        label != null && _ToastAction.widthOf(label, labelStyle, mq.textScaler, Directionality.of(context)) > room / 2;
+        label != null &&
+        (actionWidth > room / 2 ||
+            !_fits(widget.message, base.merge(messageStyle), room - actionWidth, mq.textScaler, direction));
     final message = ExcludeSemantics(
-      child: Text(
-        widget.message,
-        maxLines: 4,
-        overflow: TextOverflow.ellipsis,
-        style: t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text),
-      ),
+      child: Text(widget.message, maxLines: _messageLines, overflow: TextOverflow.ellipsis, style: messageStyle),
     );
     final lead = [
       SheenIcon(glyph, size: _glyphSize, color: widget.tone.color(t.colors), stroke: 2.6),
@@ -172,7 +194,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
       top: top,
       // its own text style: the overlay may sit outside any SheenScope, where the app's error style would show
       child: DefaultTextStyle(
-        style: t.type.body.copyWith(color: t.colors.text),
+        style: base,
         child: Center(
           child: FadeTransition(
             opacity: curve,
