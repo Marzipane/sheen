@@ -90,7 +90,12 @@ class SheenPresenceAvatar extends StatelessWidget {
 /// show two faces and "+4".
 ///
 /// ```dart
-/// SheenAvatarStack(names: people, size: 30, moreLabel: (n) => '+$n')
+/// SheenAvatarStack(
+///   names: people,
+///   size: SheenAvatarSize.small,
+///   overlap: SheenAvatarSize.smallOverlap,
+///   moreLabel: (n) => '+$n',
+/// )
 /// ```
 ///
 /// {@category Social}
@@ -102,11 +107,12 @@ class SheenAvatarStack extends StatelessWidget {
   /// The people's names.
   final List<String> names;
 
-  /// Each avatar's diameter.
+  /// Each avatar's diameter, such as [SheenAvatarSize.small].
   final double size;
 
   /// How far each circle covers the one before it, in points, at least 0 and less than [size]; 0.32 × [size] when
-  /// null. Each later circle is drawn on top of the one before.
+  /// null. [SheenAvatarSize.smallOverlap] goes with [SheenAvatarSize.small]. Each later circle is drawn on top of the
+  /// one before.
   final double? overlap;
 
   /// How many circles at most, the count included.
