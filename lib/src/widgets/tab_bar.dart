@@ -710,13 +710,13 @@ Widget _face(
             constraints: const BoxConstraints(minWidth: 16),
             height: 16,
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.danger),
+            decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.badge),
             alignment: Alignment.center,
             child: Text(
               badge,
               style: t.type
                   .sized(t.type.caption, 11)
-                  .copyWith(fontWeight: FontWeight.w700, color: t.colors.onAccent, height: 1),
+                  .copyWith(fontWeight: FontWeight.w700, color: SheenColors.onColorFor(t.colors.badge), height: 1),
             ),
           ),
         ),

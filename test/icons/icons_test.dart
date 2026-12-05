@@ -142,6 +142,20 @@ void main() {
     expect(find.byType(Transform), findsNothing);
   });
 
+  test('camera is a stroke glyph drawn like the rest of the set: a body with a raised top and a lens', () {
+    final svg = const SheenIcon(SheenIcons.camera).svg();
+    expect(svg, contains('stroke="#000"'));
+    expect(svg, contains('stroke-linecap="round"'));
+    expect(sheenStrokeIcons[SheenIcons.camera], contains('h2.2l1.5-2h5.6l1.5 2h2.2'));
+    expect(sheenStrokeIcons[SheenIcons.camera], contains('<circle cx="12" cy="13" r="3.5">'));
+    expect(sheenFilledIcons[SheenIcons.camera], isNull);
+  });
+
+  testWidgets('camera keeps its drawing right to left', (t) async {
+    await t.pumpWidget(box(const SheenIcon(SheenIcons.camera), dir: TextDirection.rtl));
+    expect(find.byType(Transform), findsNothing);
+  });
+
   test('an unknown name fails loudly in debug', () {
     expect(() => const SheenIcon('no-such-icon').svg(), throwsA(isA<AssertionError>()));
   });

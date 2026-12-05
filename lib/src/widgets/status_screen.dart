@@ -39,12 +39,34 @@ enum SheenPrimaryPlacement {
   bar,
 }
 
+/// Where a [SheenStatusScreen] sets its glyph, title and message.
+///
+/// {@category Feedback}
+enum SheenStatusPlacement {
+  /// A little above the middle of the screen: the spare height goes two parts above the content and three below it.
+  centered,
+
+  /// At the top of the screen, with the spare height between the content and the actions. The glyph sits
+  /// [SheenSpace.xxl] (24) under the screen's own 24-point top padding, so 48 under the top inset. With
+  /// [SheenStatusScreen.aboveIcon] it sits 24 under the [SheenSpace.l] gap that follows that content, so 40 under the
+  /// content itself.
+  top,
+}
+
+/// The space between a [SheenStatusScreen]'s message and its details, unless [SheenStatusScreen.detailsGap] says.
+const double _detailsGap = 18;
+
+/// The space a [SheenStatusPlacement.top] screen adds over its glyph: under the screen's top padding, or under the
+/// gap that follows [SheenStatusScreen.aboveIcon].
+const double _topGap = SheenSpace.xxl;
+
 /// A whole screen that explains a state the app is in: offline, under maintenance, an update needed, a section
 /// closed, a booking confirmed.
 ///
 /// A glyph in a soft circle of its [tone] (or on a tile, see [hero]), a title, the [message], optional [details], and
 /// up to two actions at the bottom (the primary one may float in a bar, see [primaryPlacement]). Content [aboveIcon],
-/// such as an offline banner, sits at the top. It scrolls when the text is large, so nothing is cut.
+/// such as an offline banner, sits at the top. The glyph and text sit a little above the middle, or at the top with
+/// [placement] [SheenStatusPlacement.top]. It scrolls when the text is large, so nothing is cut.
 ///
 /// ```dart
 /// SheenStatusScreen(
@@ -67,8 +89,10 @@ class SheenStatusScreen extends StatelessWidget {
     required this.message,
     this.tone = SheenTone.info,
     this.hero = SheenStatusHero.circle,
+    this.placement = SheenStatusPlacement.centered,
     this.aboveIcon,
     this.details = const [],
+    this.detailsGap = _detailsGap,
     this.primaryLabel,
     this.onPrimary,
     this.primaryLoading = false,
@@ -93,6 +117,13 @@ class SheenStatusScreen extends StatelessWidget {
 
   /// How the glyph is drawn: in a 72-point circle (the default) or on a 96-point tile.
   final SheenStatusHero hero;
+
+  /// Where the glyph, title and message sit: a little above the middle (the default) or at the top.
+  final SheenStatusPlacement placement;
+
+  /// The space between the message and the [details], such as [SheenSpace.xxl] under a [SheenStatusHero.tile]; 18
+  /// by default.
+  final double detailsGap;
 
   /// Content at the top of the screen, above the glyph, such as a banner that says the app is offline. It spans the
   /// page's side insets, and [SheenSpace.l] at least separates it from the glyph.
@@ -167,80 +198,103 @@ class SheenStatusScreen extends StatelessWidget {
     };
     // the glyph, the text and the actions sit 4 further in than the content above the glyph
     const inner = EdgeInsets.symmetric(horizontal: SheenSpace.xs);
+    final above = aboveIcon == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: SheenSpace.l),
+            child: SizedBox(width: double.infinity, child: aboveIcon),
+          );
+    final content = Padding(
+      padding: inner,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          glyph,
+          SizedBox(height: toTitle),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: t.type.title.copyWith(color: t.colors.text),
+            ),
+          ),
+          SizedBox(height: toMessage),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: t.type.body.copyWith(color: t.colors.textSecondary, height: 1.45),
+          ),
+          if (details.isNotEmpty) ...[
+            SizedBox(height: detailsGap),
+            DefaultTextStyle.merge(
+              textAlign: TextAlign.center,
+              style: t.type.headline.copyWith(color: t.colors.text),
+              child: Column(children: details),
+            ),
+          ],
+        ],
+      ),
+    );
+    final actions = Padding(
+      padding: inner,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (label != null && !inBar)
+            SheenPrimaryButton(
+              label: label,
+              expand: true,
+              height: 54,
+              loading: primaryLoading,
+              onPressed: primaryLoading ? null : onPrimary,
+              variant: primaryVariant,
+            ),
+          if (secondaryLabel != null) ...[
+            const SizedBox(height: SheenSpace.m),
+            SheenSecondaryButton(label: secondaryLabel!, icon: secondaryIcon, onPressed: onSecondary),
+          ],
+        ],
+      ),
+    );
     final screen = LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(side, pad.top + 24, side, bottom),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: box.maxHeight - pad.top - 24 - bottom),
-          // No intrinsic measuring, so details can hold any widget that sizes itself, list rows included. The empty boxes share the spare height: two gaps
-          // above the content and three below it keep the content a little above the middle.
+          // No intrinsic measuring, so details can hold any widget that sizes itself, list rows included.
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (aboveIcon != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: SheenSpace.l),
-                  child: SizedBox(width: double.infinity, child: aboveIcon),
-                )
-              else
+            children: switch (placement) {
+              // The empty boxes share the spare height: two gaps above the content and three below it keep the
+              // content a little above the middle.
+              SheenStatusPlacement.centered => [
+                above ?? const SizedBox.shrink(),
                 const SizedBox.shrink(),
-              const SizedBox.shrink(),
-              Padding(
-                padding: inner,
-                child: Column(
+                content,
+                const SizedBox.shrink(),
+                const SizedBox(height: SheenSpace.xxl),
+                actions,
+              ],
+              // the content under the top, the spare height between it and the actions
+              SheenStatusPlacement.top => [
+                Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    glyph,
-                    SizedBox(height: toTitle),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: t.type.title.copyWith(color: t.colors.text),
-                      ),
-                    ),
-                    SizedBox(height: toMessage),
-                    Text(
-                      message,
-                      textAlign: TextAlign.center,
-                      style: t.type.body.copyWith(color: t.colors.textSecondary, height: 1.45),
-                    ),
-                    if (details.isNotEmpty) ...[
-                      const SizedBox(height: 18),
-                      DefaultTextStyle.merge(
-                        textAlign: TextAlign.center,
-                        style: t.type.headline.copyWith(color: t.colors.text),
-                        child: Column(children: details),
-                      ),
-                    ],
+                    ?above,
+                    const SizedBox(height: _topGap),
+                    content,
                   ],
                 ),
-              ),
-              const SizedBox.shrink(),
-              const SizedBox(height: SheenSpace.xxl),
-              Padding(
-                padding: inner,
-                child: Column(
+                Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (label != null && !inBar)
-                      SheenPrimaryButton(
-                        label: label,
-                        expand: true,
-                        height: 54,
-                        loading: primaryLoading,
-                        onPressed: primaryLoading ? null : onPrimary,
-                        variant: primaryVariant,
-                      ),
-                    if (secondaryLabel != null) ...[
-                      const SizedBox(height: 12),
-                      SheenSecondaryButton(label: secondaryLabel!, icon: secondaryIcon, onPressed: onSecondary),
-                    ],
+                    const SizedBox(height: SheenSpace.xxl),
+                    actions,
                   ],
                 ),
-              ),
-            ],
+              ],
+            },
           ),
         ),
       ),

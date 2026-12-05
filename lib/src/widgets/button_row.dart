@@ -16,6 +16,9 @@ import '../foundation/space.dart';
 /// Give it buttons with `expand: true`, so each fills its share, and a primary button the height of the others
 /// ([SheenControlSize.button]).
 ///
+/// With [widths] [SheenButtonWidths.equal] the buttons take the same width, such as Clear all beside Show 9 results at
+/// the foot of a sheet.
+///
 /// ```dart
 /// SheenButtonRow(children: [
 ///   SheenPrimaryButton(label: 'Track', expand: true, height: SheenControlSize.button, onPressed: track),
@@ -26,15 +29,43 @@ import '../foundation/space.dart';
 /// {@category Buttons}
 class SheenButtonRow extends MultiChildRenderObjectWidget {
   /// A row of [children].
-  const SheenButtonRow({super.key, required super.children});
+  const SheenButtonRow({
+    super.key,
+    required super.children,
+    this.widths = SheenButtonWidths.label,
+    this.spacing = SheenSpace.s,
+  });
+
+  /// How the buttons share a line: by their labels (the default) or equally.
+  final SheenButtonWidths widths;
+
+  /// The space between the buttons, across and between lines; [SheenSpace.s] by default.
+  final double spacing;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderButtonRow(textDirection: Directionality.of(context));
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderButtonRow(textDirection: Directionality.of(context), widths: widths, gap: spacing);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
-    (renderObject as _RenderButtonRow).textDirection = Directionality.of(context);
+    (renderObject as _RenderButtonRow)
+      ..textDirection = Directionality.of(context)
+      ..widths = widths
+      ..gap = spacing;
   }
+}
+
+/// How a [SheenButtonRow] shares a line among its buttons.
+///
+/// {@category Buttons}
+enum SheenButtonWidths {
+  /// Each button takes its label's width plus an equal share of what the line leaves over; a button that does not
+  /// fit moves to the next line.
+  label,
+
+  /// Every button takes the same width. When one label does not fit its share, each button takes a line of its own
+  /// and spans it.
+  equal,
 }
 
 class _ButtonSlot extends ContainerBoxParentData<RenderBox> {}
@@ -44,14 +75,29 @@ typedef _Placed = ({RenderBox child, double width});
 
 class _RenderButtonRow extends RenderBox
     with ContainerRenderObjectMixin<RenderBox, _ButtonSlot>, RenderBoxContainerDefaultsMixin<RenderBox, _ButtonSlot> {
-  _RenderButtonRow({required TextDirection textDirection}) : _textDirection = textDirection;
-
-  static const double _gap = SheenSpace.s;
+  _RenderButtonRow({required TextDirection textDirection, required SheenButtonWidths widths, required double gap})
+    : _textDirection = textDirection,
+      _widths = widths,
+      _gap = gap;
 
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
     if (value == _textDirection) return;
     _textDirection = value;
+    markNeedsLayout();
+  }
+
+  SheenButtonWidths _widths;
+  set widths(SheenButtonWidths value) {
+    if (value == _widths) return;
+    _widths = value;
+    markNeedsLayout();
+  }
+
+  double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
     markNeedsLayout();
   }
 
@@ -68,12 +114,18 @@ class _RenderButtonRow extends RenderBox
 
   double get _naturalWidth {
     final widths = [for (final child in _children) child.getMaxIntrinsicWidth(double.infinity)];
-    return widths.fold(0.0, (sum, w) => sum + w) + _gap * math.max(0, widths.length - 1);
+    final gaps = _gap * math.max(0, widths.length - 1);
+    return switch (_widths) {
+      SheenButtonWidths.label => widths.fold(0.0, (sum, w) => sum + w) + gaps,
+      // as wide as the widest button, each
+      SheenButtonWidths.equal => widths.fold(0.0, (m, w) => math.max(m, w)) * widths.length + gaps,
+    };
   }
 
   /// The children in lines that fit [width], each with its label's width plus an equal share of what its line
   /// leaves over.
   List<List<_Placed>> _lines(double width) {
+    if (_widths == SheenButtonWidths.equal) return _equalLines(width);
     final lines = <List<_Placed>>[];
     var line = <_Placed>[];
     var used = 0.0;
@@ -93,6 +145,22 @@ class _RenderButtonRow extends RenderBox
     }
     close();
     return lines;
+  }
+
+  /// One line of buttons of the same width or, when a label does not fit its share, a line for each button.
+  List<List<_Placed>> _equalLines(double width) {
+    final children = _children.toList();
+    if (children.isEmpty) return const [];
+    final share = (width - _gap * (children.length - 1)) / children.length;
+    final fits = children.every((c) => c.getMaxIntrinsicWidth(double.infinity) <= share + precisionErrorTolerance);
+    if (fits) {
+      return [
+        [for (final c in children) (child: c, width: share)],
+      ];
+    }
+    return [
+      for (final c in children) [(child: c, width: width)],
+    ];
   }
 
   /// Lays the lines out with [sizeOf], hands each child's place to [place] when given, and returns the row's size.
@@ -166,6 +234,9 @@ class _RenderButtonRow extends RenderBox
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(EnumProperty<TextDirection>('textDirection', _textDirection));
+    properties
+      ..add(EnumProperty<TextDirection>('textDirection', _textDirection))
+      ..add(EnumProperty<SheenButtonWidths>('widths', _widths))
+      ..add(DoubleProperty('gap', _gap));
   }
 }

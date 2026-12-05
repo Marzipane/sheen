@@ -25,9 +25,29 @@ class SheenKeyValue {
   final String? was;
 }
 
+/// How a [SheenKeyValueCard] sets its rows.
+///
+/// {@category Content}
+enum SheenKeyValueLook {
+  /// 26-point corners, 14-point text, rows 10 above and below inside 16 at the sides, and half-point lines.
+  standard,
+
+  /// The tight card of sheen's web pages: [SheenRadius.card] corners and [SheenCardInset.tight] (14 at the sides, 12
+  /// above and below), [SheenType.subhead]'s 15-point text with the values semibold, rows 11 above and below, and
+  /// 1-point lines. For a short summary, such as the totals of a receipt.
+  tight,
+}
+
+/// The space above and below a [SheenKeyValueLook.tight] row's text.
+const double _tightRow = 11;
+
+/// The width of the line between [SheenKeyValueLook.tight] rows.
+const double _tightLine = 1;
+
 /// A card of label and value rows with hairlines between them, such as a booking's details or a receipt.
 ///
-/// An optional [header] (a photo, a title) sits on top. Each row reads as "label, value".
+/// An optional [header] (a photo, a title) sits on top. Each row reads as "label, value". [look]
+/// [SheenKeyValueLook.tight] sets the rows as sheen's web pages do, with the values in bold.
 ///
 /// ```dart
 /// SheenKeyValueCard(rows: const [
@@ -39,7 +59,7 @@ class SheenKeyValue {
 /// {@category Content}
 class SheenKeyValueCard extends StatelessWidget {
   /// A card of [rows].
-  const SheenKeyValueCard({super.key, required this.rows, this.header});
+  const SheenKeyValueCard({super.key, required this.rows, this.header, this.look = SheenKeyValueLook.standard});
 
   /// The rows.
   final List<SheenKeyValue> rows;
@@ -47,10 +67,14 @@ class SheenKeyValueCard extends StatelessWidget {
   /// Content above the rows.
   final Widget? header;
 
+  /// How the rows are set: [SheenKeyValueLook.standard] (the default) or [SheenKeyValueLook.tight].
+  final SheenKeyValueLook look;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    final style = t.type.sized(t.type.subhead, 14);
+    final tight = look == SheenKeyValueLook.tight;
+    final style = tight ? t.type.subhead : t.type.sized(t.type.subhead, 14);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     Widget value(SheenKeyValue r) => Text(
       r.value,
@@ -58,30 +82,37 @@ class SheenKeyValueCard extends StatelessWidget {
       textAlign: rtl ? TextAlign.left : TextAlign.right,
       style: style.copyWith(
         color: r.onTap == null ? t.colors.text : t.colors.accentText,
+        fontWeight: tight ? SheenWeight.semibold : null,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
     return SheenCard(
-      radius: 26,
+      radius: tight ? SheenRadius.card : 26,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ?header,
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            padding: tight
+                ? SheenCardInset.tight
+                : const EdgeInsets.fromLTRB(SheenSpace.l, SheenSpace.xs, SheenSpace.l, 6),
             child: Column(
               children: [
                 for (final (i, r) in rows.indexed)
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      border: i == 0 ? null : Border(top: BorderSide(color: t.colors.separator, width: .5)),
+                      border: i == 0
+                          ? null
+                          : Border(
+                              top: BorderSide(color: t.colors.separator, width: tight ? _tightLine : .5),
+                            ),
                     ),
                     child: SheenPressable(
                       onTap: r.onTap,
                       pressedScale: 1,
                       semanticLabel: [r.label, r.value, ?r.was].join(', '),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        padding: EdgeInsets.symmetric(vertical: tight ? _tightRow : 10),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -5,6 +7,7 @@ import 'package:sheen/sheen.dart';
 
 import '../foundation/material_bridge.dart';
 import '../glass/painters.dart';
+import 'grabber.dart';
 
 /// Opens a sheet with a header: a grabber, a close button, the [title] and, when [doneLabel] is given, a prominent
 /// Done button. It has two heights (detents), [medium] and [large] (fractions of the screen), snaps between them
@@ -29,7 +32,7 @@ import '../glass/painters.dart';
 /// Returns the value the sheet was popped with, or null. The labels default to [SheenStrings].
 ///
 /// Set [useRootNavigator] when [context] is inside a nested navigator (a tab with its own back stack), so the sheet
-/// covers the whole app, tab bar included.
+/// covers the whole app, tab bar included. [close] and [titleAlign] shape the header, as on [SheenSheetBody].
 ///
 /// {@category Sheets}
 Future<T?> showSheenSheet<T>({
@@ -44,6 +47,8 @@ Future<T?> showSheenSheet<T>({
   double large = .92,
   bool startLarge = true,
   bool useRootNavigator = false,
+  SheenSheetClose close = SheenSheetClose.button,
+  SheenSheetTitleAlign titleAlign = SheenSheetTitleAlign.center,
 }) => showSheenCustomSheet<T>(
   context: context,
   medium: medium,
@@ -55,6 +60,8 @@ Future<T?> showSheenSheet<T>({
     subtitle: subtitle,
     cancelLabel: cancelLabel,
     doneLabel: doneLabel,
+    close: close,
+    titleAlign: titleAlign,
     onCancel: () => Navigator.of(sheetContext).pop(),
     onDone: doneLabel == null
         ? null
@@ -256,13 +263,40 @@ class SheenNested extends InheritedWidget {
   bool updateShouldNotify(SheenNested oldWidget) => false;
 }
 
-const double _grabberTop = 6, _grabberRadius = 3, _headerTop = 5;
+const double _grabberTop = 6, _headerTop = 5;
 
 // the width of the close button, kept on the other side so the title stays centred
 const double _headerButton = 44;
 
-/// The surface of a sheet: the grabber, a header with a close button, the title and Done (or [trailing]), and the
-/// content, marked [SheenNested]. For [showSheenCustomSheet].
+/// The space between the footer buttons of a [SheenSheetBody], and above them.
+const double _footerGap = 10, _footerTop = SheenSpace.m;
+
+/// Whether a sheet's header has a close button.
+///
+/// {@category Sheets}
+enum SheenSheetClose {
+  /// A round close button at the start of the header.
+  button,
+
+  /// No close button: the sheet closes when dragged down or when the dim behind it is tapped, and a screen reader
+  /// closes it from the grabber, which says [SheenStrings.cancel].
+  none,
+}
+
+/// How a sheet's header lines up its title and subtitle.
+///
+/// {@category Sheets}
+enum SheenSheetTitleAlign {
+  /// Centred between the header's buttons.
+  center,
+
+  /// At the start of the header, on the left in English and on the right in Arabic: after the close button, or 16
+  /// from the sheet's edge without one.
+  start,
+}
+
+/// The surface of a sheet: the grabber, a header with a close button, the title and Done (or [trailing]), the
+/// content, marked [SheenNested], and optional [footerButtons]. For [showSheenCustomSheet].
 ///
 /// {@category Sheets}
 class SheenSheetBody extends StatelessWidget {
@@ -277,6 +311,9 @@ class SheenSheetBody extends StatelessWidget {
     this.onDone,
     this.trailing,
     this.subtitle,
+    this.close = SheenSheetClose.button,
+    this.titleAlign = SheenSheetTitleAlign.center,
+    this.footerButtons = const [],
   });
 
   /// The title in the header. Long text wraps.
@@ -303,10 +340,24 @@ class SheenSheetBody extends StatelessWidget {
   /// The content, usually a list using the sheet's scroll controller.
   final Widget child;
 
+  /// A round close button at the start of the header (the default), or none.
+  final SheenSheetClose close;
+
+  /// The title and subtitle centred (the default) or at the start.
+  final SheenSheetTitleAlign titleAlign;
+
+  /// Buttons at the foot of the sheet, under the content, such as Clear all and Show 9 results: side by side and the
+  /// same width, 10 apart, or a line each when a label does not fit ([SheenButtonWidths.equal]); 12 under the content,
+  /// 16 from the sheet's sides and clear of the home indicator. Give them `expand: true`. None by default.
+  final List<Widget> footerButtons;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
     final cancel = cancelLabel ?? SheenStrings.of(context).cancel;
+    final start = titleAlign == SheenSheetTitleAlign.start;
+    final textAlign = start ? TextAlign.start : TextAlign.center;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     const shape = RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(SheenRadius.sheet)));
     return DecoratedBox(
       decoration: ShapeDecoration(shape: shape, color: t.colors.sheet),
@@ -327,14 +378,10 @@ class SheenSheetBody extends StatelessWidget {
                 const SizedBox(height: _grabberTop),
                 Semantics(
                   label: cancel,
-                  child: Container(
-                    width: 36,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: t.colors.textTertiary.withValues(alpha: .6),
-                      borderRadius: BorderRadius.circular(_grabberRadius),
-                    ),
-                  ),
+                  // without a close button the grabber is how a screen reader closes the sheet
+                  button: close == SheenSheetClose.none ? true : null,
+                  onTap: close == SheenSheetClose.none ? onCancel : null,
+                  child: const SheenGrabber(),
                 ),
                 // Text can make the header tall on a short sheet: it takes half at most and only the text scrolls, so the body and
                 // the buttons stay.
@@ -344,25 +391,46 @@ class SheenSheetBody extends StatelessWidget {
                     constraints: BoxConstraints(maxHeight: box.maxHeight / 2),
                     child: Row(
                       children: [
-                        SheenIconButton(icon: SheenIcons.close, semanticLabel: cancel, stroke: 2.2, onTap: onCancel),
+                        switch ((close, titleAlign)) {
+                          (SheenSheetClose.button, SheenSheetTitleAlign.center) => SheenIconButton(
+                            icon: SheenIcons.close,
+                            semanticLabel: cancel,
+                            stroke: 2.2,
+                            onTap: onCancel,
+                          ),
+                          (SheenSheetClose.button, SheenSheetTitleAlign.start) => Padding(
+                            padding: const EdgeInsetsDirectional.only(end: SheenSpace.s),
+                            child: SheenIconButton(
+                              icon: SheenIcons.close,
+                              semanticLabel: cancel,
+                              stroke: 2.2,
+                              onTap: onCancel,
+                            ),
+                          ),
+                          // the other side's button place, so the title stays centred
+                          (SheenSheetClose.none, SheenSheetTitleAlign.center) => const SizedBox(width: _headerButton),
+                          // 16 from the sheet's edge, with the header's own 12
+                          (SheenSheetClose.none, SheenSheetTitleAlign.start) => const SizedBox(width: SheenSpace.xs),
+                        },
                         Expanded(
                           child: SingleChildScrollView(
                             primary: false,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: start ? CrossAxisAlignment.start : CrossAxisAlignment.center,
                               children: [
                                 Semantics(
                                   header: true,
                                   child: Text(
                                     title,
-                                    textAlign: TextAlign.center,
+                                    textAlign: textAlign,
                                     style: t.type.headline.copyWith(color: t.colors.text),
                                   ),
                                 ),
                                 if (subtitle != null)
                                   Text(
                                     subtitle!,
-                                    textAlign: TextAlign.center,
+                                    textAlign: textAlign,
                                     style: t.type.caption.copyWith(color: t.colors.textSecondary),
                                   ),
                               ],
@@ -387,6 +455,20 @@ class SheenSheetBody extends StatelessWidget {
                   ),
                 ),
                 Expanded(child: SheenNested(child: child)),
+                if (footerButtons.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      SheenSpace.l,
+                      _footerTop,
+                      SheenSpace.l,
+                      math.max(bottomInset, SheenSpace.xxl),
+                    ),
+                    child: SheenButtonRow(
+                      widths: SheenButtonWidths.equal,
+                      spacing: _footerGap,
+                      children: footerButtons,
+                    ),
+                  ),
               ],
             ),
           ),

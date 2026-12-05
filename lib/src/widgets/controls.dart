@@ -9,7 +9,7 @@ import 'package:sheen/sheen.dart';
 /// A filter or sort chip: a 36-point capsule. Selected, it is inverted (text-coloured fill); unselected, it is glass.
 /// It can lead with a glyph, end with one ([trailingIcon]) and show a menu chevron ([menu]).
 ///
-/// Put chips in a [SheenChipRow] (or any horizontal scroll view): chip rows scroll sideways and never wrap.
+/// Put chips in a [SheenChipRow], which scrolls sideways or, with [SheenChipLayout.wrap], wraps onto more lines.
 ///
 /// {@category Selection}
 class SheenChip extends StatelessWidget {
@@ -22,6 +22,7 @@ class SheenChip extends StatelessWidget {
     this.icon,
     this.menu = false,
     this.trailingIcon,
+    this.count,
   });
 
   /// The label.
@@ -42,6 +43,11 @@ class SheenChip extends StatelessWidget {
   /// A glyph after the label (e.g. a filled star for "3 ★").
   final String? trailingIcon;
 
+  /// A number after the label, such as how many results the chip leads to ("Free parking 10"): [SheenSpace.s]
+  /// after it, in [SheenType.caption]'s size, the medium weight, tabular figures and the label's colour at 65 %. A
+  /// screen reader hears it after the label.
+  final String? count;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
@@ -61,6 +67,20 @@ class SheenChip extends StatelessWidget {
               style: t.type.sized(t.type.subhead, 14).copyWith(fontWeight: FontWeight.w600, color: fg, height: 1),
             ),
           ),
+          if (count case final n?) ...[
+            const SizedBox(width: SheenSpace.s),
+            Text(
+              n,
+              key: const ValueKey('sheen-chip-count'),
+              maxLines: 1,
+              style: t.type.caption.copyWith(
+                fontWeight: FontWeight.w500,
+                color: fg.withValues(alpha: _countAlpha),
+                height: 1,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
           if (trailingIcon != null) ...[
             const SizedBox(width: 4),
             SheenIcon(trailingIcon!, size: 13, filled: true, color: fg),
@@ -69,18 +89,157 @@ class SheenChip extends StatelessWidget {
         ],
       ),
     );
+    // the chip says its label (and count) once: the visible words stay out of its node
     return SheenPressable(
       onTap: onTap,
       selected: selected,
-      semanticLabel: label,
-      child: SizedBox(
-        height: 36,
-        child: selected
-            ? DecoratedBox(
-                decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
-                child: Center(widthFactor: 1, child: content),
-              )
-            : SheenGlass(child: Center(widthFactor: 1, child: content)),
+      semanticLabel: [label, ?count].join(', '),
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: 36,
+          child: selected
+              ? DecoratedBox(
+                  decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
+                  child: Center(widthFactor: 1, child: content),
+                )
+              : SheenGlass(child: Center(widthFactor: 1, child: content)),
+        ),
+      ),
+    );
+  }
+}
+
+/// How much of the label's colour a [SheenChip.count] takes.
+const double _countAlpha = .65;
+
+/// The height of a [SheenFilterTag].
+const double _tagHeight = 30;
+
+/// The side of a [SheenFilterTag]'s remove button, and the size of its glyph.
+const double _tagRemove = 22, _tagGlyph = 12;
+
+/// How much of the accent a [SheenFilterTag] lays over the surface, and its ring.
+const double _tagTint = .10, _tagRing = .28;
+
+/// The space between a [SheenFilterTag]'s label and its remove button.
+const double _tagGap = 2;
+
+/// The text size of a [SheenFilterTag].
+const double _tagText = 13.5;
+
+/// A filter that is on, shown as a tag with a remove button, such as "Maria ×" over a filtered list: 30 points high,
+/// the accent at 10 % over the surface with a hairline ring of it at 28 %, the label in the accent text colour at 13.5
+/// points, and a 22-point round remove button at the end.
+///
+/// Only the remove button acts. Its tap area is [SheenSpace.hit] square, the size [SheenPressable] gives other
+/// controls: it spans the tag's last 44 points, over the button, the end padding and the end of the label, so the tag
+/// takes a box 44 high and draws in the middle of it. A screen reader hears the label, then the button as
+/// [removeLabel], such as "Remove this filter".
+///
+/// ```dart
+/// SheenFilterTag(label: 'Maria', removeLabel: 'Remove this filter', onRemove: () => drop(maria))
+/// ```
+///
+/// {@category Selection}
+class SheenFilterTag extends StatelessWidget {
+  /// A tag showing [label].
+  const SheenFilterTag({super.key, required this.label, required this.removeLabel, required this.onRemove});
+
+  /// What the filter keeps, such as a person's name.
+  final String label;
+
+  /// What a screen reader says for the remove button, such as "Remove this filter".
+  final String removeLabel;
+
+  /// Called by the remove button; null dims it and leaves the tag as it is.
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.sheen;
+    final accent = t.colors.accent;
+    final tag = Container(
+      height: _tagHeight,
+      padding: const EdgeInsetsDirectional.only(start: SheenSpace.m),
+      decoration: ShapeDecoration(
+        color: Color.alphaBlend(accent.withValues(alpha: _tagTint), t.colors.surface),
+        shape: const StadiumBorder(),
+      ),
+      // the ring lies inside the edge and takes no room from the content
+      foregroundDecoration: ShapeDecoration(
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: accent.withValues(alpha: _tagRing),
+            strokeAlign: BorderSide.strokeAlignInside,
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.type
+                  .sized(t.type.subhead, _tagText)
+                  .copyWith(fontWeight: SheenWeight.semibold, color: t.colors.accentText, height: 1),
+            ),
+          ),
+          // the room of the remove button, which the tap area below draws
+          const SizedBox(width: _tagGap + _tagRemove + SheenSpace.xs),
+        ],
+      ),
+    );
+    // The box is SheenSpace.hit high, so the remove button gets the 44 × 44 tap area SheenPressable gives other
+    // controls. The tap area spans the tag's last 44 points, over the button, the end padding and the label's end, and
+    // the tag draws 30 high in the middle. A wider box than the tag keeps the tag at its start, the button on it.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: SheenSpace.hit),
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            tag,
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: 0,
+              child: Opacity(
+                opacity: onRemove == null ? SheenOpacity.disabled : 1,
+                child: SheenPressable(
+                  key: const ValueKey('sheen-filter-tag-remove'),
+                  onTap: onRemove,
+                  semanticLabel: removeLabel,
+                  child: SizedBox.square(
+                    dimension: SheenSpace.hit,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: SheenSpace.xs),
+                        child: SizedBox.square(
+                          dimension: _tagRemove,
+                          child: Center(
+                            child: SheenIcon(
+                              SheenIcons.close,
+                              size: _tagGlyph,
+                              stroke: 2.4,
+                              color: t.colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -384,7 +543,7 @@ class SheenSwitch extends StatelessWidget {
                 onChanged!(!value);
               },
         child: Opacity(
-          opacity: onChanged == null ? .5 : 1,
+          opacity: onChanged == null ? SheenOpacity.disabled : 1,
           child: AnimatedContainer(
             duration: d,
             width: 51,

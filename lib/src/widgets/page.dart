@@ -55,6 +55,7 @@ class SheenPage extends StatefulWidget {
     this.barDetail,
     this.barTitleFit = SheenBarTitleFit.text,
     this.aboveTitle,
+    this.centered,
     this.close = false,
     this.trailing,
     this.leading,
@@ -86,6 +87,11 @@ class SheenPage extends StatefulWidget {
 
   /// The content, below the title.
   final List<Widget> children;
+
+  /// A block after the [children], centred in the height they leave above the page's end, such as an empty or an
+  /// error state under a row of tabs. When it is taller than that room it follows the children and scrolls with them.
+  /// It is measured by its intrinsic height, so it holds text, buttons and states, not a `LayoutBuilder`.
+  final Widget? centered;
 
   /// Shows a close button instead of back: the page was presented, not pushed in a flow.
   final bool close;
@@ -202,50 +208,69 @@ class _SheenPageState extends State<SheenPage> {
     final title = w.title;
     final canGoBack = w.onBack != null || (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
     final fills = w.barTitle != null && w.barTitleFit == SheenBarTitleFit.fill;
+    final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : 112);
+    final items = <Widget>[
+      if (w.aboveTitle case final above?)
+        KeyedSubtree(
+          key: _above,
+          child: title == null && w.subtitle == null
+              ? above
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: SheenSpace.l),
+                  child: above,
+                ),
+        ),
+      if (title != null || w.subtitle != null)
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title != null)
+                Semantics(
+                  header: true,
+                  child: Text(title, style: t.type.largeTitle.copyWith(color: t.colors.text)),
+                ),
+              if (w.subtitle != null)
+                Padding(
+                  padding: EdgeInsets.only(top: title == null ? 0 : 4),
+                  child: Text(w.subtitle!, style: t.type.subhead.copyWith(color: t.colors.textSecondary)),
+                ),
+            ],
+          ),
+        ),
+      ...w.children,
+    ];
+    final list = switch (w.centered) {
+      null => ListView(controller: _controller, padding: EdgeInsets.fromLTRB(inset, top, inset, end), children: items),
+      // the block takes what the children leave of the viewport, at least its own height, and centres itself in it;
+      // the page's end space sits inside that room, so a short page does not scroll
+      final Widget block => CustomScrollView(
+        controller: _controller,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(inset, top, inset, 0),
+            sliver: SliverList(delegate: SliverChildListDelegate(items)),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: inset),
+            sliver: SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: end),
+                child: Center(child: block),
+              ),
+            ),
+          ),
+        ],
+      ),
+    };
     return ColoredBox(
       color: t.colors.background,
       child: Stack(
         children: [
           // the bottom bar floats over the list: a focused field scrolls clear of it
-          SheenBottomBarSpace(
-            height: w.bottom == null ? 0 : SheenBottomBarSpace.bar,
-            child: ListView(
-              controller: _controller,
-              padding: EdgeInsets.fromLTRB(inset, pad.top + 64, inset, pad.bottom + (w.bottom == null ? 32 : 112)),
-              children: [
-                if (w.aboveTitle case final above?)
-                  KeyedSubtree(
-                    key: _above,
-                    child: title == null && w.subtitle == null
-                        ? above
-                        : Padding(
-                            padding: const EdgeInsets.only(bottom: SheenSpace.l),
-                            child: above,
-                          ),
-                  ),
-                if (title != null || w.subtitle != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (title != null)
-                          Semantics(
-                            header: true,
-                            child: Text(title, style: t.type.largeTitle.copyWith(color: t.colors.text)),
-                          ),
-                        if (w.subtitle != null)
-                          Padding(
-                            padding: EdgeInsets.only(top: title == null ? 0 : 4),
-                            child: Text(w.subtitle!, style: t.type.subhead.copyWith(color: t.colors.textSecondary)),
-                          ),
-                      ],
-                    ),
-                  ),
-                ...w.children,
-              ],
-            ),
-          ),
+          SheenBottomBarSpace(height: w.bottom == null ? 0 : SheenBottomBarSpace.bar, child: list),
           SheenScrollEdge.top(height: pad.top + 72),
           Positioned(
             top: pad.top + SheenPage.barTop,

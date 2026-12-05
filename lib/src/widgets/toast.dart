@@ -30,8 +30,26 @@ enum SheenToastEdge {
   ring,
 }
 
+/// How wide a [SheenToast] is.
+///
+/// {@category Feedback}
+enum SheenToastWidth {
+  /// A capsule as wide as its text, centred.
+  content,
+
+  /// A card across the page between its 16-point side insets, as sheen's web toasts are: 18-point corners, 12 above and
+  /// below the text and 14 at the sides, the message filling the room after the glyph.
+  fill,
+}
+
 /// The space between a page's bar and a toast placed under it ([SheenToastPlacement.belowBar]).
 const double _belowBar = 6;
+
+/// The corner radius of a [SheenToastWidth.fill] toast.
+const double _fillRadius = 18;
+
+/// The space at the sides, and above and below, of a [SheenToastWidth.fill] toast.
+const double _fillSide = 14, _fillTop = 12;
 
 /// The width of a [SheenToastEdge.ring].
 const double _ringWidth = 1.5;
@@ -71,8 +89,9 @@ abstract final class SheenToast {
   /// calls [onAction] after it closes the toast, so [onAction] may show a toast of its own. Give [actionLabel] and
   /// [onAction] together, or neither.
   ///
-  /// [placement] [SheenToastPlacement.belowBar] shows the toast under a page's bar rather than over it, and [edge]
-  /// [SheenToastEdge.ring] rings it in its tone, such as a failure in [SheenTone.danger].
+  /// [placement] [SheenToastPlacement.belowBar] shows the toast under a page's bar rather than over it, [edge]
+  /// [SheenToastEdge.ring] rings it in its tone, such as a failure in [SheenTone.danger], and [width]
+  /// [SheenToastWidth.fill] spans it across the page as a card.
   static bool show(
     BuildContext context,
     String message, {
@@ -83,6 +102,7 @@ abstract final class SheenToast {
     VoidCallback? onAction,
     SheenToastPlacement placement = SheenToastPlacement.top,
     SheenToastEdge edge = SheenToastEdge.plain,
+    SheenToastWidth width = SheenToastWidth.content,
   }) {
     assert((actionLabel == null) == (onAction == null), 'SheenToast.show: give actionLabel and onAction together');
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -106,6 +126,7 @@ abstract final class SheenToast {
           onAction: act,
           placement: placement,
           edge: edge,
+          width: width,
         ),
       ),
     );
@@ -175,6 +196,7 @@ class _SheenToastView extends StatefulWidget {
     required this.onAction,
     required this.placement,
     required this.edge,
+    required this.width,
   });
 
   final String message;
@@ -185,6 +207,7 @@ class _SheenToastView extends StatefulWidget {
   final VoidCallback? onAction;
   final SheenToastPlacement placement;
   final SheenToastEdge edge;
+  final SheenToastWidth width;
 
   @override
   State<_SheenToastView> createState() => _SheenToastViewState();
@@ -232,8 +255,10 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     // The action goes under the message when the message would not fit its lines beside the action, or the action
     // would take more than half of what the row leaves for both. Both are measured as the row would draw them.
     final direction = Directionality.of(context);
+    final fill = widget.width == SheenToastWidth.fill;
     final width = math.min(mq.size.width - 2 * SheenSpace.l, _maxWidth);
-    final room = width - SheenSpace.l - _glyphSize - 3 * _gap;
+    // what the message and the action share: the toast less its side padding, the glyph and the gaps between them
+    final room = fill ? width - 2 * _fillSide - _glyphSize - 2 * _gap : width - SheenSpace.l - _glyphSize - 3 * _gap;
     final actionWidth = label == null
         ? 0.0
         : SheenCapsuleAction.widthOf(label, base.merge(SheenCapsuleAction.styleOf(t)), mq.textScaler, direction);
@@ -247,9 +272,15 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final toneColor = widget.tone.color(t.colors);
     final lead = [SheenIcon(glyph, size: _glyphSize, color: toneColor, stroke: 2.6), const SizedBox(width: _gap)];
     // two rows would not fit a capsule's round ends: a toast with its action under the message is a card
-    final OutlinedBorder shape = under
+    final OutlinedBorder shape = fill
+        ? const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(_fillRadius)))
+        : under
         ? const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(SheenRadius.card)))
         : const StadiumBorder();
+    // the action's capsule sits about one gap from the end of a capsule toast, near concentric with it
+    final padding = fill
+        ? const EdgeInsets.symmetric(horizontal: _fillSide, vertical: _fillTop)
+        : EdgeInsetsDirectional.fromSTEB(SheenSpace.l, _gap, hasAction ? _gap : SheenSpace.l, _gap);
     Widget edged(Widget glass) => switch (widget.edge) {
       SheenToastEdge.plain => glass,
       // the ring sits inside the edge, over the glass
@@ -290,40 +321,41 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                   onTap: widget.onTap,
                   child: ConstrainedBox(
                     key: const ValueKey('sheen-toast'),
-                    constraints: const BoxConstraints(maxWidth: _maxWidth),
+                    constraints: BoxConstraints(minWidth: fill ? width : 0, maxWidth: _maxWidth),
                     child: edged(
-                      SheenGlass(
-                        shape: shape,
-                        // the action's capsule sits about one gap from the end, near concentric with the toast's
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          SheenSpace.l,
-                          _gap,
-                          hasAction ? _gap : SheenSpace.l,
-                          _gap,
-                        ),
-                        child: under
-                            ? Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
+                      // the glass lies under the content, so its highlight never greys the message's first line
+                      Stack(
+                        children: [
+                          Positioned.fill(
+                            child: SheenGlass(shape: shape, child: const SizedBox.expand()),
+                          ),
+                          Padding(
+                            padding: padding,
+                            child: under
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          ...lead,
+                                          Flexible(child: message),
+                                        ],
+                                      ),
+                                      const SizedBox(height: _gap),
+                                      Align(alignment: AlignmentDirectional.centerEnd, child: _action(label)),
+                                    ],
+                                  )
+                                : Row(
+                                    mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
                                     children: [
                                       ...lead,
-                                      Flexible(child: message),
+                                      if (fill) Expanded(child: message) else Flexible(child: message),
+                                      if (label != null) ...[const SizedBox(width: _gap), _action(label)],
                                     ],
                                   ),
-                                  const SizedBox(height: _gap),
-                                  Align(alignment: AlignmentDirectional.centerEnd, child: _action(label)),
-                                ],
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  ...lead,
-                                  Flexible(child: message),
-                                  if (label != null) ...[const SizedBox(width: _gap), _action(label)],
-                                ],
-                              ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
