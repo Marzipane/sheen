@@ -27,12 +27,12 @@ enum SheenStatusHero {
   tile,
 }
 
-/// How a [SheenStatusScreen] offers its primary action.
+/// Where a [SheenStatusScreen] puts its primary action.
 ///
 /// {@category Feedback}
-enum SheenStatusAction {
+enum SheenPrimaryPlacement {
   /// A full-width button, 54 high, at the end of the content, over the secondary action.
-  button,
+  content,
 
   /// A [SheenActionBar] that floats at the bottom of the screen, as a [SheenPage]'s bottom bar, with the content
   /// scrolling under it. The secondary action stays at the end of the content.
@@ -43,8 +43,8 @@ enum SheenStatusAction {
 /// closed, a booking confirmed.
 ///
 /// A glyph in a soft circle of its [tone] (or on a tile, see [hero]), a title, the [message], optional [details], and
-/// up to two actions at the bottom (the primary one may float in a bar, see [action]). Content [aboveIcon], such as an
-/// offline banner, sits at the top. It scrolls when the text is large, so nothing is cut.
+/// up to two actions at the bottom (the primary one may float in a bar, see [primaryPlacement]). Content [aboveIcon],
+/// such as an offline banner, sits at the top. It scrolls when the text is large, so nothing is cut.
 ///
 /// ```dart
 /// SheenStatusScreen(
@@ -72,8 +72,8 @@ class SheenStatusScreen extends StatelessWidget {
     this.primaryLabel,
     this.onPrimary,
     this.primaryLoading = false,
-    this.action = SheenStatusAction.button,
-    this.variant = SheenPrimaryVariant.glass,
+    this.primaryPlacement = SheenPrimaryPlacement.content,
+    this.primaryVariant = SheenPrimaryVariant.glass,
     this.secondaryLabel,
     this.secondaryIcon,
     this.onSecondary,
@@ -112,11 +112,11 @@ class SheenStatusScreen extends StatelessWidget {
 
   /// Where the primary action sits: a button at the end of the content (the default) or a bar that floats at the
   /// bottom of the screen.
-  final SheenStatusAction action;
+  final SheenPrimaryPlacement primaryPlacement;
 
   /// The look of the primary action: accent glass (the default) or the calmer satin capsule, which also sets the
   /// bar's height ([SheenActionBar.variant]).
-  final SheenPrimaryVariant variant;
+  final SheenPrimaryVariant primaryVariant;
 
   /// The secondary action's label; no button when null.
   final String? secondaryLabel;
@@ -134,7 +134,7 @@ class SheenStatusScreen extends StatelessWidget {
     final side = context.contentInset;
     final color = tone.color(t.colors);
     final label = primaryLabel;
-    final inBar = label != null && action == SheenStatusAction.bar;
+    final inBar = label != null && primaryPlacement == SheenPrimaryPlacement.bar;
     // the bar floats over the end of the content, which scrolls clear of it
     final bottom = pad.bottom + SheenSpace.l + (inBar ? SheenBottomBarSpace.bar : 0);
     final (glyph, toTitle, toMessage) = switch (hero) {
@@ -231,7 +231,7 @@ class SheenStatusScreen extends StatelessWidget {
                         height: 54,
                         loading: primaryLoading,
                         onPressed: primaryLoading ? null : onPrimary,
-                        variant: variant,
+                        variant: primaryVariant,
                       ),
                     if (secondaryLabel != null) ...[
                       const SizedBox(height: 12),
@@ -250,6 +250,8 @@ class SheenStatusScreen extends StatelessWidget {
       child: !inBar
           ? screen
           : Stack(
+              // the screen fills the window, as it does without the bar
+              fit: StackFit.expand,
               children: [
                 SheenBottomBarSpace(height: SheenBottomBarSpace.bar, child: screen),
                 SheenScrollEdge.bottom(height: pad.bottom + SheenBottomBarSpace.bar),
@@ -261,7 +263,7 @@ class SheenStatusScreen extends StatelessWidget {
                     actionLabel: label,
                     onAction: primaryLoading ? null : onPrimary,
                     loading: primaryLoading,
-                    variant: variant,
+                    variant: primaryVariant,
                   ),
                 ),
               ],

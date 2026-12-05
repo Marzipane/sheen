@@ -7,8 +7,8 @@ import '../helpers.dart';
 Widget screen({
   SheenStatusHero hero = SheenStatusHero.circle,
   SheenTone tone = SheenTone.info,
-  SheenStatusAction action = SheenStatusAction.button,
-  SheenPrimaryVariant variant = SheenPrimaryVariant.glass,
+  SheenPrimaryPlacement placement = SheenPrimaryPlacement.content,
+  SheenPrimaryVariant primaryVariant = SheenPrimaryVariant.glass,
   Widget? aboveIcon,
   VoidCallback? onPrimary,
   bool loading = false,
@@ -26,8 +26,8 @@ Widget screen({
     primaryLabel: 'Update now',
     onPrimary: onPrimary ?? () {},
     primaryLoading: loading,
-    action: action,
-    variant: variant,
+    primaryPlacement: placement,
+    primaryVariant: primaryVariant,
     secondaryLabel: secondaryLabel,
     onSecondary: () {},
   ),
@@ -113,7 +113,13 @@ void main() {
     phone(t);
     var updates = 0;
     await t.pumpWidget(
-      host(screen(action: SheenStatusAction.bar, variant: SheenPrimaryVariant.satin, onPrimary: () => updates++)),
+      host(
+        screen(
+          placement: SheenPrimaryPlacement.bar,
+          primaryVariant: SheenPrimaryVariant.satin,
+          onPrimary: () => updates++,
+        ),
+      ),
     );
     final bar = t.widget<SheenActionBar>(find.byType(SheenActionBar));
     expect((bar.actionLabel, bar.variant, bar.value), ('Update now', SheenPrimaryVariant.satin, null));
@@ -125,7 +131,7 @@ void main() {
   });
 
   testWidgets('action bar: the content ends clear of the bar and the secondary action stays in it', (t) async {
-    await t.pumpWidget(host(screen(action: SheenStatusAction.bar, secondaryLabel: 'Contact us')));
+    await t.pumpWidget(host(screen(placement: SheenPrimaryPlacement.bar, secondaryLabel: 'Contact us')));
     final secondary = t.getRect(find.byType(SheenSecondaryButton));
     expect(secondary.bottom, lessThanOrEqualTo(t.getRect(find.byType(SheenActionBar)).top));
     expect(find.byType(SheenScrollEdge), findsOneWidget);
@@ -133,21 +139,58 @@ void main() {
 
   testWidgets('action bar: loading shows the spinner and ignores taps, as the button does', (t) async {
     var updates = 0;
-    await t.pumpWidget(host(screen(action: SheenStatusAction.bar, loading: true, onPrimary: () => updates++)));
+    await t.pumpWidget(host(screen(placement: SheenPrimaryPlacement.bar, loading: true, onPrimary: () => updates++)));
     expect(find.byType(SheenSpinner), findsOneWidget);
     await t.tap(find.text('Update now'), warnIfMissed: false);
     expect(updates, 0);
   });
 
   testWidgets('the satin variant reaches the button too', (t) async {
-    await t.pumpWidget(host(screen(variant: SheenPrimaryVariant.satin)));
+    await t.pumpWidget(host(screen(primaryVariant: SheenPrimaryVariant.satin)));
     expect(t.widget<SheenPrimaryButton>(find.byType(SheenPrimaryButton)).variant, SheenPrimaryVariant.satin);
   });
+
+  for (final size in [const Size(390, 600), const Size(1024, 768)]) {
+    for (final dir in TextDirection.values) {
+      testWidgets('with the bar and one-line texts the glyph and text stay centred (${size.width}, ${dir.name})', (
+        t,
+      ) async {
+        t.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        for (final hero in SheenStatusHero.values) {
+          await t.pumpWidget(
+            host(
+              SizedBox.fromSize(
+                size: size,
+                child: SheenStatusScreen(
+                  icon: SheenIcons.download,
+                  hero: hero,
+                  title: 'Update',
+                  message: 'Please update.',
+                  primaryLabel: 'Update now',
+                  onPrimary: () {},
+                  primaryPlacement: SheenPrimaryPlacement.bar,
+                ),
+              ),
+              direction: dir,
+            ),
+          );
+          final centre = size.width / 2;
+          expect(glyphBox(t).center.dx, moreOrLessEquals(centre), reason: '$hero');
+          expect(t.getRect(find.text('Update')).center.dx, moreOrLessEquals(centre), reason: '$hero');
+          expect(t.getRect(find.text('Please update.')).center.dx, moreOrLessEquals(centre), reason: '$hero');
+          expect(t.getRect(find.byType(SingleChildScrollView)).width, size.width, reason: '$hero');
+        }
+      });
+    }
+  }
 
   testWidgets('a tile and a bar at 200 % text do not overflow', (t) async {
     await t.pumpWidget(
       host(
-        screen(hero: SheenStatusHero.tile, action: SheenStatusAction.bar, secondaryLabel: 'Contact us'),
+        screen(hero: SheenStatusHero.tile, placement: SheenPrimaryPlacement.bar, secondaryLabel: 'Contact us'),
         textScale: 2,
       ),
     );
