@@ -51,6 +51,9 @@ abstract final class SheenButtonInset {
   /// The action of a [SheenToast], and of a [SheenActionBanner] with [SheenBannerAction.button]: 16 pt at the sides,
   /// 6 pt above and below, on a 40 pt capsule.
   static const EdgeInsets toastAction = EdgeInsets.symmetric(horizontal: SheenSpace.l, vertical: 6);
+
+  /// A [SheenButtonSize.small] primary or secondary button: 16 pt at the sides, 6 pt above and below.
+  static const EdgeInsets small = EdgeInsets.symmetric(horizontal: SheenSpace.l, vertical: 6);
 }
 
 /// Inner padding of cards, for [SheenCard.padding].
@@ -107,6 +110,9 @@ abstract final class SheenControlSize {
   /// The height of a capsule button that stands beside others: a [SheenSecondaryButton], and a
   /// [SheenPrimaryVariant.satin] primary button in a [SheenActionBar] or, as its `height`, in a [SheenButtonRow].
   static const double button = 48;
+
+  /// The height of a [SheenButtonSize.small] primary or secondary button, such as Retry inside a block of text.
+  static const double buttonSmall = 40;
 }
 
 /// Widths for larger windows (tablets, desktop, the web).

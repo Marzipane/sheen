@@ -16,6 +16,25 @@ enum SheenPrimaryVariant {
   satin,
 }
 
+/// The size of a [SheenPrimaryButton] or [SheenSecondaryButton].
+///
+/// {@category Buttons}
+enum SheenButtonSize {
+  /// The usual size: a primary button as tall as its `height`, a secondary one [SheenControlSize.button] tall.
+  regular,
+
+  /// A smaller capsule for an action inside a block of text, such as Retry under an error:
+  /// [SheenControlSize.buttonSmall] (40) tall, 16 at the sides ([SheenButtonInset.small]) and a 14.5-point label. A
+  /// primary button's `height` does not apply.
+  small,
+}
+
+/// The label size of a [SheenButtonSize.small] button.
+const double _smallLabel = 14.5;
+
+/// The glyph size of a [SheenButtonSize.small] button.
+const double _smallGlyph = 16;
+
 /// The one prominent action of a view: a capsule of accent-tinted glass with a [SheenColors.onAccent] label.
 ///
 /// It darkens while pressed. While [loading] it shows a spinner before the label and ignores taps; with [onPressed]
@@ -36,10 +55,14 @@ class SheenPrimaryButton extends StatelessWidget {
     this.expand = false,
     this.icon,
     this.variant = SheenPrimaryVariant.glass,
+    this.size = SheenButtonSize.regular,
   });
 
   /// The look: accent glass (the default) or the calmer satin capsule.
   final SheenPrimaryVariant variant;
+
+  /// The usual size (the default, as tall as [height]) or [SheenButtonSize.small].
+  final SheenButtonSize size;
 
   /// The label.
   final String label;
@@ -53,7 +76,7 @@ class SheenPrimaryButton extends StatelessWidget {
   /// Shows a spinner and ignores taps, for an action in progress.
   final bool loading;
 
-  /// The height in points.
+  /// The height in points, for [SheenButtonSize.regular].
   final double height;
 
   /// Fills the available width.
@@ -66,9 +89,11 @@ class SheenPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final enabled = onPressed != null && !loading;
-    final text = switch (variant) {
-      SheenPrimaryVariant.glass => t.type.headline,
-      SheenPrimaryVariant.satin => t.type.sized(t.type.headline, 16),
+    final small = size == SheenButtonSize.small;
+    final text = switch ((small, variant)) {
+      (true, _) => t.type.sized(t.type.headline, _smallLabel),
+      (false, SheenPrimaryVariant.glass) => t.type.headline,
+      (false, SheenPrimaryVariant.satin) => t.type.sized(t.type.headline, 16),
     }.copyWith(color: t.colors.onAccent);
     final glass = switch (variant) {
       SheenPrimaryVariant.glass => null,
@@ -102,9 +127,12 @@ class SheenPrimaryButton extends StatelessWidget {
             style: glass,
             // [height] is the minimum: with a large text size the button grows instead of clipping its label.
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: height, minWidth: expand ? double.infinity : 0),
+              constraints: BoxConstraints(
+                minHeight: small ? SheenControlSize.buttonSmall : height,
+                minWidth: expand ? double.infinity : 0,
+              ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
+                padding: small ? SheenButtonInset.small : const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
                 child: Row(
                   mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -114,7 +142,9 @@ class SheenPrimaryButton extends StatelessWidget {
                       const SizedBox(width: SheenSpace.s),
                     ],
                     if (icon != null && !loading) ...[
-                      ExcludeSemantics(child: SheenIcon(icon!, size: 19, stroke: 2, color: t.colors.onAccent)),
+                      ExcludeSemantics(
+                        child: SheenIcon(icon!, size: small ? _smallGlyph : 19, stroke: 2, color: t.colors.onAccent),
+                      ),
                       const SizedBox(width: SheenSpace.s),
                     ],
                     Flexible(child: labelWidget),
@@ -161,6 +191,7 @@ class SheenSecondaryButton extends StatelessWidget {
     this.icon,
     this.expand = false,
     this.filledIcon = false,
+    this.size = SheenButtonSize.regular,
   });
 
   /// The label.
@@ -178,9 +209,13 @@ class SheenSecondaryButton extends StatelessWidget {
   /// Fills the available width.
   final bool expand;
 
+  /// The usual 48-point size (the default) or [SheenButtonSize.small].
+  final SheenButtonSize size;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
+    final small = size == SheenButtonSize.small;
     return Opacity(
       opacity: onPressed == null ? SheenOpacity.disabled : 1,
       child: SheenPressable(
@@ -189,21 +224,30 @@ class SheenSecondaryButton extends StatelessWidget {
         minSize: 0,
         child: ExcludeSemantics(
           child: Container(
-            constraints: BoxConstraints(minHeight: SheenControlSize.button, minWidth: expand ? double.infinity : 0),
-            padding: SheenButtonInset.secondary,
+            constraints: BoxConstraints(
+              minHeight: small ? SheenControlSize.buttonSmall : SheenControlSize.button,
+              minWidth: expand ? double.infinity : 0,
+            ),
+            padding: small ? SheenButtonInset.small : SheenButtonInset.secondary,
             decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
             child: Row(
               mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null) ...[
-                  SheenIcon(icon!, size: 20, stroke: 1.9, filled: filledIcon, color: t.colors.text),
+                  SheenIcon(
+                    icon!,
+                    size: small ? _smallGlyph : 20,
+                    stroke: 1.9,
+                    filled: filledIcon,
+                    color: t.colors.text,
+                  ),
                   const SizedBox(width: SheenSpace.s),
                 ],
                 Flexible(
                   child: Text(
                     label,
-                    style: t.type.sized(t.type.headline, 16).copyWith(color: t.colors.text),
+                    style: t.type.sized(t.type.headline, small ? _smallLabel : 16).copyWith(color: t.colors.text),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
