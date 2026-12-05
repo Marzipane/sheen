@@ -4,15 +4,16 @@ import 'package:sheen/sheen.dart';
 
 import '../helpers.dart';
 
-Widget tileRow({Widget? end, Color? iconColor}) => SizedBox(
+Widget tileRow({Widget? trailing, Color? iconColor, Color? glyphColor}) => SizedBox(
   width: 307,
   child: SheenTileRow(
     icon: SheenIcons.sofa,
     iconColor: iconColor,
+    glyphColor: glyphColor,
     caption: 'Tomorrow',
     title: 'Sofa & carpet',
-    foot: '10:00 to 13:00',
-    end: end,
+    subtitle: '10:00 to 13:00',
+    trailing: trailing,
   ),
 );
 
@@ -50,16 +51,54 @@ void main() {
     }
   });
 
-  testWidgets('every tint keeps a white glyph; a light tile colour of your own takes a near-black one', (t) async {
-    for (final tint in SheenTint.all) {
+  testWidgets('a tile colour of the app keeps a white glyph, a light one too, unless glyphColor says otherwise', (
+    t,
+  ) async {
+    expect(SheenTint.glyph, const Color(0xFFFFFFFF));
+    for (final tint in [...SheenTint.all, const Color(0xFFFFE9A8)]) {
       await t.pumpWidget(host(tileRow(iconColor: tint)));
       expect(tileDecoration(t, SheenIcons.sofa).color, tint);
-      expect(t.widget<SheenIcon>(glyph(SheenIcons.sofa)).color, const Color(0xFFFFFFFF), reason: '$tint');
+      expect(t.widget<SheenIcon>(glyph(SheenIcons.sofa)).color, SheenTint.glyph, reason: '$tint');
     }
     const light = Color(0xFFFFE9A8);
-    await t.pumpWidget(host(tileRow(iconColor: light)));
+    await t.pumpWidget(host(tileRow(iconColor: light, glyphColor: SheenColors.onColorFor(light))));
     expect(t.widget<SheenIcon>(glyph(SheenIcons.sofa)).color, SheenColors.onColorFor(light));
-    expect(SheenColors.onColorFor(light), isNot(const Color(0xFFFFFFFF)));
+    await t.pumpWidget(
+      host(
+        const SizedBox(
+          width: 307,
+          child: SheenListRow(title: 'Home', icon: SheenIcons.home, iconColor: light, glyphColor: Color(0xFF101318)),
+        ),
+      ),
+    );
+    expect(t.widget<SheenIcon>(glyph(SheenIcons.home)).color, const Color(0xFF101318));
+  });
+
+  testWidgets('the accent tile takes the theme onAccent, on a row and a tile row, in light and dark', (t) async {
+    const lightAccent = Color(0xFFFFD60A);
+    for (final b in Brightness.values) {
+      final theme = SheenThemeData.of(b, accent: lightAccent);
+      await t.pumpWidget(
+        host(
+          Column(
+            children: [
+              tileRow(),
+              const SizedBox(
+                width: 307,
+                child: SheenListRow(title: 'Home', icon: SheenIcons.home),
+              ),
+            ],
+          ),
+          brightness: b,
+          theme: theme,
+        ),
+      );
+      expect(theme.colors.onAccent, isNot(const Color(0xFFFFFFFF)), reason: '$b');
+      for (final name in [SheenIcons.sofa, SheenIcons.home]) {
+        expect(tileDecoration(t, name).color, theme.colors.accent, reason: '$b $name');
+        expect(t.widget<SheenIcon>(glyph(name)).color, theme.colors.onAccent, reason: '$b $name');
+      }
+    }
   });
 
   testWidgets('a round list-row tile keeps its colour', (t) async {
@@ -99,7 +138,7 @@ void main() {
     for (final dir in TextDirection.values) {
       await t.pumpWidget(
         host(
-          tileRow(end: const SheenStatusPill(label: 'Confirmed')),
+          tileRow(trailing: const SheenStatusPill(label: 'Confirmed')),
           direction: dir,
         ),
       );
