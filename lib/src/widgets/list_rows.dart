@@ -4,6 +4,9 @@ import 'package:sheen/sheen.dart';
 
 import '../travel/deal.dart';
 
+/// The corner radius of a [SheenListRow] glyph tile with [BoxShape.rectangle].
+const double _tileRadius = 8;
+
 /// Inset grouped rows, as in iOS Settings: one rounded group with hairline separators between the rows.
 /// ```dart
 /// SheenListGroup(children: [
@@ -62,6 +65,7 @@ class SheenListRow extends StatelessWidget {
     this.tone,
     this.icon,
     this.iconColor,
+    this.iconShape = BoxShape.rectangle,
     this.value,
     this.wasValue,
     this.trailing,
@@ -88,6 +92,10 @@ class SheenListRow extends StatelessWidget {
 
   /// The tile colour; [SheenTint] has the usual ones.
   final Color? iconColor;
+
+  /// The shape of the glyph tile: [BoxShape.rectangle], the default, rounds its corners by 8 points;
+  /// [BoxShape.circle] draws it round, such as a done step's check in a list of steps.
+  final BoxShape iconShape;
 
   /// A value before the chevron, such as the current setting.
   final String? value;
@@ -131,7 +139,8 @@ class SheenListRow extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: iconColor ?? t.colors.accent,
-                    borderRadius: BorderRadius.circular(8),
+                    shape: iconShape,
+                    borderRadius: iconShape == BoxShape.rectangle ? BorderRadius.circular(_tileRadius) : null,
                   ),
                   child: SheenIcon(icon!, size: 18, stroke: 2, color: const Color(0xFFFFFFFF)),
                 ),

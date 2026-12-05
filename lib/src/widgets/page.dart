@@ -4,6 +4,9 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+/// The space between a bar title capsule that fills the bar ([FlexFit.tight]) and the button places beside it.
+const double _barGap = 10;
+
 /// A full-screen page with an iOS-style large title.
 ///
 /// The title scrolls with the content; once it has scrolled away, a small title fades in at the top. A glass back
@@ -38,6 +41,8 @@ class SheenPage extends StatefulWidget {
     this.subtitle,
     this.barTitle,
     this.barDetail,
+    this.barTitleFit = FlexFit.loose,
+    this.aboveTitle,
     this.close = false,
     this.trailing,
     this.leading,
@@ -58,6 +63,15 @@ class SheenPage extends StatefulWidget {
 
   /// A second line under [barTitle] in the same capsule, such as the step of a flow; a screen reader hears both.
   final String? barDetail;
+
+  /// How [barTitle]'s capsule takes the bar. [FlexFit.loose], the default, sizes it to its text, centred.
+  /// [FlexFit.tight] fills the bar's 44-point height and the room between the button places at each side, 10 points
+  /// from each, with the text centred and [SheenSpace.ml] at its sides.
+  final FlexFit barTitleFit;
+
+  /// Content above the large title, such as an alert about the page's state; it scrolls with the page, and
+  /// [SheenSpace.l] separates it from the title. Without a [title] or [subtitle] it is simply the first child.
+  final Widget? aboveTitle;
 
   /// The content, below the title.
   final List<Widget> children;
@@ -159,6 +173,7 @@ class _SheenPageState extends State<SheenPage> {
     final w = widget;
     final title = w.title;
     final canGoBack = w.onBack != null || (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
+    final fills = w.barTitle != null && w.barTitleFit == FlexFit.tight;
     return ColoredBox(
       color: t.colors.background,
       child: Stack(
@@ -170,6 +185,13 @@ class _SheenPageState extends State<SheenPage> {
               controller: _controller,
               padding: EdgeInsets.fromLTRB(inset, pad.top + 64, inset, pad.bottom + (w.bottom == null ? 32 : 112)),
               children: [
+                if (w.aboveTitle case final above?)
+                  title == null && w.subtitle == null
+                      ? above
+                      : Padding(
+                          padding: const EdgeInsets.only(bottom: SheenSpace.l),
+                          child: above,
+                        ),
                 if (title != null || w.subtitle != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 16),
@@ -196,36 +218,41 @@ class _SheenPageState extends State<SheenPage> {
           SheenScrollEdge.top(height: pad.top + 72),
           Positioned(
             top: pad.top + 7,
-            left: inset + 52,
-            right: inset + 52,
+            left: inset + (fills ? SheenSpace.hit + _barGap : 52),
+            right: inset + (fills ? SheenSpace.hit + _barGap : 52),
             height: 44,
             child: IgnorePointer(
-              child: Center(
-                child: switch ((w.barTitle, title)) {
-                  (final String bar, _) => SheenGlass(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: SheenSpace.l,
-                      vertical: w.barDetail == null ? SheenSpace.s : SheenSpace.xs,
+              child: fills
+                  ? SheenGlass(
+                      padding: const EdgeInsets.symmetric(horizontal: SheenSpace.ml),
+                      child: Center(child: SheenToolbarTitle(w.barTitle!, detail: w.barDetail)),
+                    )
+                  : Center(
+                      child: switch ((w.barTitle, title)) {
+                        (final String bar, _) => SheenGlass(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: SheenSpace.l,
+                            vertical: w.barDetail == null ? SheenSpace.s : SheenSpace.xs,
+                          ),
+                          child: SheenToolbarTitle(bar, detail: w.barDetail),
+                        ),
+                        // repeats the large title, so screen readers skip it
+                        (null, final String large) => ExcludeSemantics(
+                          child: AnimatedOpacity(
+                            key: const ValueKey('sheen-page-title'),
+                            opacity: _collapsed ? 1 : 0,
+                            duration: _collapsed ? SheenMotion.fadeIn : SheenMotion.fadeOut,
+                            child: Text(
+                              large,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.type.headline.copyWith(color: t.colors.text),
+                            ),
+                          ),
+                        ),
+                        (null, null) => const SizedBox.shrink(),
+                      },
                     ),
-                    child: SheenToolbarTitle(bar, detail: w.barDetail),
-                  ),
-                  // repeats the large title, so screen readers skip it
-                  (null, final String large) => ExcludeSemantics(
-                    child: AnimatedOpacity(
-                      key: const ValueKey('sheen-page-title'),
-                      opacity: _collapsed ? 1 : 0,
-                      duration: _collapsed ? SheenMotion.fadeIn : SheenMotion.fadeOut,
-                      child: Text(
-                        large,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.type.headline.copyWith(color: t.colors.text),
-                      ),
-                    ),
-                  ),
-                  (null, null) => const SizedBox.shrink(),
-                },
-              ),
             ),
           ),
           if (canGoBack)
