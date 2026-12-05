@@ -46,6 +46,27 @@ void main() {
     expect(t.getSize(find.byType(SheenAvatarStack)).width, closeTo(30 + 30 * .68 * 2, .01));
   });
 
+  test('overlap must be at least 0 and less than size', () {
+    final size = 30.0;
+    expect(() => SheenAvatarStack(names: crew, size: size, overlap: size), throwsAssertionError);
+    expect(() => SheenAvatarStack(names: crew, size: size, overlap: -1), throwsAssertionError);
+    expect(() => SheenAvatarStack(names: crew, size: size, overlap: size - 1), returnsNormally);
+  });
+
+  testWidgets('each later circle is drawn on top of the one before, the count last', (t) async {
+    await t.pumpWidget(host(const SheenAvatarStack(names: crew, size: 30, overlap: 8, moreLabel: plus)));
+    final stack = t.widget<Stack>(find.descendant(of: find.byType(SheenAvatarStack), matching: find.byType(Stack)));
+    final starts = [for (final c in stack.children) (c as PositionedDirectional).start!];
+    expect(starts, [0, 22, 44]);
+    // a Stack paints its children in order: the count, last, covers the face before it
+    final count = find.byKey(const ValueKey('sheen-avatar-more'));
+    expect(find.descendant(of: find.byWidget(stack.children.last), matching: count), findsOneWidget);
+    // where the count covers the face before it, a tap finds the count
+    final hit = t.hitTestOnBinding(t.getTopLeft(count) + const Offset(2, 15));
+    final countBox = t.renderObject(find.descendant(of: count, matching: find.byType(DecoratedBox)));
+    expect(hit.path.any((e) => e.target == countBox), isTrue);
+  });
+
   testWidgets('without moreLabel the stack shows the first max faces and no count, as before', (t) async {
     await t.pumpWidget(host(const SheenAvatarStack(names: crew)));
     expect(find.byType(SheenAvatar), findsNWidgets(3));

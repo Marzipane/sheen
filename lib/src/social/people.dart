@@ -95,9 +95,9 @@ class SheenPresenceAvatar extends StatelessWidget {
 ///
 /// {@category Social}
 class SheenAvatarStack extends StatelessWidget {
-  /// Avatars for [names] (the first [max] of them).
+  /// Avatars for [names]: the first [max] faces, or with [moreLabel] `max - 1` faces and a count.
   const SheenAvatarStack({super.key, required this.names, this.size = 28, this.max = 3, this.moreLabel, this.overlap})
-    : assert(overlap == null || overlap >= 0);
+    : assert(overlap == null || (overlap >= 0 && overlap < size), 'overlap must be at least 0 and less than size');
 
   /// The people's names.
   final List<String> names;
@@ -105,7 +105,8 @@ class SheenAvatarStack extends StatelessWidget {
   /// Each avatar's diameter.
   final double size;
 
-  /// How far each circle slides under the one before it, in points; 0.32 × [size] when null.
+  /// How far each circle covers the one before it, in points, at least 0 and less than [size]; 0.32 × [size] when
+  /// null. Each later circle is drawn on top of the one before.
   final double? overlap;
 
   /// How many circles at most, the count included.
