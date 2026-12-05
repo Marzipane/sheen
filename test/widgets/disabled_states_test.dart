@@ -29,6 +29,37 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a disabled capsule in a tappable banner still takes its tap, so the banner does not run', (t) async {
+    var banner = 0;
+    Future<void> pump(VoidCallback? onAction) => t.pumpWidget(
+      host(
+        SizedBox(
+          width: 360,
+          child: SheenActionBanner(
+            icon: SheenIcons.info,
+            title: 'Notes',
+            action: SheenBannerAction.button,
+            actionLabel: 'Call',
+            onAction: onAction,
+            onTap: () => banner++,
+          ),
+        ),
+      ),
+    );
+    await pump(null);
+    await t.tap(find.text('Call'));
+    await t.pumpAndSettle();
+    expect(banner, 0);
+    await t.tap(find.text('Notes'));
+    await t.pumpAndSettle();
+    expect(banner, 1);
+    var called = 0;
+    await pump(() => called++);
+    await t.tap(find.text('Call'));
+    await t.pumpAndSettle();
+    expect((called, banner), (1, 1));
+  });
+
   testWidgets('a disabled floating button and text link dim to SheenOpacity.disabled; enabled they do not', (t) async {
     await t.pumpWidget(
       host(

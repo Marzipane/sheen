@@ -113,12 +113,13 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
       enabled: _enabled,
       selected: widget.selected,
       label: widget.semanticLabel,
-      // Disabled, it registers no tap at all, so a screen reader offers none.
+      // Disabled, it still takes the tap, so a tappable parent does not get it, but offers a screen reader none.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _enabled ? (_) => _press(true) : null,
-        onTapUp: _enabled ? (_) => _press(false) : null,
-        onTapCancel: _enabled ? () => _press(false) : null,
+        excludeFromSemantics: !_enabled,
+        onTapDown: (_) => _press(true),
+        onTapUp: (_) => _press(false),
+        onTapCancel: () => _press(false),
         onTap: widget.onTap,
         onLongPress: widget.onLongPress,
         child: ConstrainedBox(
