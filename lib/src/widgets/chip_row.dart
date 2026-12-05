@@ -2,7 +2,21 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
-/// A row of chips that scrolls sideways and never wraps, its edges fading into the page only where more chips wait.
+/// How a [SheenChipRow] lays out chips that do not fit its width.
+///
+/// {@category Selection}
+enum SheenChipLayout {
+  /// One line that scrolls sideways, its edges fading where more chips wait.
+  scroll,
+
+  /// As many lines as the chips need, [SheenChipRow.spacing] apart across and down, from the start of the line; the
+  /// row does not scroll and fades no edge. For a handful of choices that should all show, such as the options of a
+  /// filter in a sheet.
+  wrap,
+}
+
+/// A row of chips that scrolls sideways and never wraps, its edges fading into the page only where more chips wait;
+/// with [layout] [SheenChipLayout.wrap] the chips wrap onto more lines instead.
 ///
 /// ```dart
 /// SheenChipRow(children: [
@@ -20,13 +34,17 @@ class SheenChipRow extends StatefulWidget {
     this.spacing = 8,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
     this.fadeEdges = true,
+    this.layout = SheenChipLayout.scroll,
   });
 
   /// The chips.
   final List<Widget> children;
 
-  /// The space between chips.
+  /// The space between chips, and between lines when they wrap.
   final double spacing;
+
+  /// One scrolling line (the default) or as many lines as the chips need.
+  final SheenChipLayout layout;
 
   /// The space before the first chip and after the last.
   final EdgeInsetsGeometry padding;
@@ -57,6 +75,12 @@ class _SheenChipRowState extends State<SheenChipRow> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.layout == SheenChipLayout.wrap) {
+      return Padding(
+        padding: widget.padding,
+        child: Wrap(spacing: widget.spacing, runSpacing: widget.spacing, children: widget.children),
+      );
+    }
     // the scroll view reports its extents once laid out, then on every scroll
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (n) => _onMetrics(n.metrics),
