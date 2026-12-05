@@ -69,6 +69,30 @@ void main() {
     );
   });
 
+  testWidgets('flat sets the action link at the top with the title; circle keeps it centred', (t) async {
+    Widget withAction(SheenBannerIcon style) => SizedBox(
+      width: 300,
+      child: SheenActionBanner(
+        icon: SheenIcons.info,
+        iconStyle: style,
+        title: 'Notes',
+        message: 'Keep the balcony door closed. The cat stays inside, and the plants on the left need no water today.',
+        actionLabel: 'Edit',
+        onAction: () {},
+      ),
+    );
+
+    await t.pumpWidget(host(withAction(SheenBannerIcon.flat)));
+    final row = t.getRect(find.descendant(of: find.byType(SheenActionBanner), matching: find.byType(Row)).first);
+    final link = t.getRect(find.byType(SheenTextLink));
+    expect(link.top, closeTo(row.top, .5));
+    expect(link.center.dy, lessThan(row.center.dy));
+
+    await t.pumpWidget(host(withAction(SheenBannerIcon.circle)));
+    final row2 = t.getRect(find.descendant(of: find.byType(SheenActionBanner), matching: find.byType(Row)).first);
+    expect(t.getRect(find.byType(SheenTextLink)).center.dy, closeTo(row2.center.dy, .5));
+  });
+
   testWidgets('flat mirrors right to left', (t) async {
     await t.pumpWidget(host(banner(SheenBannerIcon.flat), direction: TextDirection.rtl));
     expect(t.getRect(find.byType(SheenIcon)).left, greaterThan(t.getRect(find.text('Notes')).right));

@@ -9,7 +9,8 @@ enum SheenBannerIcon {
   /// In a soft circle of the banner's tone, 36 across, centred on the text.
   circle,
 
-  /// Alone, 18 across in the banner's tone, level with the top of the title, as a note's info glyph.
+  /// Alone, 18 across in the banner's tone, level with the top of the title, as a note's info glyph. The action link,
+  /// if any, moves to the top as well.
   flat,
 }
 
@@ -41,7 +42,8 @@ class SheenActionBanner extends StatelessWidget {
   /// tap area, when null.
   final EdgeInsetsGeometry? padding;
 
-  /// How the glyph is drawn: in a soft circle (the default) or flat.
+  /// How the glyph is drawn: in a soft circle (the default) or flat. Flat also sets the action link at the top of the
+  /// banner, level with the title, instead of centred.
   final SheenBannerIcon iconStyle;
 
   /// What changed.
