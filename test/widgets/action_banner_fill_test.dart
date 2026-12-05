@@ -124,11 +124,55 @@ void main() {
       final box = t.widget<DecoratedBox>(
         find.descendant(of: find.byType(SheenCapsuleAction), matching: find.byType(DecoratedBox)).first,
       );
-      expect((box.decoration as ShapeDecoration).color, SheenColors.light().fillTonal);
+      final fill = (box.decoration as ShapeDecoration).color!;
+      expect(fill, SheenColors.light().fillTonalOnMuted);
+      expect(Color.alphaBlend(fill, SheenColors.light().surfaceMuted), isNot(SheenColors.light().surfaceMuted));
+      // the label is the capsule's own: the toast's action style
+      final label = t.widget<Text>(find.text('Call')).style!;
+      expect(label.fontSize, 14.5);
+      expect(label.fontWeight, FontWeight.w600);
+      expect(label.color, SheenColors.light().text);
       await t.tap(find.text('Call'));
       await t.pump();
     }
     expect(acted, 2);
+  });
+
+  Color capsuleFill(WidgetTester t) =>
+      (t
+                  .widget<DecoratedBox>(
+                    find.descendant(of: find.byType(SheenCapsuleAction), matching: find.byType(DecoratedBox)).first,
+                  )
+                  .decoration
+              as ShapeDecoration)
+          .color!;
+
+  testWidgets('on a muted note the capsule shows: its fill stands off the note in light and dark', (t) async {
+    for (final b in Brightness.values) {
+      final colors = b == Brightness.light ? SheenColors.light() : SheenColors.dark();
+      await t.pumpWidget(
+        host(
+          banner(fill: SheenBannerFill.muted, action: SheenBannerAction.button, actionLabel: 'Call', onAction: () {}),
+          brightness: b,
+        ),
+      );
+      final fill = capsuleFill(t);
+      expect(fill, colors.fillTonalOnMuted, reason: '$b');
+      // what the eye sees: the capsule over the note is not the note's own colour
+      expect(Color.alphaBlend(fill, colors.surfaceMuted), isNot(colors.surfaceMuted), reason: '$b');
+    }
+    // the mockup's pill: sheen-web's tonal fill, text at 5 % in light, white at 8 % in dark
+    expect(SheenColors.light().fillTonalOnMuted, const Color.fromRGBO(16, 19, 24, .05));
+    expect(SheenColors.dark().fillTonalOnMuted, const Color.fromRGBO(255, 255, 255, .08));
+  });
+
+  testWidgets('on a card the capsule keeps the tonal fill; on a card in a sheet it takes the muted one', (t) async {
+    Widget button() => banner(action: SheenBannerAction.button, actionLabel: 'Call', onAction: () {});
+    await t.pumpWidget(host(button()));
+    expect(capsuleFill(t), SheenColors.light().fillTonal);
+    expect(Color.alphaBlend(capsuleFill(t), SheenColors.light().surface), isNot(SheenColors.light().surface));
+    await t.pumpWidget(host(SheenNested(child: button())));
+    expect(capsuleFill(t), SheenColors.light().fillTonalOnMuted);
   });
 
   testWidgets('action button centres the glyph on the text and the capsule, flat or circled', (t) async {

@@ -3,24 +3,25 @@ import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 /// The small action inside a [SheenToast] or a [SheenActionBanner] (with [SheenBannerAction.button]): a tonal capsule
-/// 40 high, taller at large text sizes, in a tap area of at least [SheenSpace.hit]. With [onTap] null it dims to
-/// [SheenOpacity.disabled].
+/// 40 high, taller at large text sizes, in a tap area of at least [SheenSpace.hit], its label in [styleOf]. With
+/// [onTap] null it dims to [SheenOpacity.disabled].
 ///
 /// sheen's own part: the package does not export it.
 ///
 /// {@category Buttons}
 class SheenCapsuleAction extends StatelessWidget {
-  /// A capsule labelled [label] in [style].
-  const SheenCapsuleAction({super.key, required this.label, required this.style, required this.onTap, this.targetKey});
+  /// A capsule labelled [label].
+  const SheenCapsuleAction({super.key, required this.label, required this.onTap, this.fill, this.targetKey});
 
   /// The label.
   final String label;
 
-  /// The label's style.
-  final TextStyle style;
-
   /// Called on a tap; null disables the capsule.
   final VoidCallback? onTap;
+
+  /// The capsule's colour; [SheenColors.fillTonal] when null. On a [SheenColors.surfaceMuted] ground, give
+  /// [SheenColors.fillTonalOnMuted], so the capsule shows.
+  final Color? fill;
 
   /// The key of its tap target, the [SheenPressable] that holds its semantics, so tests can find what a screen reader
   /// hears.
@@ -29,7 +30,11 @@ class SheenCapsuleAction extends StatelessWidget {
   /// The capsule's height at the system text size; its tap area is [SheenSpace.hit] high.
   static const double height = 40;
 
-  /// The capsule's width for [label] on one line.
+  /// The label's style in the theme [t]: the headline at 14.5 points in the text colour.
+  static TextStyle styleOf(SheenThemeData t) => t.type.sized(t.type.headline, 14.5).copyWith(color: t.colors.text);
+
+  /// The capsule's width for [label] on one line, its label in [style] (the caller's text style merged with
+  /// [styleOf], as the capsule draws it).
   static double widthOf(String label, TextStyle style, TextScaler scaler, TextDirection direction) {
     final painter = TextPainter(
       text: TextSpan(text: label, style: style),
@@ -54,7 +59,7 @@ class SheenCapsuleAction extends StatelessWidget {
         minSize: SheenSpace.hit,
         child: ExcludeSemantics(
           child: DecoratedBox(
-            decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
+            decoration: ShapeDecoration(shape: const StadiumBorder(), color: fill ?? t.colors.fillTonal),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: height),
               child: Padding(
@@ -68,7 +73,7 @@ class SheenCapsuleAction extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: style,
+                    style: styleOf(t),
                   ),
                 ),
               ),

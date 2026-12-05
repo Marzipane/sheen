@@ -28,7 +28,8 @@ enum SheenBannerAction {
   link,
 
   /// A small tonal capsule under the text, at the start, [SheenSpace.s] below it: 40 high in a tap area of at least
-  /// [SheenSpace.hit], as a toast's action. The glyph then centres on the text and the capsule, flat or circled.
+  /// [SheenSpace.hit], as a toast's action. The glyph then centres on the text and the capsule, flat or circled. On a
+  /// muted ground ([SheenBannerFill.muted], or a card in a sheet) the capsule takes [SheenColors.fillTonalOnMuted].
   button,
 }
 
@@ -145,8 +146,9 @@ class SheenActionBanner extends StatelessWidget {
                 const SizedBox(height: SheenSpace.s - (SheenSpace.hit - SheenCapsuleAction.height) / 2),
                 SheenCapsuleAction(
                   label: label,
-                  style: t.type.sized(t.type.headline, 14.5).copyWith(color: t.colors.text),
                   onTap: onAction,
+                  // a muted note, or a card in a sheet, is surfaceMuted: the plain tonal fill would vanish on it
+                  fill: fill == SheenBannerFill.muted || SheenNested.of(context) ? t.colors.fillTonalOnMuted : null,
                 ),
               ],
             ],

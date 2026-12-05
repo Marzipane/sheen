@@ -151,12 +151,8 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     super.dispose();
   }
 
-  Widget _action(String label, TextStyle style) => SheenCapsuleAction(
-    label: label,
-    style: style,
-    onTap: widget.onAction,
-    targetKey: const ValueKey('sheen-toast-action'),
-  );
+  Widget _action(String label) =>
+      SheenCapsuleAction(label: label, onTap: widget.onAction, targetKey: const ValueKey('sheen-toast-action'));
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +172,6 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final label = widget.actionLabel;
     final hasAction = label != null;
     final base = t.type.body.copyWith(color: t.colors.text);
-    final labelStyle = t.type.sized(t.type.headline, 14.5).copyWith(color: t.colors.text);
     final messageStyle = t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text);
     // The action goes under the message when the message would not fit its lines beside the action, or the action
     // would take more than half of what the row leaves for both. Both are measured as the row would draw them.
@@ -185,7 +180,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final room = width - SheenSpace.l - _glyphSize - 3 * _gap;
     final actionWidth = label == null
         ? 0.0
-        : SheenCapsuleAction.widthOf(label, base.merge(labelStyle), mq.textScaler, direction);
+        : SheenCapsuleAction.widthOf(label, base.merge(SheenCapsuleAction.styleOf(t)), mq.textScaler, direction);
     final under =
         label != null &&
         (actionWidth > room / 2 ||
@@ -248,7 +243,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                                   ],
                                 ),
                                 const SizedBox(height: _gap),
-                                Align(alignment: AlignmentDirectional.centerEnd, child: _action(label, labelStyle)),
+                                Align(alignment: AlignmentDirectional.centerEnd, child: _action(label)),
                               ],
                             )
                           : Row(
@@ -256,7 +251,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                               children: [
                                 ...lead,
                                 Flexible(child: message),
-                                if (label != null) ...[const SizedBox(width: _gap), _action(label, labelStyle)],
+                                if (label != null) ...[const SizedBox(width: _gap), _action(label)],
                               ],
                             ),
                     ),
