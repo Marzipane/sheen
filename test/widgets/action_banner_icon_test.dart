@@ -38,6 +38,37 @@ void main() {
     expect((t.getRect(find.text('Notes')).left - t.getRect(find.byType(SheenIcon)).right), closeTo(12, .01));
   });
 
+  testWidgets('padding sets the space inside the card; null keeps 14 at the start and 12 above', (t) async {
+    Future<Offset> glyphFromCard(Widget w) async {
+      await t.pumpWidget(host(w));
+      return t.getTopLeft(find.byType(SheenIcon)) - t.getTopLeft(find.byType(SheenCard));
+    }
+
+    expect(
+      await glyphFromCard(
+        const SizedBox(
+          width: 360,
+          child: SheenActionBanner(
+            icon: SheenIcons.info,
+            iconStyle: SheenBannerIcon.flat,
+            title: 'Notes',
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          ),
+        ),
+      ),
+      const Offset(16, 14),
+    );
+    expect(
+      await glyphFromCard(
+        const SizedBox(
+          width: 360,
+          child: SheenActionBanner(icon: SheenIcons.info, iconStyle: SheenBannerIcon.flat, title: 'Notes'),
+        ),
+      ),
+      const Offset(14, 12),
+    );
+  });
+
   testWidgets('flat mirrors right to left', (t) async {
     await t.pumpWidget(host(banner(SheenBannerIcon.flat), direction: TextDirection.rtl));
     expect(t.getRect(find.byType(SheenIcon)).left, greaterThan(t.getRect(find.text('Notes')).right));

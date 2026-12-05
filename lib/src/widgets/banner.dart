@@ -28,6 +28,7 @@ class SheenActionBanner extends StatelessWidget {
     this.message,
     this.tone = SheenTone.info,
     this.iconStyle = SheenBannerIcon.circle,
+    this.padding,
     this.actionLabel,
     this.onAction,
     this.onTap,
@@ -35,6 +36,10 @@ class SheenActionBanner extends StatelessWidget {
 
   /// The glyph ([SheenIcons]).
   final String icon;
+
+  /// The space inside the card: 14 at the start, 12 above and below and 10 at the end, where the action keeps its own
+  /// tap area, when null.
+  final EdgeInsetsGeometry? padding;
 
   /// How the glyph is drawn: in a soft circle (the default) or flat.
   final SheenBannerIcon iconStyle;
@@ -72,7 +77,7 @@ class SheenActionBanner extends StatelessWidget {
     };
     Widget body = SheenCard(
       radius: 18,
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
+      padding: padding ?? const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
       child: Row(
         crossAxisAlignment: iconStyle == SheenBannerIcon.flat ? CrossAxisAlignment.start : CrossAxisAlignment.center,
         children: [

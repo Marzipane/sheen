@@ -90,19 +90,23 @@ class SheenPresenceAvatar extends StatelessWidget {
 /// show two faces and "+4".
 ///
 /// ```dart
-/// SheenAvatarStack(names: crew, size: 30, moreLabel: (n) => '+$n')
+/// SheenAvatarStack(names: people, size: 30, moreLabel: (n) => '+$n')
 /// ```
 ///
 /// {@category Social}
 class SheenAvatarStack extends StatelessWidget {
   /// Avatars for [names] (the first [max] of them).
-  const SheenAvatarStack({super.key, required this.names, this.size = 28, this.max = 3, this.moreLabel});
+  const SheenAvatarStack({super.key, required this.names, this.size = 28, this.max = 3, this.moreLabel, this.overlap})
+    : assert(overlap == null || overlap >= 0);
 
   /// The people's names.
   final List<String> names;
 
   /// Each avatar's diameter.
   final double size;
+
+  /// How far each circle slides under the one before it, in points; 0.32 × [size] when null.
+  final double? overlap;
 
   /// How many circles at most, the count included.
   final int max;
@@ -119,7 +123,7 @@ class SheenAvatarStack extends StatelessWidget {
     final counts = moreLabel != null && names.length > room && room > 0;
     final shown = names.take(counts ? room - 1 : room).toList();
     final circles = shown.length + (counts ? 1 : 0);
-    final step = size * .68;
+    final step = overlap == null ? size * .68 : size - overlap!;
     final fontSize = size * .35;
     Widget ringed(Widget child) => DecoratedBox(
       decoration: BoxDecoration(

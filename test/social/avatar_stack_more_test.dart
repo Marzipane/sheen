@@ -37,6 +37,15 @@ void main() {
     expect(text.style!.fontWeight, SheenWeight.bold);
   });
 
+  testWidgets('overlap sets how far each circle slides under the one before; null keeps 0.32 × size', (t) async {
+    await t.pumpWidget(host(const SheenAvatarStack(names: crew, size: 30, overlap: 8, moreLabel: plus)));
+    expect(t.getSize(find.byType(SheenAvatarStack)).width, 30 + 22 * 2);
+    final stack = t.getTopLeft(find.byType(SheenAvatarStack));
+    expect(t.getTopLeft(find.byKey(const ValueKey('sheen-avatar-more'))).dx - stack.dx, 44);
+    await t.pumpWidget(host(const SheenAvatarStack(names: crew, size: 30)));
+    expect(t.getSize(find.byType(SheenAvatarStack)).width, closeTo(30 + 30 * .68 * 2, .01));
+  });
+
   testWidgets('without moreLabel the stack shows the first max faces and no count, as before', (t) async {
     await t.pumpWidget(host(const SheenAvatarStack(names: crew)));
     expect(find.byType(SheenAvatar), findsNWidgets(3));

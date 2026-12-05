@@ -3,6 +3,9 @@
 - `SheenAvatarStack.moreLabel`: a last circle that counts the people the stack leaves out, such as "+4" for six people
   with `max: 3`. The stack then shows `max - 1` faces and the count, in the muted surface colour with secondary text at
   35 % of the circle's size. A screen reader still hears every name. Stacks without it look the same.
+- `SheenAvatarStack.overlap`: how far each circle slides under the one before it, in points. Null keeps 0.32 × `size`.
+- `SheenActionBanner.padding`: the space inside the card. Null keeps 14 at the start, 12 above and below and 10 at the
+  end.
 - Icons `van` and `spray` (a spray bottle): stroke glyphs on the 24-point grid, drawn like the rest of the set.
 - `SheenSecondaryButton` with no `onPressed` dims to 40 %, as a disabled `SheenPrimaryButton` does. Before, it looked
   enabled and only ignored taps. `SheenOpacity.disabled` holds the 40 % for both buttons.
