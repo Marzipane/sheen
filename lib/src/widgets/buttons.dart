@@ -189,7 +189,7 @@ class SheenSecondaryButton extends StatelessWidget {
         minSize: 0,
         child: ExcludeSemantics(
           child: Container(
-            constraints: BoxConstraints(minHeight: 48, minWidth: expand ? double.infinity : 0),
+            constraints: BoxConstraints(minHeight: SheenControlSize.button, minWidth: expand ? double.infinity : 0),
             padding: SheenButtonInset.secondary,
             decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
             child: Row(
@@ -219,6 +219,8 @@ class SheenSecondaryButton extends StatelessWidget {
 
 /// A glass capsule that floats over content, such as a Map button over a list.
 ///
+/// With [onPressed] null it is disabled: dimmed to [SheenOpacity.disabled], as [SheenPrimaryButton] is.
+///
 /// {@category Buttons}
 class SheenFloatingButton extends StatelessWidget {
   /// A floating glass button labelled [label].
@@ -245,25 +247,28 @@ class SheenFloatingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    return SheenPressable(
-      onTap: onPressed,
-      semanticLabel: label,
-      minSize: 0,
-      child: ExcludeSemantics(
-        child: SheenGlass(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: SheenButtonInset.floating,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    SheenIcon(icon!, size: 18, filled: filledIcon, color: t.colors.text),
-                    const SizedBox(width: SheenSpace.s),
+    return Opacity(
+      opacity: onPressed == null ? SheenOpacity.disabled : 1,
+      child: SheenPressable(
+        onTap: onPressed,
+        semanticLabel: label,
+        minSize: 0,
+        child: ExcludeSemantics(
+          child: SheenGlass(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: SheenButtonInset.floating,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      SheenIcon(icon!, size: 18, filled: filledIcon, color: t.colors.text),
+                      const SizedBox(width: SheenSpace.s),
+                    ],
+                    Text(label, style: t.type.sized(t.type.headline, 16).copyWith(color: t.colors.text)),
                   ],
-                  Text(label, style: t.type.sized(t.type.headline, 16).copyWith(color: t.colors.text)),
-                ],
+                ),
               ),
             ),
           ),
@@ -275,10 +280,19 @@ class SheenFloatingButton extends StatelessWidget {
 
 /// Accent-coloured text for a light action, such as "See all 9".
 ///
+/// With [onPressed] null it is disabled: dimmed to [SheenOpacity.disabled].
+///
 /// {@category Buttons}
 class SheenTextLink extends StatelessWidget {
   /// A text link labelled [label].
-  const SheenTextLink({super.key, required this.label, required this.onPressed, this.size = 16});
+  const SheenTextLink({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.size = 16,
+    this.weight,
+    this.padding = EdgeInsets.zero,
+  });
 
   /// The label.
   final String label;
@@ -289,14 +303,31 @@ class SheenTextLink extends StatelessWidget {
   /// The font size in points.
   final double size;
 
+  /// The label's weight, a [SheenWeight] such as [SheenWeight.regular] for a link beside small text;
+  /// [SheenWeight.semibold] when null.
+  final FontWeight? weight;
+
+  /// Space around the label inside the tap area, such as the space of the text beside it, so the tap area reaches
+  /// its edges. The tap area is at least [SheenSpace.hit] on each side either way.
+  final EdgeInsetsGeometry padding;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    return SheenPressable(
-      onTap: onPressed,
-      semanticLabel: label,
-      child: ExcludeSemantics(
-        child: Text(label, style: t.type.sized(t.type.headline, size).copyWith(color: t.colors.accentText)),
+    return Opacity(
+      opacity: onPressed == null ? SheenOpacity.disabled : 1,
+      child: SheenPressable(
+        onTap: onPressed,
+        semanticLabel: label,
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: padding,
+            child: Text(
+              label,
+              style: t.type.sized(t.type.headline, size).copyWith(color: t.colors.accentText, fontWeight: weight),
+            ),
+          ),
+        ),
       ),
     );
   }
