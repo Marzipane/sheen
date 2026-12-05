@@ -127,6 +127,8 @@ const Map<String, String> sheenStrokeIcons = {
   'skip-forward': r'''<path d="M19.4 9.2A8 8 0 1 0 20 12"></path><path d="M19.8 4.8v4.6h-4.6"></path>''',
   'sliders':
       r'''<path d="M4 7h10"></path><path d="M18 7h2"></path><circle cx="16" cy="7" r="2"></circle><path d="M4 17h2"></path><path d="M10 17h10"></path><circle cx="8" cy="17" r="2"></circle>''',
+  'sofa':
+      r'''<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"></path><path d="M3.5 12.5a1.5 1.5 0 0 1 3 0V14h11v-1.5a1.5 1.5 0 0 1 3 0V18H3.5Z"></path><path d="M5.5 18v1.5M18.5 18v1.5"></path>''',
   'spa':
       r'''<path d="M12 20c-4.5 0-8-2.8-8.5-7 2.8 0 5.6 1.2 8.5 4.2 2.9-3 5.7-4.2 8.5-4.2-.5 4.2-4 7-8.5 7Z"></path><path d="M12 17.2c-1.8-2.4-2.5-5-1.9-8C10.6 7 11.2 5.4 12 4c.8 1.4 1.4 3 1.9 5.2.6 3-.1 5.6-1.9 8Z"></path>''',
   'sparkle':
