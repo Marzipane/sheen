@@ -321,3 +321,11 @@ abstract final class SheenTint {
   /// All tints, in a stable order (for picking one by a hash, as avatars do).
   static const List<Color> all = [blue, red, green, orange, purple, teal, violet, gray];
 }
+
+/// Opacities that mark a state, the same in both themes.
+///
+/// {@category Foundation}
+abstract final class SheenOpacity {
+  /// A control that takes no input, such as a button with no `onPressed`: 40 %.
+  static const double disabled = .4;
+}
