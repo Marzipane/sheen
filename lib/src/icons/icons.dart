@@ -291,6 +291,9 @@ abstract final class SheenIcons {
   /// The wallet icon.
   static const String wallet = 'wallet';
 
+  /// The warning icon.
+  static const String warning = 'warning';
+
   /// The waveform icon.
   static const String waveform = 'waveform';
 
@@ -451,6 +454,7 @@ abstract final class SheenIcons {
     van,
     versions,
     wallet,
+    warning,
     waveform,
     waves,
     wifi,

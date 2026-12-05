@@ -113,6 +113,19 @@ void main() {
     }
   });
 
+  test('warning is a stroke triangle with its mark, drawn like the rest of the set', () {
+    final svg = const SheenIcon(SheenIcons.warning).svg();
+    expect(svg, contains('stroke="#000"'));
+    expect(svg, contains('stroke-linecap="round"'));
+    expect(sheenStrokeIcons[SheenIcons.warning], contains('M12 4 21 19.5H3Z'));
+    expect(sheenFilledIcons[SheenIcons.warning], isNull);
+  });
+
+  testWidgets('warning keeps its drawing right to left', (t) async {
+    await t.pumpWidget(box(const SheenIcon(SheenIcons.warning), dir: TextDirection.rtl));
+    expect(find.byType(Transform), findsNothing);
+  });
+
   test('an unknown name fails loudly in debug', () {
     expect(() => const SheenIcon('no-such-icon').svg(), throwsA(isA<AssertionError>()));
   });

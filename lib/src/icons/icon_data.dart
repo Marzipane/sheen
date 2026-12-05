@@ -151,6 +151,7 @@ const Map<String, String> sheenStrokeIcons = {
       r'''<rect x="3.5" y="7.5" width="12.5" height="12.5" rx="2.5"></rect><path d="M8 4h9.5A3 3 0 0 1 20.5 7v9.5"></path>''',
   'wallet':
       r'''<rect x="3.5" y="6" width="17" height="13" rx="2.5"></rect><path d="M3.5 10h17"></path><path d="M6 6V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 5v1"></path>''',
+  'warning': r'''<path d="M12 4 21 19.5H3Z"></path><path d="M12 10v4"></path><path d="M12 17h.01"></path>''',
   'waveform': r'''<path d="M3 12h1.5M7 8v8M11.5 4.5v15M16 8.5v7M20.5 11v2"></path>''',
   'waves':
       r'''<path d="M3 9c1.5 0 1.5-1.5 3-1.5S7.5 9 9 9s1.5-1.5 3-1.5S13.5 9 15 9s1.5-1.5 3-1.5S19.5 9 21 9"></path><path d="M3 15c1.5 0 1.5-1.5 3-1.5S7.5 15 9 15s1.5-1.5 3-1.5S13.5 15 15 15s1.5-1.5 3-1.5S19.5 15 21 15"></path>''',
