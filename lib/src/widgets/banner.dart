@@ -129,7 +129,7 @@ class SheenActionBanner extends StatelessWidget {
           : CrossAxisAlignment.center,
       children: [
         glyph,
-        const SizedBox(width: 12),
+        const SizedBox(width: SheenSpace.m),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,7 +153,7 @@ class SheenActionBanner extends StatelessWidget {
           ),
         ),
         if (label != null && !under) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: SheenSpace.s),
           SheenTextLink(label: label, onPressed: onAction, size: 15),
         ],
       ],
