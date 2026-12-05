@@ -11,6 +11,16 @@ Color badgeFill(WidgetTester t, String badge) =>
         .color!;
 
 void main() {
+  test('SheenColors.badge holds white figures at 4.5:1: danger in light, #D93036 in dark and for a light danger', () {
+    expect(SheenColors.light().badge, SheenColors.light().danger);
+    expect(SheenColors.dark().badge, const Color(0xFFD93036));
+    final pale = SheenColors.light().copyWith(danger: const Color(0xFFFF9999));
+    expect(pale.badge, const Color(0xFFD93036));
+    for (final c in [SheenColors.light(), SheenColors.dark(), pale]) {
+      expect(SheenColors.contrastOf(c.badge, SheenOnPhoto.text), greaterThanOrEqualTo(4.5));
+    }
+  });
+
   testWidgets('a tab badge reads white on red in both themes: danger in light, a deeper red in dark', (t) async {
     for (final b in Brightness.values) {
       await t.pumpWidget(

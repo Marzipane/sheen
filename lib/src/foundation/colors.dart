@@ -150,6 +150,14 @@ class SheenColors with Diagnosticable {
   /// Errors, destructive actions and the last moments of a countdown.
   final Color danger;
 
+  /// The fill of a count badge with white figures ([SheenOnPhoto.text]), such as a tab's: [danger] where white reads
+  /// on it at 4.5:1, as in the light palette, else a deeper red, as sheen's web badges in dark, where [danger] is
+  /// lightened for text.
+  Color get badge => contrastOf(danger, SheenOnPhoto.text) >= 4.5 ? danger : _deepBadge;
+
+  /// The red of [badge] where [danger] does not hold white figures.
+  static const Color _deepBadge = Color(0xFFD93036);
+
   /// Star rating glyphs.
   final Color rating;
 
