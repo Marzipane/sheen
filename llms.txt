@@ -15,6 +15,7 @@ Import `package:sheen/sheen.dart`, and `package:sheen/travel.dart` for the booki
 The theme and the tokens every widget reads. Put a `SheenScope` above your screens; read the theme with `context.sheen`.
 
 - [SheenButtonInset](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonInset-class.html): Inner padding of the capsule buttons. Their heights come from a 48 pt minimum, so the vertical padding only keeps the label off the edge at large text sizes.
+- [SheenCardInset](https://pub.dev/documentation/sheen/latest/sheen/SheenCardInset-class.html): Inner padding of cards, for SheenCard.padding.
 - [SheenColors](https://pub.dev/documentation/sheen/latest/sheen/SheenColors-class.html): The colours of a sheen theme, one set per brightness.
 - [SheenControlSize](https://pub.dev/documentation/sheen/latest/sheen/SheenControlSize-class.html): Sizes of small controls drawn by sheen itself.
 - [SheenIcon](https://pub.dev/documentation/sheen/latest/sheen/SheenIcon-class.html): An icon from sheen's set, drawn from SVG paths on a 24 × 24 grid.
@@ -23,7 +24,7 @@ The theme and the tokens every widget reads. Put a `SheenScope` above your scree
 - [SheenOpacity](https://pub.dev/documentation/sheen/latest/sheen/SheenOpacity-class.html): Opacities that mark a state, the same in both themes.
 - [SheenRadius](https://pub.dev/documentation/sheen/latest/sheen/SheenRadius-class.html): Corner radii. Capsules use height / 2; a nested corner uses the outer radius minus the inset.
 - [SheenScope](https://pub.dev/documentation/sheen/latest/sheen/SheenScope-class.html): The root of a sheen app or screen.
-- [SheenSpace](https://pub.dev/documentation/sheen/latest/sheen/SheenSpace-class.html): The 4 pt spacing grid.
+- [SheenSpace](https://pub.dev/documentation/sheen/latest/sheen/SheenSpace-class.html): The 4 pt spacing grid, and one half step, ml.
 - [SheenStrings](https://pub.dev/documentation/sheen/latest/sheen/SheenStrings-class.html): The few words sheen widgets show or announce when you give them none: button labels such as Cancel and Done, and screen-reader labels such as "Clear" or "Show password".
 - [SheenStringsScope](https://pub.dev/documentation/sheen/latest/sheen/SheenStringsScope-class.html): Provides SheenStrings to the widgets below it. SheenScope places one; use it directly only to change the strings for part of the tree.
 - [SheenTheme](https://pub.dev/documentation/sheen/latest/sheen/SheenTheme-class.html): Provides a SheenThemeData to the widgets below it.
@@ -67,6 +68,7 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 - [SheenFloatingButton](https://pub.dev/documentation/sheen/latest/sheen/SheenFloatingButton-class.html): A glass capsule that floats over content, such as a Map button over a list.
 - [SheenIconButton](https://pub.dev/documentation/sheen/latest/sheen/SheenIconButton-class.html): A 44-point glass circle with one glyph.
 - [SheenPrimaryButton](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryButton-class.html): The one prominent action of a view: a capsule of accent-tinted glass with a SheenColors.onAccent label.
+- [SheenPrimaryVariant](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryVariant.html): The two looks of a SheenPrimaryButton, and of SheenActionBar's button.
 - [SheenSecondaryButton](https://pub.dev/documentation/sheen/latest/sheen/SheenSecondaryButton-class.html): A second choice next to a primary action: a tonal capsule (SheenColors.surfaceMuted in light, white 8 % in dark), 48 points high, taller at large text sizes.
 - [SheenTextLink](https://pub.dev/documentation/sheen/latest/sheen/SheenTextLink-class.html): Accent-coloured text for a light action, such as "See all 9".
 
@@ -141,6 +143,8 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenActionBanner](https://pub.dev/documentation/sheen/latest/sheen/SheenActionBanner-class.html): A banner in the flow of a page that tells about a change and offers one action: "Prices changed · Show".
 - [SheenAlert](https://pub.dev/documentation/sheen/latest/sheen/SheenAlert-class.html): The alert that showSheenAlert shows, for apps that present it themselves.
 - [SheenBadge](https://pub.dev/documentation/sheen/latest/sheen/SheenBadge-class.html): A count or a dot at the top-end corner of child, in red with white figures, as iOS badges are: unread messages, items in a cart.
+- [SheenBannerAction](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerAction.html): How a SheenActionBanner offers its action.
+- [SheenBannerFill](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerFill.html): How a SheenActionBanner fills its card.
 - [SheenBannerIcon](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerIcon.html): How a SheenActionBanner draws its glyph.
 - [SheenCountdownPill](https://pub.dev/documentation/sheen/latest/sheen/SheenCountdownPill-class.html): A pill counting down time left, such as a hold, an offer or a one-time code: in the warning colour while time remains, red with one pulse in the last two minutes (warnAt), grey at 0:00.
 - [SheenEmptyState](https://pub.dev/documentation/sheen/latest/sheen/SheenEmptyState-class.html): An empty list or a dead end: a glyph in a glass circle, a title and your message. compact is the small form for sheets and side panes.
@@ -163,6 +167,7 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 
 - [SheenAccordion](https://pub.dev/documentation/sheen/latest/sheen/SheenAccordion-class.html): A question that opens to its answer: a card with the title and a chevron; a tap reveals child below.
 - [SheenAvatar](https://pub.dev/documentation/sheen/latest/sheen/SheenAvatar-class.html): A person's picture in a circle: the image when it loads, else their initials on a tint chosen by their name (always the same tint for the same name), else a person glyph.
+- [SheenAvatarSize](https://pub.dev/documentation/sheen/latest/sheen/SheenAvatarSize-class.html): Avatar sizes, for SheenAvatar.size and the stack of faces in package:sheen/social.dart (SheenAvatarStack.size and SheenAvatarStack.overlap).
 - [SheenCard](https://pub.dev/documentation/sheen/latest/sheen/SheenCard-class.html): A card: SheenColors.surface with 24-point corners and, in light, a soft two-layer shadow. Inside a sheet (SheenNested) it takes SheenColors.surfaceMuted and no shadow. It clips its child to its corners.
 - [SheenCardSwiper](https://pub.dev/documentation/sheen/latest/sheen/SheenCardSwiper-class.html): One card at a time from a list, changed by a sideways swipe: the next card slides in from the end of the line.
 - [SheenImagePlaceholder](https://pub.dev/documentation/sheen/latest/sheen/SheenImagePlaceholder-class.html): A stand-in for a missing photo: a soft gradient with a glyph and an optional label.
