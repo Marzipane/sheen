@@ -100,8 +100,22 @@ void main() {
       }
     });
 
-    testWidgets('it lays out at the size it draws, so a badge can sit at its corner', (t) async {
+    testWidgets('it lays out in a 44 box around what it draws, or at the size it draws when shrink-wrapped', (t) async {
       await t.pumpWidget(host(glyphChip(size: SheenChipSize.small, onTap: () {})));
+      expect(t.getSize(find.byType(SheenChip)), const Size.square(SheenSpace.hit));
+      expect(t.getSize(face()), const Size(38, 34));
+      await t.pumpWidget(
+        host(
+          SheenChip.iconOnly(
+            icon: SheenIcons.sliders,
+            semanticLabel: 'Filters',
+            selected: false,
+            size: SheenChipSize.small,
+            tapTargetSize: SheenTapTargetSize.shrinkWrap,
+            onTap: () {},
+          ),
+        ),
+      );
       expect(t.getSize(find.byType(SheenChip)), const Size(38, 34));
     });
 
