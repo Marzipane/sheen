@@ -139,11 +139,11 @@ Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, chi
 ///   child: Column(
 ///     crossAxisAlignment: CrossAxisAlignment.stretch,
 ///     children: [
-///       const SheenTileRow(icon: SheenIcons.calendar, caption: 'Tomorrow', title: 'Deep clean', subtitle: '10:00 to 13:00'),
+///       const SheenTileRow(icon: SheenIcons.calendar, caption: 'Tomorrow', title: 'Team meeting', subtitle: '10:00 to 11:00'),
 ///       const SizedBox(height: SheenSpace.m),
 ///       SheenButtonRow(
 ///         children: [
-///           SheenPrimaryButton(label: 'Track', expand: true, height: SheenControlSize.button, onPressed: track),
+///           SheenPrimaryButton(label: 'Open', expand: true, height: SheenControlSize.button, onPressed: open),
 ///         ],
 ///       ),
 ///     ],
