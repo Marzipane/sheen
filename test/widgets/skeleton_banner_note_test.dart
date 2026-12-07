@@ -206,17 +206,17 @@ void main() {
     });
 
     for (final dir in TextDirection.values) {
-      testWidgets('a block as wide as the note and as tall as its lines, 4 in from each side ($dir)', (t) async {
+      // the note keeps no room of its own (0.6.22), so its block is the whole note
+      testWidgets('a block as wide as the note and as tall as its lines ($dir)', (t) async {
         final h = t.ensureSemantics();
         await t.pumpWidget(_scoped(note(), direction: dir));
         final block = _blockOf(find.text(text));
         final rect = t.getRect(block);
         final noteRect = t.getRect(find.byType(SheenSectionNote));
-        expect(rect.width, 320 - 2 * SheenSpace.xs);
+        expect(rect.width, 320);
         expect(rect.height, t.getSize(find.text(text)).height);
         expect(t.getSize(find.text(text)).height, greaterThan(13 * 1.5), reason: 'the note takes several lines');
-        expect(rect.left, noteRect.left + SheenSpace.xs);
-        expect(rect.top, noteRect.top + SheenSpace.s);
+        expect(rect, noteRect);
         _expectBlock(t, block, _corners);
         _expectSilent('Prices include');
         h.dispose();

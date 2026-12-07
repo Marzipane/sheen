@@ -873,7 +873,11 @@ class SheenSectionLabel extends StatelessWidget {
   }
 }
 
-/// A note under a group of rows: one or two lines in the secondary text colour.
+/// A note under a group of rows: one or two lines of [SheenType.footnote] in the secondary text colour.
+///
+/// It keeps no room of its own, as sheen's web pages set such a note (`.t-foot.o-muted.o-txt`): its text starts flush
+/// with the edges of the cards beside it, and the page sets the gap above it as between any two blocks, such as
+/// [SheenSpace.l] (16) on a page.
 ///
 /// {@category Layout}
 class SheenSectionNote extends StatelessWidget {
@@ -886,13 +890,10 @@ class SheenSectionNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 0),
-      // inside a SheenSkeletonScope, a block as wide as its column and as tall as its lines
-      child: SheenSkeletonBlock(
-        fit: SheenSkeletonFit.width,
-        child: Text(text, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
-      ),
+    // inside a SheenSkeletonScope, a block as wide as its column and as tall as its lines
+    return SheenSkeletonBlock(
+      fit: SheenSkeletonFit.width,
+      child: Text(text, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
     );
   }
 }

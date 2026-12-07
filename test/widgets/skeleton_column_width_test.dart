@@ -23,7 +23,7 @@ void main() {
     await t.pumpWidget(_scoped(const SizedBox(width: 300, child: SheenSectionNote('Free'))));
     final text = _textWidth(t, 'Free');
     final block = t.getRect(_blockOf(find.text('Free')));
-    expect(block.width, 300 - 4 - 4, reason: 'the column inside the note\'s 4-point sides');
+    expect(block.width, 300, reason: 'the note\'s whole column: it keeps no room at its sides');
     expect(block.width, greaterThan(text));
   });
 
