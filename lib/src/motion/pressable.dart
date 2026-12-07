@@ -133,7 +133,10 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
   }
 
   void _press(bool down) {
-    if (!_live || !_enabled || _down == down) return;
+    if (!_live || _down == down) return;
+    // A disabled press starts no feedback, but one that turned disabled while the finger was down (loading, a
+    // SheenDisabled) still ends when it lifts.
+    if (down && !_enabled) return;
     setState(() => _down = down);
     _animate(down);
   }
