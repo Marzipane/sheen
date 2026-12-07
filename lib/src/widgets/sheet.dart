@@ -36,7 +36,8 @@ import 'grabber.dart';
 /// Returns the value the sheet was popped with, or null. The labels default to [SheenStrings].
 ///
 /// Set [useRootNavigator] when [context] is inside a nested navigator (a tab with its own back stack), so the sheet
-/// covers the whole app, tab bar included. [close] and [titleAlign] shape the header, as on [SheenSheetBody].
+/// covers the whole app, tab bar included. [close], [titleAlign] and [titleSize] shape the header, as on
+/// [SheenSheetBody].
 ///
 /// {@category Sheets}
 Future<T?> showSheenSheet<T>({
@@ -53,6 +54,7 @@ Future<T?> showSheenSheet<T>({
   bool useRootNavigator = false,
   SheenSheetClose close = SheenSheetClose.button,
   SheenSheetTitleAlign titleAlign = SheenSheetTitleAlign.center,
+  SheenSheetTitleSize titleSize = SheenSheetTitleSize.regular,
   SheenSheetFit fit = SheenSheetFit.detents,
 }) => showSheenCustomSheet<T>(
   context: context,
@@ -68,6 +70,7 @@ Future<T?> showSheenSheet<T>({
     doneLabel: doneLabel,
     close: close,
     titleAlign: titleAlign,
+    titleSize: titleSize,
     onCancel: () => Navigator.of(sheetContext).pop(),
     onDone: doneLabel == null
         ? null
@@ -406,7 +409,18 @@ const double _footMin = SheenSpace.xxl;
 /// grabber's own 4 and the sheet's 12-point gap, as sheen's web sheet sets them).
 const double _plainGrabberTop = SheenSpace.m, _plainGrabberGap = SheenSpace.xs + SheenSpace.m;
 
-/// Whether a sheet's header has a close button.
+/// The side of the close circle at the end of a [SheenSheetClose.end] header.
+const double _closeEndSize = 34;
+
+/// The space between a [SheenSheetClose.end] header's tap area and the sheet's end edge, so the circle sits 16 from
+/// it, as sheen's web sheets place it.
+const double _closeEndInset = SheenSpace.l - (_headerButton - _closeEndSize) / 2;
+
+/// The close glyph's size in the circle of a [SheenSheetClose.end] header, and the stroke the round close button
+/// draws it with.
+const double _closeGlyph = 18, _closeStroke = 2.2;
+
+/// Whether a sheet's header has a close button, and where.
 ///
 /// {@category Sheets}
 enum SheenSheetClose {
@@ -416,6 +430,24 @@ enum SheenSheetClose {
   /// No close button: the sheet closes when dragged down or when the dim behind it is tapped, and a screen reader
   /// closes it from the grabber, which says [SheenStrings.cancel].
   none,
+
+  /// A small close circle at the end of the header, in Done's place: 34 points across in [SheenColors.track], its
+  /// glyph 18 points in the text colour, 16 from the sheet's edge, with a 44-point tap area around it. A sheet with it
+  /// has no Done and no [SheenSheetBody.trailing].
+  end,
+}
+
+/// How large a sheet's title is.
+///
+/// {@category Sheets}
+enum SheenSheetTitleSize {
+  /// [SheenType.headline], 17-point semibold, with the subtitle in [SheenType.caption] under it.
+  regular,
+
+  /// [SheenType.title], 22-point bold, at the start of the header whatever [SheenSheetBody.titleAlign] is, with the
+  /// subtitle in [SheenType.subhead], 15 points in the secondary text colour, under it. A sheet that holds a form or a
+  /// set of filters takes it.
+  large,
 }
 
 /// How a sheet's header lines up its title and subtitle.
@@ -455,10 +487,15 @@ class SheenSheetBody extends StatelessWidget {
     this.subtitle,
     this.close = SheenSheetClose.button,
     this.titleAlign = SheenSheetTitleAlign.center,
+    this.titleSize = SheenSheetTitleSize.regular,
     this.footerButtons = const [],
   }) : assert(
          title != null || (subtitle == null && doneLabel == null && trailing == null),
          'A subtitle, Done or trailing sits in the header, which only a title gives.',
+       ),
+       assert(
+         close != SheenSheetClose.end || (doneLabel == null && trailing == null),
+         'The close circle at the end takes the place of Done and trailing.',
        );
 
   /// The title in the header. Long text wraps. When null the sheet has no header: the grabber, then the content.
@@ -485,11 +522,16 @@ class SheenSheetBody extends StatelessWidget {
   /// The content, usually a list using the sheet's scroll controller.
   final Widget child;
 
-  /// A round close button at the start of the header (the default), or none.
+  /// A round close button at the start of the header (the default), a small close circle at its end, or none.
   final SheenSheetClose close;
 
-  /// The title and subtitle centred (the default) or at the start.
+  /// The title and subtitle centred (the default) or at the start. A [SheenSheetTitleSize.large] title sits at the
+  /// start either way.
   final SheenSheetTitleAlign titleAlign;
+
+  /// The title in [SheenType.headline] (the default) or, with [SheenSheetTitleSize.large], in [SheenType.title] at
+  /// the start.
+  final SheenSheetTitleSize titleSize;
 
   /// Buttons at the foot of the sheet, under the content, such as Clear all and Show 9 results: side by side and the
   /// same width, 10 apart, or a line each when a label does not fit ([SheenButtonWidths.equal]); 12 under the content,
@@ -580,29 +622,46 @@ class SheenSheetBody extends StatelessWidget {
   /// short sheet: it takes half of [maxHeight] at most and only the text scrolls, so the body and the buttons stay.
   Widget _header(BuildContext context, String heading, String cancel, double maxHeight) {
     final t = context.sheen;
-    final start = titleAlign == SheenSheetTitleAlign.start;
+    final large = titleSize == SheenSheetTitleSize.large;
+    // a large title always sits at the start
+    final align = large ? SheenSheetTitleAlign.start : titleAlign;
+    final start = align == SheenSheetTitleAlign.start;
     final textAlign = start ? TextAlign.start : TextAlign.center;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(SheenSpace.m, _headerTop, SheenSpace.m, SheenSpace.s),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        SheenSpace.m,
+        _headerTop,
+        close == SheenSheetClose.end ? _closeEndInset : SheenSpace.m,
+        SheenSpace.s,
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight / 2),
         child: Row(
           children: [
-            switch ((close, titleAlign)) {
+            switch ((close, align)) {
               (SheenSheetClose.button, SheenSheetTitleAlign.center) => SheenIconButton(
                 icon: SheenIcons.close,
                 semanticLabel: cancel,
-                stroke: 2.2,
+                stroke: _closeStroke,
                 onTap: onCancel,
               ),
               (SheenSheetClose.button, SheenSheetTitleAlign.start) => Padding(
                 padding: const EdgeInsetsDirectional.only(end: SheenSpace.s),
-                child: SheenIconButton(icon: SheenIcons.close, semanticLabel: cancel, stroke: 2.2, onTap: onCancel),
+                child: SheenIconButton(
+                  icon: SheenIcons.close,
+                  semanticLabel: cancel,
+                  stroke: _closeStroke,
+                  onTap: onCancel,
+                ),
               ),
               // the other side's button place, so the title stays centred
-              (SheenSheetClose.none, SheenSheetTitleAlign.center) => const SizedBox(width: _headerButton),
+              (SheenSheetClose.none || SheenSheetClose.end, SheenSheetTitleAlign.center) => const SizedBox(
+                width: _headerButton,
+              ),
               // 16 from the sheet's edge, with the header's own 12
-              (SheenSheetClose.none, SheenSheetTitleAlign.start) => const SizedBox(width: SheenSpace.xs),
+              (SheenSheetClose.none || SheenSheetClose.end, SheenSheetTitleAlign.start) => const SizedBox(
+                width: SheenSpace.xs,
+              ),
             },
             Expanded(
               child: SingleChildScrollView(
@@ -616,20 +675,38 @@ class SheenSheetBody extends StatelessWidget {
                       child: Text(
                         heading,
                         textAlign: textAlign,
-                        style: t.type.headline.copyWith(color: t.colors.text),
+                        style: (large ? t.type.title : t.type.headline).copyWith(color: t.colors.text),
                       ),
                     ),
                     if (subtitle != null)
                       Text(
                         subtitle!,
                         textAlign: textAlign,
-                        style: t.type.caption.copyWith(color: t.colors.textSecondary),
+                        style: (large ? t.type.subhead : t.type.caption).copyWith(color: t.colors.textSecondary),
                       ),
                   ],
                 ),
               ),
             ),
-            if (trailing != null)
+            if (close == SheenSheetClose.end)
+              SheenPressable(
+                onTap: onCancel,
+                semanticLabel: cancel,
+                child: SizedBox.square(
+                  dimension: _headerButton,
+                  child: Center(
+                    child: Container(
+                      key: const ValueKey('sheen-sheet-close-end'),
+                      width: _closeEndSize,
+                      height: _closeEndSize,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: t.colors.track, shape: BoxShape.circle),
+                      child: SheenIcon(SheenIcons.close, size: _closeGlyph, stroke: _closeStroke, color: t.colors.text),
+                    ),
+                  ),
+                ),
+              )
+            else if (trailing != null)
               ConstrainedBox(constraints: const BoxConstraints(minWidth: 44), child: trailing)
             else if (doneLabel != null)
               // without [onDone] Done waits for a valid choice: dimmed and inert (SheenIconButton's disabled state)
