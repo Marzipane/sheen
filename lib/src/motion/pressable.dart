@@ -8,7 +8,8 @@ import '../foundation/space.dart';
 import '../widgets/disabled.dart';
 
 /// Whether the screen reader reads [SheenPressable.longPressHint] with a long-press action, as TalkBack does. VoiceOver
-/// and the web offer no long-press action, so there the words are the hint read after the label.
+/// and the web offer no long-press action, so there [SheenPressable.longPressInstruction] is the hint read after the
+/// label.
 bool get _readsLongPressAction => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
 /// Press feedback for anything tappable: 120 ms down to 0.97, then back on the press spring, so a tap answers within
@@ -38,6 +39,7 @@ class SheenPressable extends StatefulWidget {
     this.selected,
     this.holdDuration,
     this.longPressHint,
+    this.longPressInstruction,
   }) : assert(child != null || builder != null, 'Give a child or a builder');
 
   /// Called on a tap; null disables the press.
@@ -59,8 +61,14 @@ class SheenPressable extends StatefulWidget {
 
   /// What a long press does, in a few words that follow "Double-tap and hold to", such as 'delete'. TalkBack reads
   /// them with its long-press action. VoiceOver and the web have no long-press action, so on every platform but
-  /// Android they are the hint read after the label. Null, the default, keeps the platform's own words.
+  /// Android they read [longPressInstruction] after the label, or these words when that is null. Null, the default,
+  /// keeps the platform's own words.
   final String? longPressHint;
+
+  /// How to act on the long press, as a whole sentence, such as 'Double-tap and hold to delete': the hint VoiceOver
+  /// and the web read after the label, since they have no long-press action. TalkBack reads [longPressHint] with its
+  /// long-press action and never this. Null, the default, reads [longPressHint] there.
+  final String? longPressInstruction;
 
   /// The content; give this or [builder].
   final Widget? child;
@@ -205,7 +213,7 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
       selected: widget.selected,
       label: widget.semanticLabel,
       onLongPressHint: hint,
-      hint: _readsLongPressAction ? null : hint,
+      hint: _readsLongPressAction ? null : widget.longPressInstruction ?? hint,
       // With a hold this node carries the actions: its tap recognizer drives the feedback and offers no tap of its own.
       onTap: hold != null && _enabled ? widget.onTap : null,
       onLongPress: hold != null && _enabled ? widget.onLongPress : null,

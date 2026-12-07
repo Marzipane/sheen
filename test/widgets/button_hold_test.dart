@@ -164,11 +164,11 @@ void main() {
     });
 
     testWidgets(
-      'VoiceOver, with no long-press action, reads the hint after the label',
+      'VoiceOver, with no long-press action, reads a whole sentence as the hint after the label',
       (t) async {
         final handle = t.ensureSemantics();
         await t.pumpWidget(host(SheenPrimaryButton.hold(label: _label, holdDuration: _hold, onHeld: () {})));
-        expect(_node(t).hint, 'confirm');
+        expect(_node(t).hint, 'Double-tap and hold to confirm');
         handle.dispose();
       },
       variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS, TargetPlatform.macOS}),

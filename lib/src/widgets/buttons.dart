@@ -116,8 +116,10 @@ class SheenPrimaryButton extends StatelessWidget {
   ///
   /// While the finger is down it darkens and scales as a pressed button does (with Reduce Motion it dims), and it
   /// springs back when the hold fires or when the finger lifts early, drags off or starts a scroll. It draws no ring
-  /// and no countdown, and a tap does nothing. [onHeld] fires once per hold. A screen reader gets a long-press action
-  /// that calls [onHeld] at once, with [SheenStrings.holdHint] as its hint, and no tap action.
+  /// and no countdown, and a tap does nothing. [onHeld] fires once per hold. It offers a screen reader no tap action.
+  /// TalkBack, on Android, gets a long-press action that calls [onHeld] at once, with [SheenStrings.holdHint] as its
+  /// words. VoiceOver and the web have no long-press action: they read [SheenStrings.holdInstruction], a whole
+  /// sentence, as the hint after the label.
   ///
   /// [holdDuration] has no default: pass the time your app sets, longer than zero. With [onHeld] null the button is
   /// disabled, as with [onPressed] null on the default constructor, and while [loading] it ignores holds. Every look
@@ -204,6 +206,8 @@ class SheenPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
+    // only a hold reads the strings, so a tap button doesn't rebuild when they change
+    final strings = holdDuration == null ? null : SheenStrings.of(context);
     // one of the two is set, by the constructor that made the button
     final action = onPressed ?? onHeld;
     final enabled = action != null && !loading;
@@ -305,7 +309,8 @@ class SheenPrimaryButton extends StatelessWidget {
           onTap: enabled ? onPressed : null,
           onLongPress: enabled ? onHeld : null,
           holdDuration: holdDuration,
-          longPressHint: holdDuration == null ? null : SheenStrings.of(context).holdHint,
+          longPressHint: strings?.holdHint,
+          longPressInstruction: strings?.holdInstruction,
           semanticLabel: label,
           minSize: 0,
           builder: (c, pressed) => content(pressed && enabled),
