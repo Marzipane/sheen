@@ -145,6 +145,10 @@ Widget _leadingSlot(Widget leading) => ExcludeSemantics(child: SheenSkeletonBloc
 /// A line of a row's text, a block as wide as the text column inside a [SheenSkeletonScope].
 Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: text);
 
+/// The alignment of a row's own texts: at the start of their column, also inside a [DefaultTextStyle] that centres
+/// its text, such as a [SheenStatusScreen]'s details.
+const TextAlign _textAlign = TextAlign.start;
+
 /// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has, or a
 /// [leading] widget in its place, then a [caption], the [title] and a [subtitle] line, and an optional [trailing]
 /// widget, such as a [SheenStatusPill]. All of it centres on the row. A card often holds a [SheenButtonRow] under it.
@@ -213,6 +217,7 @@ class SheenTileRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final muted = t.colors.textSecondary;
+    Widget line(String text, TextStyle style) => _line(Text(text, textAlign: _textAlign, style: style));
     return Row(
       children: [
         if (icon case final name?)
@@ -225,9 +230,9 @@ class SheenTileRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (caption != null) _line(Text(caption!, style: t.type.caption.copyWith(color: muted))),
-              _line(Text(title, style: t.type.headline.copyWith(color: t.colors.text))),
-              if (subtitle != null) _line(Text(subtitle!, style: t.type.footnote.copyWith(color: muted))),
+              if (caption != null) line(caption!, t.type.caption.copyWith(color: muted)),
+              line(title, t.type.headline.copyWith(color: t.colors.text)),
+              if (subtitle != null) line(subtitle!, t.type.footnote.copyWith(color: muted)),
             ],
           ),
         ),
@@ -409,6 +414,7 @@ class SheenListRow extends StatelessWidget {
     final valueText = SheenSkeletonBlock(
       child: Text(
         value ?? '',
+        textAlign: _textAlign,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: valueFigures.apply(t.type.body.copyWith(color: t.colors.textSecondary)),
@@ -427,16 +433,18 @@ class SheenListRow extends StatelessWidget {
             ),
     );
     final subStyle = t.type.footnote.copyWith(color: t.colors.textSecondary);
-    final titleLine = _line(Text(title, style: titleStyle));
+    final titleLine = _line(Text(title, textAlign: _textAlign, style: titleStyle));
     final subtitleLine = switch ((subtitle, subtitleLeading)) {
       (null, _) => null,
-      (final sub?, null) => _line(Text(sub, style: subStyle)),
+      (final sub?, null) => _line(Text(sub, textAlign: _textAlign, style: subStyle)),
       (final sub?, final lead?) => Row(
         children: [
           ExcludeSemantics(child: SheenSkeletonBlock(child: lead)),
           const SizedBox(width: SheenSpace.xs),
           Flexible(
-            child: _line(Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle)),
+            child: _line(
+              Text(sub, textAlign: _textAlign, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle),
+            ),
           ),
         ],
       ),
