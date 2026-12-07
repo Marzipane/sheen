@@ -1,7 +1,7 @@
 ## 0.6.18
 
 Every new option below defaults to the look a widget had before. Changed lists the six changes to existing widgets, and
-Fixed the four findings of 0.6.17's review.
+Fixed the four findings of 0.6.17's review and one right-to-left bug in text fields and sheets.
 
 - `SheenActionBanner.title` is optional. With a `message` alone the banner draws that one line beside its glyph in
   `SheenType.footnote` (13 points, 12.5 on a `SheenBannerFill.tinted` note). With `fill: SheenBannerFill.muted` and a
@@ -146,6 +146,11 @@ Fixed the four findings of 0.6.17's review.
 - `test/repro/page_capture_test.dart` drops its skipped test of a scenario that throws in build: that case crashes
   flutter_tester, so CI can't run it. The file's doc keeps the cause.
 - The `SheenTileRow` dartdoc example uses neutral copy.
+- In an app without Material's localizations (a `WidgetsApp` or a `CupertinoApp`), a right-to-left page kept its
+  direction outside sheen's text inputs and sheets only. sheen adds Material's English localizations around a text
+  input's value and a sheet's content, and those set left to right under them: an Arabic value in a `SheenTextField`,
+  `SheenPasswordField` or search field started at the left, and a sheet's title, close button and content kept their
+  English sides. Both now take the direction of the page around them. A field with `textDirection` keeps it.
 
 ## 0.6.17
 

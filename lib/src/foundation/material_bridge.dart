@@ -8,7 +8,8 @@ import 'package:flutter/material.dart';
 /// content may hold the app's own Material widgets (a `TextField`, a `Slider`). They need a `Material` ancestor and
 /// `MaterialLocalizations`, which `CupertinoApp` and `WidgetsApp` do not provide and sheen's sheet route does not
 /// either. This adds a transparent `Material` and, only when the app has none, Material's English localizations (they
-/// label the copy/paste menu). It is the only place sheen depends on the Material library. Not exported.
+/// label the copy/paste menu) under the direction from above. It is the only place sheen depends on the Material
+/// library. Not exported.
 class SheenMaterialBridge extends StatelessWidget {
   /// Wraps [child] (a `TextField`, or a sheet's content) with what it needs.
   const SheenMaterialBridge({super.key, required this.child});
@@ -38,6 +39,10 @@ class SheenMaterialBridge extends StatelessWidget {
         DefaultMaterialLocalizations.delegate,
         DefaultWidgetsLocalizations.delegate,
       ];
+      // a Localizations sets the direction of its English widgets localizations, left to right, under it; the text
+      // keeps the direction from above, so a right-to-left page stays right to left
+      final direction = Directionality.maybeOf(context);
+      if (direction != null) c = Directionality(textDirection: direction, child: c);
       final locale = Localizations.maybeLocaleOf(context);
       c = locale == null
           ? Localizations(locale: const Locale('en', 'US'), delegates: delegates, child: c)
