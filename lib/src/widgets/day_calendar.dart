@@ -179,17 +179,12 @@ class _MarkPainter extends CustomPainter {
       (Offset.zero & size).inflate(-_markSpread).shift(const Offset(0, _markOffset)),
       const Radius.circular(_dayRadius - _markSpread),
     );
-    canvas
-      ..save()
-      ..clipRRect(box)
-      ..drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRRect(box)
-          ..addRRect(hole),
-        Paint()..color = color,
-      )
-      ..restore();
+    // the difference itself, one outline along the foot: the hole covers the capsule's top and sides, so nothing is
+    // drawn there, not even the soft edge a clip leaves around a shape it cuts
+    canvas.drawPath(
+      Path.combine(PathOperation.difference, Path()..addRRect(box), Path()..addRRect(hole)),
+      Paint()..color = color,
+    );
   }
 
   @override

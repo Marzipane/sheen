@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
@@ -122,14 +123,20 @@ void main() {
         final w = t.getSize(_day(29)).width;
         expect(
           t.renderObject(_day(29)),
-          paints
-            ..clipRRect(rrect: RRect.fromLTRBR(0, 0, w, 36, const Radius.circular(18)))
-            ..path(
-              color: c.accent,
-              // 2 thick under the figures: the box less its copy grown by 1 and lifted by 3
-              includes: [Offset(w / 2, 34.5), Offset(w / 2, 35.5)],
-              excludes: [Offset(w / 2, 33.5), Offset(w / 2, 18), Offset(w / 2, 2)],
-            ),
+          paints..path(
+            color: c.accent,
+            // 2 thick under the figures: the box less its copy grown by 1 and lifted by 3
+            includes: [Offset(w / 2, 34.5), Offset(w / 2, 35.5)],
+            // nothing above the line, and nothing past the capsule's top or sides that a clip would have to cut away
+            excludes: [
+              Offset(w / 2, 33.5),
+              Offset(w / 2, 18),
+              Offset(w / 2, 2),
+              Offset(w / 2, -.5),
+              const Offset(-.5, 18),
+              Offset(w + .5, 18),
+            ],
+          ),
         );
         expect(t.renderObject(_day(28)), isNot(paints..path()));
       });
@@ -145,6 +152,62 @@ void main() {
         expect(tapped, [DateTime(2026, 12, 29)]);
       });
     }
+
+    testWidgets('a marked day draws its line alone: no accent at the top or the sides of its capsule, no seam', (
+      t,
+    ) async {
+      const ratio = 3.0, shotKey = ValueKey('shot');
+      await t.pumpWidget(
+        host(
+          RepaintBoundary(
+            key: shotKey,
+            child: SizedBox(
+              width: 328,
+              child: SheenDayCalendar(
+                month: _month,
+                isMarked: (d) => d.day == 29,
+                weekdayLabels: _labels,
+                onDay: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final shot = find.byKey(shotKey);
+      final cell = t.getRect(_day(29)).shift(-t.getTopLeft(shot));
+      final capture = t.renderObject<RenderRepaintBoundary>(shot).toImage(pixelRatio: ratio);
+      final (pixels, width) = (await t.runAsync(() async {
+        final image = await capture;
+        final data = await image.toByteData();
+        final width = image.width;
+        image.dispose();
+        return (data!, width);
+      }))!;
+      // the colour of the device pixel under the point (x, y) of the shot, as 0xRRGGBBAA (premultiplied)
+      int at(int x, int y) => pixels.getUint32((y * width + x) * 4);
+      List<int> span(double from, double to) => [for (var i = (from * ratio).floor(); i < (to * ratio).ceil(); i++) i];
+
+      final seams = <String>[];
+      void clear(List<int> xs, List<int> ys, String where) {
+        for (final y in ys) {
+          for (final x in xs) {
+            if (at(x, y) & 0xFF != 0) seams.add('$where ($x, $y): ${at(x, y).toRadixString(16)}');
+          }
+        }
+      }
+
+      // the top of the capsule and a point past it, and its round sides down to where the line starts
+      clear(span(cell.left - 1, cell.right + 1), span(cell.top - 1, cell.top + 8), 'top');
+      clear(span(cell.left - 1, cell.left + 4), span(cell.top, cell.top + 20), 'start side');
+      clear(span(cell.right - 4, cell.right + 1), span(cell.top, cell.top + 20), 'end side');
+      expect(seams, isEmpty);
+
+      // the line's middle, 1 above the foot, is the accent
+      final accent = SheenColors.light().accent.toARGB32();
+      final foot = at((cell.center.dx * ratio).floor(), ((cell.top + 35) * ratio).floor());
+      expect(foot & 0xFF, 0xFF);
+      expect(foot >> 8, accent & 0xFFFFFF);
+    });
 
     testWidgets('a picked day that is marked keeps both, as both rules draw on the same cell', (t) async {
       await t.pumpWidget(_calendar(picked: DateTime(2026, 12, 3), isMarked: (d) => d.day == 3));
