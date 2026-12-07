@@ -118,6 +118,16 @@ class SheenType with Diagnosticable {
 
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
+  /// The text scale past which a layout takes its form for the largest text sizes, such as a grid of chips one column
+  /// narrower: 1.3. The largest standard sizes pass it (iOS xxxLarge sets text about 1.35 times its size).
+  static const double largeTextScale = 1.3;
+
+  /// The text size [isLargeText] scales to compare.
+  static const double _probe = 10;
+
+  /// Whether [scaler] sets text past [largeTextScale], at the largest text sizes.
+  static bool isLargeText(TextScaler scaler) => scaler.scale(_probe) > _probe * largeTextScale;
+
   /// The scale for iOS and macOS: San Francisco tracking plus the design's own letter spacing.
   static const SheenType standard = SheenType(
     largeTitle: TextStyle(

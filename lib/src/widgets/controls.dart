@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import 'chip_cell.dart';
+
 /// How big a [SheenChip] is.
 ///
 /// {@category Selection}
@@ -19,7 +21,7 @@ enum SheenChipSize {
 }
 
 /// The height of a [SheenChipSize.regular] and of a [SheenChipSize.small] chip.
-const double _chipHeight = 36, _chipHeightSmall = 34;
+const double _chipHeight = SheenControlSize.chip, _chipHeightSmall = SheenControlSize.chipSmall;
 
 /// The room at each side of a regular and of a small chip's content.
 const double _chipSide = 14, _chipSideSmall = 13;
@@ -41,7 +43,8 @@ const double _chipGlyphSide = 11;
 /// With [onTap] null the chip is disabled: dimmed to [SheenOpacity.disabled], as [SheenPrimaryButton] is, and a screen
 /// reader hears it as disabled.
 ///
-/// Put chips in a [SheenChipRow], which scrolls sideways or, with [SheenChipLayout.wrap], wraps onto more lines.
+/// Put chips in a [SheenChipRow], which scrolls sideways or, with [SheenChipLayout.wrap], wraps onto more lines. In a
+/// [SheenChipLayout.grid] cell the capsule fills the cell's width and centres its label.
 ///
 /// {@category Selection}
 class SheenChip extends StatelessWidget {
@@ -139,6 +142,8 @@ class SheenChip extends StatelessWidget {
         child: ExcludeSemantics(
           child: SizedBox(
             key: const ValueKey('sheen-chip-face'),
+            // in a grid cell the capsule takes the cell's width and centres its content
+            width: SheenChipCellScope.of(context) ? double.infinity : null,
             height: height,
             child: selected
                 ? DecoratedBox(

@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
+
+import 'chip_cell.dart';
 
 /// How a [SheenChipRow] lays out chips that do not fit its width.
 ///
@@ -13,10 +17,16 @@ enum SheenChipLayout {
   /// row does not scroll and fades no edge. For a handful of choices that should all show, such as the options of a
   /// filter in a sheet.
   wrap,
+
+  /// Equal cells, [SheenChipRow.columns] across, from the start of the line: each chip's capsule fills its cell and
+  /// centres its label. The capsules sit [SheenChipRow.spacing] apart across and down. At the largest text sizes
+  /// ([SheenType.isLargeText]) the grid takes one column fewer. For a set of like choices, such as start times.
+  grid,
 }
 
 /// A row of chips that scrolls sideways and never wraps, its edges fading into the page only where more chips wait;
-/// with [layout] [SheenChipLayout.wrap] the chips wrap onto more lines instead.
+/// with [layout] [SheenChipLayout.wrap] the chips wrap onto more lines instead, and with [SheenChipLayout.grid] they
+/// fill a grid of equal cells.
 ///
 /// ```dart
 /// SheenChipRow(children: [
@@ -35,16 +45,23 @@ class SheenChipRow extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
     this.fadeEdges = true,
     this.layout = SheenChipLayout.scroll,
-  });
+    this.columns = 4,
+  }) : assert(columns > 0, 'columns must be at least 1');
 
   /// The chips.
   final List<Widget> children;
 
-  /// The space between chips, and between lines when they wrap.
+  /// The space between chips, and between lines when they wrap. In a [SheenChipLayout.grid] it is the space between
+  /// the capsules, across and down: a chip's 44-point box already holds 4 above and 4 below a regular capsule
+  /// ([SheenControlSize.chip]), so the rows' boxes sit that much closer.
   final double spacing;
 
-  /// One scrolling line (the default) or as many lines as the chips need.
+  /// One scrolling line (the default), as many lines as the chips need, or a grid of equal cells.
   final SheenChipLayout layout;
+
+  /// The cells across a [SheenChipLayout.grid]: 4 by default, one fewer at the largest text sizes, and never fewer
+  /// than one. The other layouts ignore it.
+  final int columns;
 
   /// The space before the first chip and after the last.
   final EdgeInsetsGeometry padding;
@@ -60,6 +77,9 @@ class _SheenChipRowState extends State<SheenChipRow> {
   /// Room around the chips for their soft shadows.
   static const EdgeInsets _shadowRoom = EdgeInsets.fromLTRB(16, 16, 16, 32);
 
+  /// How far a chip's box reaches past a regular capsule, above and below together.
+  static const double _chipBoxRoom = SheenSpace.hit - SheenControlSize.chip;
+
   bool _before = false, _after = false;
 
   bool _onMetrics(ScrollMetrics m) {
@@ -73,8 +93,38 @@ class _SheenChipRowState extends State<SheenChipRow> {
     return false;
   }
 
+  /// The chips in rows of equal cells, [SheenChipRow.columns] across or one fewer at the largest text sizes.
+  Widget _grid(BuildContext context) {
+    final large = SheenType.isLargeText(MediaQuery.textScalerOf(context));
+    final across = math.max(1, large ? widget.columns - 1 : widget.columns);
+    // the capsules sit [spacing] apart down too: the boxes of two rows already keep the room around their capsules
+    final down = math.max(0.0, widget.spacing - _chipBoxRoom);
+    final cells = widget.children;
+    return Padding(
+      padding: widget.padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var first = 0; first < cells.length; first += across) ...[
+            if (first > 0) SizedBox(height: down),
+            Row(
+              children: [
+                for (var i = first; i < first + across; i++) ...[
+                  if (i > first) SizedBox(width: widget.spacing),
+                  Expanded(child: i < cells.length ? SheenChipCellScope(child: cells[i]) : const SizedBox.shrink()),
+                ],
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.layout == SheenChipLayout.grid) return _grid(context);
     if (widget.layout == SheenChipLayout.wrap) {
       return Padding(
         padding: widget.padding,
