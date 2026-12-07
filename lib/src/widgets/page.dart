@@ -823,7 +823,7 @@ class SheenSectionNote extends StatelessWidget {
     final t = context.sheen;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 0),
-      // inside a SheenSkeletonScope, a block as wide as the note and as tall as its lines
+      // inside a SheenSkeletonScope, a block as wide as its column and as tall as its lines
       child: SheenSkeletonBlock(
         fit: SheenSkeletonFit.width,
         child: Text(text, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),

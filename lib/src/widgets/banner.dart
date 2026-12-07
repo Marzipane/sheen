@@ -171,9 +171,9 @@ class SheenActionBanner extends StatelessWidget {
     final t = context.sheen;
     final color = tone.color(t.colors);
     // Inside a SheenSkeletonScope the banner keeps its card or note, as sheen's web loading pages do: the title is a
-    // block of its own size, the message one as wide as the text, the circle keeps its shape in the track colour, a
-    // flat glyph is hidden in its room, and the capsule action is a block of its size. The text link stays drawn. The
-    // banner takes no taps and says nothing.
+    // block of its own size, the message one as wide as its column, the circle keeps its shape in the track colour,
+    // a flat glyph is hidden in its room, and the capsule action is a block of its size. The text link stays drawn.
+    // The banner takes no taps and says nothing.
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     final glyph = switch (iconStyle) {
       SheenBannerIcon.circle => SheenSkeletonBlock(
