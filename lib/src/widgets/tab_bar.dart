@@ -99,8 +99,10 @@ class SheenTabBar extends StatefulWidget {
   /// Called with the chosen tab.
   final ValueChanged<int> onSelect;
 
-  /// Called when search is chosen.
-  final VoidCallback onSearch;
+  /// Called when search is chosen. Null keeps the circle but disables it, such as while the app is offline: it dims to
+  /// [SheenOpacity.disabled], takes no taps, and a screen reader hears it as disabled; the lens stops at the last tab.
+  /// On [SheenGlassVariant.regular] glass the full bar's circle is the bar's own glass, so its glyph dims.
+  final VoidCallback? onSearch;
 
   /// The search circle's label for screen readers; [SheenStrings.search] when null.
   final String? searchLabel;
@@ -231,7 +233,11 @@ class _SheenTabBarState extends State<SheenTabBar> with TickerProviderStateMixin
     final s = rtl ? g.total - x : x; // from the bar's start edge
     final last = g.tabCentre(g.n - 1);
     if (s <= last) return ((s - 4) / g.tw - .5).clamp(0.0, g.n - 1.0);
-    return (g.n - 1 + (s - last) / (g.searchCentre - last)).clamp(0.0, g.n.toDouble());
+    // a disabled search circle is no place for the lens
+    return (g.n - 1 + (s - last) / (g.searchCentre - last)).clamp(
+      0.0,
+      widget.onSearch == null ? g.n - 1.0 : g.n.toDouble(),
+    );
   }
 
   void _press(PointerDownEvent e, _BarGeometry g) {
@@ -284,7 +290,7 @@ class _SheenTabBarState extends State<SheenTabBar> with TickerProviderStateMixin
     final search = _hover >= widget.items.length;
     if (opens && search) {
       // slid on to the search circle: search opens, the lens goes home under it
-      widget.onSearch();
+      widget.onSearch?.call();
     }
     if (opens && !search && _hover != widget.index) {
       widget.onSelect(_hover);
@@ -414,24 +420,29 @@ class _SheenTabBarState extends State<SheenTabBar> with TickerProviderStateMixin
     );
   }
 
+  /// The search circle dimmed while [SheenTabBar.onSearch] is null.
+  Widget _dimmed(Widget circle) => Opacity(opacity: widget.onSearch == null ? SheenOpacity.disabled : 1, child: circle);
+
   Widget _search(double size, double icon) {
     final on = widget.searchActive;
-    return SheenPressable(
-      onTap: widget.onSearch,
-      semanticLabel: widget.searchLabel ?? SheenStrings.of(context).search,
-      selected: on,
-      minSize: 0,
-      child: SheenGlass(
-        shape: const CircleBorder(),
-        variant: widget.searchVariant,
-        child: SizedBox.square(
-          dimension: size,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              if (on) Positioned.fill(child: tabCircleMark(context.sheen.colors, widget.searchVariant)),
-              SheenIcon(widget.searchIcon, size: icon, stroke: 2.3, color: _circleInk),
-            ],
+    return _dimmed(
+      SheenPressable(
+        onTap: widget.onSearch,
+        semanticLabel: widget.searchLabel ?? SheenStrings.of(context).search,
+        selected: on,
+        minSize: 0,
+        child: SheenGlass(
+          shape: const CircleBorder(),
+          variant: widget.searchVariant,
+          child: SizedBox.square(
+            dimension: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (on) Positioned.fill(child: tabCircleMark(context.sheen.colors, widget.searchVariant)),
+                SheenIcon(widget.searchIcon, size: icon, stroke: 2.3, color: _circleInk),
+              ],
+            ),
           ),
         ),
       ),
@@ -451,14 +462,16 @@ class _SheenTabBarState extends State<SheenTabBar> with TickerProviderStateMixin
         ],
       ),
     );
-    return SheenPressable(
-      onTap: widget.onSearch,
-      semanticLabel: widget.searchLabel ?? SheenStrings.of(context).search,
-      selected: on,
-      minSize: 0,
-      child: widget.searchVariant == SheenGlassVariant.regular
-          ? face
-          : SheenGlass(shape: const CircleBorder(), variant: widget.searchVariant, child: face),
+    return _dimmed(
+      SheenPressable(
+        onTap: widget.onSearch,
+        semanticLabel: widget.searchLabel ?? SheenStrings.of(context).search,
+        selected: on,
+        minSize: 0,
+        child: widget.searchVariant == SheenGlassVariant.regular
+            ? face
+            : SheenGlass(shape: const CircleBorder(), variant: widget.searchVariant, child: face),
+      ),
     );
   }
 
