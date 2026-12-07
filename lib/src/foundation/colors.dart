@@ -301,6 +301,14 @@ abstract final class SheenOnPhoto {
 
   /// The shadow under text that sits on a photo.
   static const List<Shadow> textShadow = [Shadow(color: shadow, blurRadius: 16, offset: Offset(0, 2))];
+
+  /// The darkened foot of a photo with text on it, such as a `SheenPhotoCard`'s or a `SheenCityTile`'s: clear at the
+  /// top, black at 72 % at the bottom.
+  static const LinearGradient scrim = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x00000000), Color(0xB8000000)],
+  );
 }
 
 /// Tile colours behind list-row glyphs, the way iOS Settings marks each kind of row: a white glyph on a colour that
