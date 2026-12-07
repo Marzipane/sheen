@@ -101,16 +101,16 @@ const double _glyph = 25, _glyphCompact = 24;
 /// The space between an empty state's circle and its title: the web state block's gap and the circle's margin.
 const double _toTitle = SheenSpace.l, _toTitleCompact = 6;
 
-/// The space between an empty state's title and its message: the web state block's gap in the full form.
+/// The space between an empty state's title and its message, in the full form and in the compact one.
 const double _toMessage = 10, _toMessageCompact = 6;
 
-/// The widest the message of a full empty state sets, in advances of its figure zero: the web state block's `34ch`.
+/// The widest the message of a full empty state sets, in advances of its figure zero, as CSS's `34ch` measures.
 const int _messageMaxZeros = 34;
 
-/// The size of a [SheenStateGlyph.bare] glyph: the glyph of sheen's web filter messages (`.k-fmsg`).
+/// The size of a [SheenStateGlyph.bare] glyph, drawn alone with no circle.
 const double _bareGlyph = 28;
 
-/// The space between a [SheenStateGlyph.bare] glyph and the title: the web filter message's gap.
+/// The space between a [SheenStateGlyph.bare] glyph and the title.
 const double _bareToTitle = SheenSpace.s;
 
 /// How a [SheenEmptyState] draws its glyph.
@@ -120,18 +120,17 @@ enum SheenStateGlyph {
   /// In a circle, glass or flat in the state's tone: 72 points across in the full form, 52 in the compact one.
   disc,
 
-  /// The glyph alone, 28 points, with no circle, as sheen's web filter messages draw it (`.k-fmsg`), such as a
-  /// message in a card in place of a list: in the tone's colour, or the tertiary text colour with no tone, and 8
-  /// above the title in either form.
+  /// The glyph alone, 28 points, with no circle, such as for a message in a card in place of a list: in the tone's
+  /// colour, or the tertiary text colour with no tone, and 8 above the title in either form.
   bare,
 }
 
 /// An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional [action].
 /// [compact] is the small form for sheets and side panes.
 ///
-/// The full form is the state block of sheen's web pages (`.o-state`): a 25-point glyph in a 72-point circle, the title
-/// in [SheenType.title] 16 under it, and the message in [SheenType.subhead] 10 under the title, at most 34 widths of
-/// its figure zero across (CSS's `34ch`), so the cap follows the font and the text size.
+/// The full form is a centred block: a 25-point glyph in a 72-point circle, the title in [SheenType.title] 16 under it,
+/// and the message in [SheenType.subhead] 10 under the title, at most 34 widths of its figure zero across (CSS's
+/// `34ch`), so the cap follows the font and the text size.
 ///
 /// With a [tone] the circle is flat instead of glass, and the glyph takes the tone's colour: [SheenTone.info] and
 /// [SheenTone.neutral] on the tonal fill ([SheenColors.fillTonalOnMuted]), the other tones on their own colour at

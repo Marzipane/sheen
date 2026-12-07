@@ -57,8 +57,7 @@ const double _ringWidth = 1.5;
 /// How much of the tone a [SheenToastEdge.ring] shows.
 const double _ringAlpha = .6;
 
-/// The label size of a [SheenBannerAction.link] action, and the room at each side of its label, as sheen's web text
-/// links in toasts set them (`.k-flink`).
+/// The label size of a toast's [SheenBannerAction.link] action, and the room at each side of its label.
 const double _linkSize = 13, _linkSide = 8;
 
 /// A short message at the top of the screen, above every page, sheet and the keyboard: a glass capsule with a glyph in
