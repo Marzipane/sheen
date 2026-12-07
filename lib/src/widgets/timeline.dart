@@ -51,7 +51,8 @@ class SheenTimelineStep {
   /// A short time at the end of the step, in tabular figures.
   final String? time;
 
-  /// What a screen reader says for the step in place of its texts, such as the label with the state's word.
+  /// What a screen reader says for the step in place of its texts and its state's word. When null it hears the
+  /// label with the state's word after it (as in "Picked up, done"), then the detail line and the time.
   final String? semanticLabel;
 }
 
@@ -63,6 +64,10 @@ class SheenTimelineStep {
 /// but the current one keeps a 3-point ring of the surface colour that cuts the line. Labels are 15-point semibold,
 /// the detail line and the time 13 points in the secondary text colour, and steps sit 16 apart. In right-to-left text
 /// the dots sit at the right.
+///
+/// A screen reader hears each step once: its label with its state's word after it, from [SheenStrings.stepDone],
+/// [SheenStrings.stepCurrent], [SheenStrings.stepUpcoming] or [SheenStrings.stepFailed], then its detail line and
+/// its time. Translate the words on [SheenScope.strings].
 ///
 /// ```dart
 /// SheenTimeline(
@@ -118,6 +123,14 @@ class _Step extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
+    final strings = SheenStrings.of(context);
+    // each state says its own word after the label, so done, upcoming and failed don't read alike
+    final word = switch (step.state) {
+      SheenStepState.done => strings.stepDone,
+      SheenStepState.current => strings.stepCurrent,
+      SheenStepState.upcoming => strings.stepUpcoming,
+      SheenStepState.failed => strings.stepFailed,
+    };
     final texts = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -126,7 +139,7 @@ class _Step extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(step.label, style: label),
+              Text(step.label, semanticsLabel: '${step.label}, $word', style: label),
               if (step.detail case final detail?) Text(detail, style: small),
             ],
           ),
