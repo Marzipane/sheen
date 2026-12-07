@@ -1,3 +1,87 @@
+## 0.6.19
+
+Every new option below defaults to the look a widget had before. Changed lists the two changes to existing widgets, and
+Fixed the grid finding of 0.6.18's review, a right-to-left bug in text direction and three more in list rows, skeletons
+and section labels.
+
+- `SheenChip.tapTargetSize`: `SheenTapTargetSize.padded` gives a chip a tap area at least 44 points square around
+  what it draws. A padded `SheenChip.iconOnly` chip takes taps 3 past each side of its 38-point capsule and 4 above
+  and below it (5 for a small chip), and a `SheenBadge` around it sits at the corner of that box. A labelled chip
+  keeps `padded` and an icon-only chip `SheenTapTargetSize.shrinkWrap` by default, so neither moves. In a
+  `SheenChipLayout.grid` cell the cell sets the box and the option has no effect.
+- `SheenActionBar.labelLines`: `SheenLabelLines.two` hands its value to the bar's `SheenPrimaryButton`, so a long
+  label wraps to a second line at a 1.2 line height with 10 above and below. The bar grows past its 72 and keeps 10
+  above and below the button. Beside a figure the button leaves the figure at least 119 points (7em of the web bar's
+  17-point text) and wraps its label in what is left. `SheenLabelLines.one` stays the default and keeps the bar as it
+  was.
+- `SheenSecondaryButton.loading`: as `SheenPrimaryButton.loading`, the button shows the primary's spinner (18 points,
+  2.5 stroke) in the text colour, `SheenSpace.s` (8) before the label and in place of the icon, and ignores taps. It
+  keeps its look and dims only when `onPressed` is null. A screen reader still hears the label once. `false` stays the
+  default.
+- `SheenSegmentedControl.overflow`: `SheenSegmentOverflow.scroll` keeps the equal segments while every label fits its
+  share with 18 at each side, as sheen's web tabs pad theirs. Otherwise each segment takes its label's width and 18
+  at each side (a glass label measured bold): when the segments fit the track together they share what it leaves
+  equally, and when they don't they scroll sideways inside the track's rounded ends, with no scrollbar. The chosen
+  segment scrolls into view, at once the first time and then on the lens's spring, and the lens or pill moves with
+  it. Both looks, right to left; the control keeps its text at the system size. `SheenSegmentOverflow.ellipsis`
+  stays the default.
+- `SheenKeyValueCard.footer`: a widget that ends the card under its rows, inside its side insets, such as a
+  full-width "See all" button. A standard card sets it 12 under the last row with 16 under it, the gap and inset of
+  sheen's web card; a tight card sets it 8 under the last row with its 12 under it. A footer narrower than the line
+  keeps to its start. Null, the default, leaves the card as it was.
+- `SheenAvatarSize.xs` (18) and `SheenAvatarSize.xsOverlap` (7): the smallest faces, such as one or two people
+  before a list row's second line in `SheenListRow.subtitleLeading`, which sets them 4 before the subtitle and
+  centred on its line. An xs face sets its initials at 9 points, and a stack of xs faces draws a 1.5-point ring and
+  an 8-point count. Every other size keeps its 2-point ring, its initials at 0.38 and its count at 0.35 of its size.
+- `SheenTileRow.trailingWrap`: `SheenTrailingWrap.wrap` keeps the trailing widget at the end of the row while the text
+  keeps 5.5 times the row's text size beside it (93.5 points at the default 17, more at larger text sizes). Narrower,
+  the widget moves to a line of its own under the row, at the end and 6 below, and the text takes the room up to the
+  row's end; the leading widget and the text stay centred on the first line. Right to left, the end is the left.
+  `SheenTrailingWrap.inline`, the default, keeps the widget on the row as before.
+- `SheenDisabled(child:)`: an action that can't be used for now, such as a row while the app is offline. It dims its
+  child to `SheenOpacity.disabled` (40 %) and takes its taps, hover and focus away. A screen reader hears it as
+  disabled: a `SheenPressable` inside it, which sheen's buttons and rows are built on, reads as a disabled button
+  whatever its `onTap` says. In a `SheenListGroup` a wrapped row dims the hairline above it with it, as the row's own
+  top border on sheen's web pages; the hairline under it and the group's ground stay at full strength.
+- `SheenTabBar.onSearch` takes null: the circle keeps its place, dims to `SheenOpacity.disabled` (40 %), takes no taps
+  and reads as a disabled button, as a `SheenChip` with no `onTap` does. A circle on its own glass (prominent, or the
+  minimized bar's) dims with its glass; on regular glass the full bar's circle is the bar's own glass, so its glyph
+  dims. A slide along the bar stops the lens at the last tab. The parameter stays required, and a callback changes
+  nothing.
+
+### Changed
+
+- A chip in a `SheenChipLayout.grid` cell keeps no room at its capsule's sides and sets its label in tabular figures,
+  so a long label takes the whole capsule and times line up down the columns. Sheen's web start-time grid
+  (`.o-times`) sets its chips so, and 0.6.18's grid kept the side room and proportional figures of a scroll row.
+  Scroll and wrap rows keep both.
+- `SheenSectionLabel` spaces its letters .06em apart in left-to-right text, 0.78 at its 13 points, where it set 0.5.
+  sheen's web section heads (`.o-section`) set `.06em`, and every mockup page draws its section labels with them. It
+  moves the left-to-right goldens that show a section label (`patterns_light`, `patterns_dark`).
+
+### Fixed
+
+- A `SheenChipLayout.grid` of small chips sets its rows 8 apart, as 0.6.18 said, where they sat 10 apart. In a grid
+  cell a chip's box now reaches 4 above and 4 below its capsule at either size.
+- `sheenTextDirectionOf` skips the text inside bidi isolates, as rule P2 of Unicode's bidi algorithm (UAX #9) does:
+  from LRI, RLI or FSI (U+2066 to U+2068) to its matching PDI (U+2069), nested isolates counted, or to the end of the
+  text when none matches. A right-to-left mark (U+200F) reads right to left and a left-to-right mark (U+200E) left to
+  right. Before, it took the first letter even inside an isolate, so an Arabic line that isolates each Latin name, such
+  as a `SheenKeyValueCard` value of two names joined by "و", read left to right with its first name at the left. A text
+  whose letters all sit inside isolates gets null, as a text with no letter does.
+- `SheenListRow` and `SheenTileRow` set their own texts (title, subtitle, value, caption) at the start, the right in
+  right-to-left text. Inside a `DefaultTextStyle` that centres its text, such as a `SheenStatusScreen`'s details, a
+  list row's title alone centred across the row, and a title or subtitle that wrapped centred its lines, while a short
+  title over a subtitle kept to the start. Outside such a style nothing moves.
+- `SheenActionBanner` and `SheenSectionNote` drew their text and glyph inside a `SheenSkeletonScope`. Inside a scope
+  a section note and a banner's message are one block as wide as their text and as tall as all their lines, and a
+  banner's title and capsule action are blocks of their own size, all with 7-point corners. The 36-point glyph circle
+  keeps its shape in the track colour, and a flat glyph is hidden in its room. The banner keeps its card or note,
+  leaves its text link drawn, takes no taps and says nothing to a screen reader. Outside a scope both stay as they
+  were.
+- `SheenSectionLabel` spaced its letters 0.5 apart in right-to-left text too, which pulled joined Arabic letters
+  apart. Right to left it sets no letter spacing, as sheen's web pages do for Arabic.
+
 ## 0.6.18
 
 Every new option below defaults to the look a widget had before. Changed lists the six changes to existing widgets, and

@@ -101,7 +101,7 @@ SheenScope(
 | Foundation | `SheenScope`, `SheenTheme`, `SheenThemeData`, `SheenColors`, `SheenType`, `SheenStrings`, `SheenTone`, `SheenIcon` + `SheenIcons` (120 glyphs), spacing, radii and layout widths |
 | Glass | `SheenGlass` (regular, clear, prominent), `SheenLens` |
 | Motion | `SheenPressable`, `SheenEntrance`, `SheenPhotoHero`, `SheenRollingDigits`, `SheenMotion` springs |
-| Buttons | `SheenPrimaryButton`, `SheenSecondaryButton`, `SheenFloatingButton`, `SheenTextLink`, `SheenIconButton`, `SheenButtonGroup`, `SheenButtonRow` |
+| Buttons | `SheenPrimaryButton`, `SheenSecondaryButton`, `SheenFloatingButton`, `SheenTextLink`, `SheenIconButton`, `SheenButtonGroup`, `SheenButtonRow`, `SheenDisabled` |
 | Navigation | `SheenTabBar` (with press-and-slide), `SheenTabShell`, `SheenTopTabBar`, `SheenToolbar`, `SheenSearchBar`, `SheenActionBar`, `SheenStepsLine`, `SheenTimeline` |
 | Inputs | `SheenTextField`, `SheenPasswordField`, `SheenSearchField`, `SheenCodeField`, `SheenSwitch`, `SheenCheckBox`, `SheenSlider`, `SheenStepper` |
 | Selection | `SheenChip`, `SheenChipRow`, `SheenFilterTag`, `SheenSegmentedControl`, `SheenDateRangePicker`, `SheenDateRangeCalendar`, `SheenDayCalendar`, `SheenRangeHistogram`, `SheenChoiceList`, `SheenChoiceGroup`, `showSheenChoiceSheet`, `SheenPullDownLink`, `showSheenMenu` |
