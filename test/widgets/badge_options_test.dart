@@ -51,7 +51,9 @@ void main() {
       }
     });
 
-    testWidgets('the danger tone is the default; the info tone draws the accent with on-accent figures', (t) async {
+    testWidgets('the danger tone is the default; the info tone draws the accent with on-accent figures and no ring', (
+      t,
+    ) async {
       for (final b in Brightness.values) {
         final c = b == Brightness.light ? SheenColors.light() : SheenColors.dark();
         await t.pumpWidget(
@@ -68,7 +70,7 @@ void main() {
           ),
         );
         expect(paint(t).$1, c.accent, reason: '$b');
-        expect(paint(t).$2.color, c.surface, reason: '$b');
+        expect(paint(t).$2, BorderSide.none, reason: '$b');
         expect(t.widget<Text>(find.text('3')).style!.color, c.onAccent, reason: '$b');
         await t.pumpWidget(
           bell(
@@ -76,7 +78,8 @@ void main() {
             b: b,
           ),
         );
-        expect(paint(t).$1, c.accent, reason: '$b');
+        final (dotFill, dotRing) = paint(t);
+        expect((dotFill, dotRing.color, dotRing.width), (c.accent, c.surface, 1.5), reason: '$b');
       }
     });
 
@@ -107,6 +110,41 @@ void main() {
       final wide = t.getRect(_badge);
       expect(wide.width, t.getSize(find.text('99+')).width + 2 * 5);
       expect(wide.height, 18);
+    });
+
+    testWidgets('an info count sits 4 past the top and the end with no ring; a danger count keeps 6, 8 and its ring', (
+      t,
+    ) async {
+      final c = SheenColors.light();
+      for (final dir in TextDirection.values) {
+        for (final (tone, top, end, ring) in [
+          (SheenTone.info, 4.0, 4.0, BorderSide.none),
+          (SheenTone.danger, 6.0, 8.0, BorderSide(color: c.surface, width: 1.5)),
+        ]) {
+          await t.pumpWidget(
+            bell(
+              (child) => SheenBadge(count: 3, tone: tone, child: child),
+              direction: dir,
+            ),
+          );
+          final button = t.getRect(find.byType(SheenIconButton));
+          final badge = t.getRect(_badge);
+          final pastEnd = dir == TextDirection.ltr ? badge.right - button.right : button.left - badge.left;
+          expect((button.top - badge.top, pastEnd), (top, end), reason: '$tone $dir');
+          expect(badge.size, const Size(21, 18), reason: '$tone $dir');
+          expect(paint(t).$2, ring, reason: '$tone $dir');
+        }
+        await t.pumpWidget(
+          bell(
+            (child) => SheenBadge.dot(tone: SheenTone.info, child: child),
+            direction: dir,
+          ),
+        );
+        final round = t.getRect(find.byType(SheenIconButton));
+        final dot = t.getRect(_badge);
+        final dotPastEnd = dir == TextDirection.ltr ? dot.right - round.right : round.left - dot.left;
+        expect((round.top - dot.top, dotPastEnd), (2, 2), reason: 'info dot $dir');
+      }
     });
 
     testWidgets('the corner, the default, keeps a 10-point dot 2 past the top and the end', (t) async {

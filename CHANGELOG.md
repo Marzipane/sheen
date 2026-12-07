@@ -44,7 +44,9 @@ Fixed the four findings of 0.6.17's review and one right-to-left bug in text fie
   the start of a row of chips. It takes `size`, inverts when selected and lays out at the size it draws, so a
   `SheenBadge` around it sits at its corner. A screen reader hears its `semanticLabel`.
 - `SheenBadge.tone`: `SheenTone.info` paints the accent with `onAccent` figures, such as a count of the filters that
-  are on. The other tones paint their tone colour with figures that read on it. `SheenTone.danger` stays the default.
+  are on. Its count sits 4 past the child's top and end and has no ring. The other tones paint their tone colour with
+  figures that read on it, and their count keeps the 1.5 ring of the surface colour, 6 past the top and 8 past the
+  end. A dot keeps its place and ring in every tone. `SheenTone.danger` stays the default.
 - `SheenBadge.dot` takes `placement`: `SheenBadgePlacement.inset` sets a 9-point dot inside a 44-point round button,
   such as a bell, 9 from its top and 10 from its end, with a 2-point ring of the surface colour. Right to left, the
   end is the left. `SheenBadgePlacement.corner`, the default, keeps the 10-point dot 2 past the top-end corner.

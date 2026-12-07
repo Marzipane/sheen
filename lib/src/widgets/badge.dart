@@ -17,7 +17,7 @@ enum SheenBadgePlacement {
 /// The side of a [SheenBadgePlacement.corner] dot, and how far it sits past the child's top and end.
 const double _cornerDot = 10, _cornerDotOut = 2;
 
-/// The width of the ring of a corner dot and of a count, inside their edge.
+/// The width of the ring of a corner dot and of a count other than a [SheenTone.info] one, inside their edge.
 const double _cornerRing = 1.5;
 
 /// The side of a [SheenBadgePlacement.inset] dot, its space from the child's top and from its end, and its ring,
@@ -27,8 +27,15 @@ const double _insetDot = 9, _insetTop = 9, _insetEnd = 10, _insetRing = 2;
 /// The height and least width of a count, the room at each side of its figures, and their size.
 const double _countHeight = 18, _countSide = 5, _countText = 11;
 
-/// How far a count sits past the child's top, and past its end.
+/// How far a count sits past the child's top, and past its end, in every tone but [SheenTone.info].
 const double _countOutTop = 6, _countOutEnd = 8;
+
+/// How far a [SheenTone.info] count sits past the child's top, and past its end, such as a count of filters on a
+/// round Filters button.
+const double _infoCountOutTop = 4, _infoCountOutEnd = 4;
+
+/// The ring of a [SheenTone.info] count: none, since the accent fill stands apart from the surface it overlaps.
+const BorderSide _infoCountRing = BorderSide.none;
 
 /// A count or a dot at the top-end corner of [child]: unread messages, items in a cart, filters that are on.
 ///
@@ -37,7 +44,8 @@ const double _countOutTop = 6, _countOutEnd = 8;
 ///
 /// The badge paints [SheenColors.badge] with white figures ([tone] [SheenTone.danger], the default), as a tab bar's
 /// badge does, or the accent with [SheenColors.onAccent] figures ([SheenTone.info]), such as a count of filters on.
-/// A ring of [SheenColors.surface] keeps it apart from what it overlaps. A dot takes a [placement]:
+/// A ring of [SheenColors.surface] keeps it apart from what it overlaps; an info count has no ring and sits nearer the
+/// corner. A dot takes a [placement]:
 /// [SheenBadgePlacement.inset] sets it inside a round button instead of over its corner.
 ///
 /// ```dart
@@ -86,6 +94,10 @@ class SheenBadge extends StatelessWidget {
   /// What the badge means, which picks its fill: [SheenTone.danger], the default, paints [SheenColors.badge] with
   /// white figures; [SheenTone.info] paints [SheenColors.accent] with [SheenColors.onAccent] figures. The other tones
   /// paint their [SheenTone.color] with the figures that read on it ([SheenColors.onColorFor]).
+  ///
+  /// An info count sits 4 past the child's top and end with no ring. A count of any other tone sits 6 past the top
+  /// and 8 past the end with a 1.5-point ring of [SheenColors.surface]. A dot keeps its [placement] and its ring in
+  /// every tone.
   final SheenTone tone;
 
   /// Where a dot sits: over the child's corner ([SheenBadgePlacement.corner], the default) or inside a round button
@@ -106,6 +118,10 @@ class SheenBadge extends StatelessWidget {
       _ => (tone.color(t.colors), SheenColors.onColorFor(tone.color(t.colors))),
     };
     final ring = t.colors.surface;
+    final (countRing, countOutTop, countOutEnd) = switch (tone) {
+      SheenTone.info => (_infoCountRing, _infoCountOutTop, _infoCountOutEnd),
+      _ => (BorderSide(color: ring, width: _cornerRing), _countOutTop, _countOutEnd),
+    };
     final text = count > max ? '$max+' : '$count';
     final inset = dot && placement == SheenBadgePlacement.inset;
     final Widget badge;
@@ -130,9 +146,7 @@ class SheenBadge extends StatelessWidget {
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: fill,
-            shape: StadiumBorder(
-              side: BorderSide(color: ring, width: _cornerRing),
-            ),
+            shape: StadiumBorder(side: countRing),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: _countSide),
@@ -159,7 +173,7 @@ class SheenBadge extends StatelessWidget {
         ? (_insetTop, _insetEnd)
         : dot
         ? (-_cornerDotOut, -_cornerDotOut)
-        : (-_countOutTop, -_countOutEnd);
+        : (-countOutTop, -countOutEnd);
     return Semantics(
       value: semanticLabel ?? (dot ? null : text),
       child: Stack(
