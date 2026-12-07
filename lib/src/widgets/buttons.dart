@@ -78,11 +78,16 @@ Color _primaryFill(SheenTone? tone, SheenColors colors) => switch (tone) {
   _ => colors.accent,
 };
 
+/// The tones a [SheenPrimaryButton] fills with, for its constructors' asserts.
+const String _primaryTones =
+    'A SheenPrimaryButton fills with the accent (null or SheenTone.info) or the danger red (SheenTone.danger).';
+
 /// The one prominent action of a view: a capsule of accent-tinted glass with a [SheenColors.onAccent] label. With
 /// [tone] [SheenTone.danger] it is red, for an action that can't be undone.
 ///
 /// It darkens while pressed, under [SheenColors.pressedOverlay]. While [loading] it shows a spinner before the label and ignores taps; with [onPressed]
-/// null it is disabled ([SheenOpacity.disabled]).
+/// null it is disabled ([SheenOpacity.disabled]). [SheenPrimaryButton.hold] makes one that acts only after the finger
+/// stays down for a set time.
 /// ```dart
 /// SheenPrimaryButton(label: 'Continue', expand: true, onPressed: next)
 /// ```
@@ -102,10 +107,47 @@ class SheenPrimaryButton extends StatelessWidget {
     this.size = SheenButtonSize.regular,
     this.labelLines,
     this.tone,
-  }) : assert(
-         tone == null || tone == SheenTone.info || tone == SheenTone.danger,
-         'A SheenPrimaryButton fills with the accent (null or SheenTone.info) or the danger red (SheenTone.danger).',
-       );
+  }) : onHeld = null,
+       holdDuration = null,
+       assert(tone == null || tone == SheenTone.info || tone == SheenTone.danger, _primaryTones);
+
+  /// A primary button labelled [label] that calls [onHeld] only after the finger stays down on it for
+  /// [holdDuration], for an action a stray tap must not start, such as one that can't be undone.
+  ///
+  /// While the finger is down it darkens and scales as a pressed button does (with Reduce Motion it dims), and it
+  /// springs back when the hold fires or when the finger lifts early, drags off or starts a scroll. It draws no ring
+  /// and no countdown, and a tap does nothing. [onHeld] fires once per hold. A screen reader gets a long-press action
+  /// that calls [onHeld] at once, with [SheenStrings.holdHint] as its hint, and no tap action.
+  ///
+  /// [holdDuration] has no default: pass the time your app sets, longer than zero. With [onHeld] null the button is
+  /// disabled, as with [onPressed] null on the default constructor, and while [loading] it ignores holds. Every look
+  /// of the default constructor applies, [SheenTone.danger] included.
+  ///
+  /// ```dart
+  /// SheenPrimaryButton.hold(
+  ///   label: 'Hold to delete',
+  ///   tone: SheenTone.danger,
+  ///   expand: true,
+  ///   holdDuration: const Duration(seconds: 2),
+  ///   onHeld: delete,
+  /// )
+  /// ```
+  const SheenPrimaryButton.hold({
+    super.key,
+    required this.label,
+    required this.onHeld,
+    required Duration this.holdDuration,
+    this.subLabel,
+    this.loading = false,
+    this.height = 50,
+    this.expand = false,
+    this.icon,
+    this.variant = SheenPrimaryVariant.glass,
+    this.size = SheenButtonSize.regular,
+    this.labelLines,
+    this.tone,
+  }) : onPressed = null,
+       assert(tone == null || tone == SheenTone.info || tone == SheenTone.danger, _primaryTones);
 
   /// The look: accent glass (the default) or the calmer satin capsule.
   final SheenPrimaryVariant variant;
@@ -133,10 +175,18 @@ class SheenPrimaryButton extends StatelessWidget {
   /// A smaller second line under the label, such as a price.
   final String? subLabel;
 
-  /// Called on a tap; null disables the button.
+  /// Called on a tap; null disables the button. Always null on a [SheenPrimaryButton.hold], which calls [onHeld].
   final VoidCallback? onPressed;
 
-  /// Shows a spinner and ignores taps, for an action in progress.
+  /// Called once the finger has stayed down on a [SheenPrimaryButton.hold] for [holdDuration]; null disables it.
+  /// Always null on a button made with the default constructor, which calls [onPressed].
+  final VoidCallback? onHeld;
+
+  /// How long the finger must stay down before [onHeld] is called. Set by [SheenPrimaryButton.hold]; null on a button
+  /// that acts on a tap.
+  final Duration? holdDuration;
+
+  /// Shows a spinner and ignores taps and holds, for an action in progress.
   final bool loading;
 
   /// The height in points, for [SheenButtonSize.regular].
@@ -151,7 +201,9 @@ class SheenPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    final enabled = onPressed != null && !loading;
+    // one of the two is set, by the constructor that made the button
+    final action = onPressed ?? onHeld;
+    final enabled = action != null && !loading;
     final small = size == SheenButtonSize.small;
     final lines = _linesOf(context, labelLines);
     final two = lines == SheenLabelLines.two;
@@ -245,9 +297,12 @@ class SheenPrimaryButton extends StatelessWidget {
     // inside a SheenSkeletonScope, a block of the button's size
     return SheenSkeletonBlock(
       child: Opacity(
-        opacity: onPressed == null ? SheenOpacity.disabled : 1,
+        opacity: action == null ? SheenOpacity.disabled : 1,
         child: SheenPressable(
           onTap: enabled ? onPressed : null,
+          onLongPress: enabled ? onHeld : null,
+          holdDuration: holdDuration,
+          longPressHint: holdDuration == null ? null : SheenStrings.of(context).holdHint,
           semanticLabel: label,
           minSize: 0,
           builder: (c, pressed) => content(pressed && enabled),

@@ -39,6 +39,7 @@ class SheenStrings with Diagnosticable {
     this.stepFailed = 'failed',
     this.refresh = 'Refresh',
     this.refreshing = 'Refreshing',
+    this.holdHint = 'confirm',
   });
 
   /// The button that dismisses a sheet or dialog without a change.
@@ -98,6 +99,11 @@ class SheenStrings with Diagnosticable {
   /// What a screen reader hears while such a page refreshes.
   final String refreshing;
 
+  /// What holding a [SheenPrimaryButton.hold] does, in a few words that follow "Double-tap and hold to", such as
+  /// "confirm" or "send the alert". TalkBack reads them with the button's long-press action: "Double-tap and hold to
+  /// confirm". VoiceOver has no long-press action and reads them as the hint after the button's label.
+  final String holdHint;
+
   /// The nearest strings set on a [SheenScope], or the English defaults.
   static SheenStrings of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SheenStringsScope>()?.strings ?? const SheenStrings();
@@ -123,6 +129,7 @@ class SheenStrings with Diagnosticable {
     String? stepFailed,
     String? refresh,
     String? refreshing,
+    String? holdHint,
   }) => SheenStrings(
     cancel: cancel ?? this.cancel,
     done: done ?? this.done,
@@ -143,6 +150,7 @@ class SheenStrings with Diagnosticable {
     stepFailed: stepFailed ?? this.stepFailed,
     refresh: refresh ?? this.refresh,
     refreshing: refreshing ?? this.refreshing,
+    holdHint: holdHint ?? this.holdHint,
   );
 
   List<String> get _all => [
@@ -165,6 +173,7 @@ class SheenStrings with Diagnosticable {
     stepFailed,
     refresh,
     refreshing,
+    holdHint,
   ];
 
   @override
