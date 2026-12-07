@@ -130,9 +130,11 @@ class SheenChip extends StatelessWidget {
             child: SheenIcon(icon!, size: _chipGlyph, stroke: 2, color: fg),
           )
         : _labelled(t, fg, side: side, labelSize: labelSize);
+    // inside a SheenSkeletonScope the capsule is a block of its size, undimmed, with no taps and nothing to read
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     // the chip says its label (and count) once: the visible words stay out of its node
-    return Opacity(
-      opacity: onTap == null ? SheenOpacity.disabled : 1,
+    final chip = Opacity(
+      opacity: onTap == null && !skeleton ? SheenOpacity.disabled : 1,
       child: SheenPressable(
         onTap: onTap,
         selected: selected,
@@ -140,21 +142,24 @@ class SheenChip extends StatelessWidget {
         // a glyph alone lays out at the size it draws, as an icon button does, so a badge sits at its corner
         minSize: _glyphOnly ? 0 : SheenSpace.hit,
         child: ExcludeSemantics(
-          child: SizedBox(
-            key: const ValueKey('sheen-chip-face'),
-            // in a grid cell the capsule takes the cell's width and centres its content
-            width: SheenChipCellScope.of(context) ? double.infinity : null,
-            height: height,
-            child: selected
-                ? DecoratedBox(
-                    decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
-                    child: Center(widthFactor: 1, child: content),
-                  )
-                : SheenGlass(child: Center(widthFactor: 1, child: content)),
+          child: SheenSkeletonBlock(
+            child: SizedBox(
+              key: const ValueKey('sheen-chip-face'),
+              // in a grid cell the capsule takes the cell's width and centres its content
+              width: SheenChipCellScope.of(context) ? double.infinity : null,
+              height: height,
+              child: selected
+                  ? DecoratedBox(
+                      decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
+                      child: Center(widthFactor: 1, child: content),
+                    )
+                  : SheenGlass(child: Center(widthFactor: 1, child: content)),
+            ),
           ),
         ),
       ),
     );
+    return skeleton ? ExcludeSemantics(child: IgnorePointer(child: chip)) : chip;
   }
 
   /// The label with its glyphs and count, [side] in from each end, the label at [labelSize].
@@ -758,42 +763,46 @@ class SheenSwitch extends StatelessWidget {
     final reduced = SheenMotion.reduced(context);
     final d = reduced ? Duration.zero : SheenMotion.snappySettle;
     final curve = SheenMotion.curveOf(SheenMotion.snappy);
-    return Semantics(
-      toggled: value,
-      enabled: onChanged != null,
-      label: semanticLabel,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onChanged == null
-            ? null
-            : () {
-                HapticFeedback.lightImpact();
-                onChanged!(!value);
-              },
-        child: Opacity(
-          opacity: onChanged == null ? SheenOpacity.disabled : 1,
-          child: AnimatedContainer(
-            duration: d,
-            width: 51,
-            height: 31,
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              color: value ? activeColor ?? t.colors.accent : t.colors.track,
-            ),
-            child: AnimatedAlign(
+    // inside a SheenSkeletonScope, a capsule of the switch's size with no knob
+    return SheenSkeletonBlock(
+      shape: const StadiumBorder(),
+      child: Semantics(
+        toggled: value,
+        enabled: onChanged != null,
+        label: semanticLabel,
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onChanged == null
+              ? null
+              : () {
+                  HapticFeedback.lightImpact();
+                  onChanged!(!value);
+                },
+          child: Opacity(
+            opacity: onChanged == null ? SheenOpacity.disabled : 1,
+            child: AnimatedContainer(
               duration: d,
-              curve: curve,
-              alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-              child: Padding(
-                padding: const EdgeInsets.all(2),
-                child: Container(
-                  width: 27,
-                  height: 27,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFFFFFF),
-                    shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: Color(0x4D000000), offset: Offset(0, 2), blurRadius: 5)],
+              width: 51,
+              height: 31,
+              decoration: ShapeDecoration(
+                shape: const StadiumBorder(),
+                color: value ? activeColor ?? t.colors.accent : t.colors.track,
+              ),
+              child: AnimatedAlign(
+                duration: d,
+                curve: curve,
+                alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: Container(
+                    width: 27,
+                    height: 27,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFFFFFF),
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: Color(0x4D000000), offset: Offset(0, 2), blurRadius: 5)],
+                    ),
                   ),
                 ),
               ),

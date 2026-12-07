@@ -92,6 +92,9 @@ class SheenPresenceAvatar extends StatelessWidget {
 /// A 2-point ring in the colour of the ground sets each circle apart from the one it covers: the fill of the
 /// [SheenCard] or [SheenListGroup] the stack sits in ([SheenGround]), else the page's background.
 ///
+/// Inside a [SheenSkeletonScope] each face and the count are circles in the track colour, still ringed, and a screen
+/// reader hears nothing of the stack.
+///
 /// ```dart
 /// SheenAvatarStack(
 ///   names: people,
@@ -142,40 +145,47 @@ class SheenAvatarStack extends StatelessWidget {
       ),
       child: child,
     );
-    return Semantics(
-      label: names.join(', '),
-      excludeSemantics: true,
-      child: SizedBox(
-        width: circles == 0 ? 0 : size + step * (circles - 1),
-        height: size,
-        child: Stack(
-          children: [
-            for (var i = 0; i < shown.length; i++)
-              PositionedDirectional(
-                start: step * i,
-                child: ringed(SheenAvatar(name: shown[i], size: size)),
-              ),
-            if (counts)
-              PositionedDirectional(
-                start: step * shown.length,
-                child: ringed(
-                  SizedBox.square(
-                    key: const ValueKey('sheen-avatar-more'),
-                    dimension: size,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(color: t.colors.surfaceMuted, shape: BoxShape.circle),
-                      child: Center(
-                        child: MediaQuery.withNoTextScaling(
-                          child: Text(
-                            moreLabel!(names.length - shown.length),
-                            maxLines: 1,
-                            softWrap: false,
-                            style: t.type.headline.copyWith(
-                              fontSize: fontSize,
-                              fontWeight: SheenWeight.bold,
-                              height: 1,
-                              letterSpacing: fontSize * -.02,
-                              color: t.colors.textSecondary,
+    // inside a SheenSkeletonScope the faces and the count are circles, and the stack says nothing
+    return ExcludeSemantics(
+      excluding: SheenSkeletonScope.pulseOf(context) != null,
+      child: Semantics(
+        label: names.join(', '),
+        excludeSemantics: true,
+        child: SizedBox(
+          width: circles == 0 ? 0 : size + step * (circles - 1),
+          height: size,
+          child: Stack(
+            children: [
+              for (var i = 0; i < shown.length; i++)
+                PositionedDirectional(
+                  start: step * i,
+                  child: ringed(SheenAvatar(name: shown[i], size: size)),
+                ),
+              if (counts)
+                PositionedDirectional(
+                  start: step * shown.length,
+                  child: ringed(
+                    SheenSkeletonBlock(
+                      shape: const CircleBorder(),
+                      child: SizedBox.square(
+                        key: const ValueKey('sheen-avatar-more'),
+                        dimension: size,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(color: t.colors.surfaceMuted, shape: BoxShape.circle),
+                          child: Center(
+                            child: MediaQuery.withNoTextScaling(
+                              child: Text(
+                                moreLabel!(names.length - shown.length),
+                                maxLines: 1,
+                                softWrap: false,
+                                style: t.type.headline.copyWith(
+                                  fontSize: fontSize,
+                                  fontWeight: SheenWeight.bold,
+                                  height: 1,
+                                  letterSpacing: fontSize * -.02,
+                                  color: t.colors.textSecondary,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -183,8 +193,8 @@ class SheenAvatarStack extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

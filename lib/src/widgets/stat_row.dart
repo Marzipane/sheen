@@ -98,26 +98,36 @@ class SheenStatRow extends StatelessWidget {
 
   Widget _tile(BuildContext context, SheenStat stat) {
     final t = context.sheen;
-    return Semantics(
-      container: true,
-      label: '${stat.value} ${stat.label}',
-      excludeSemantics: true,
-      child: DecoratedBox(
-        key: const ValueKey('sheen-stat-tile'),
-        decoration: BoxDecoration(
-          color: SheenNested.of(context) ? t.colors.surfaceMuted : t.colors.surface,
-          borderRadius: BorderRadius.circular(_statRadius),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(SheenSpace.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(stat.value, style: t.type.sized(t.type.price, _statValueSize).copyWith(color: t.colors.text)),
-              const SizedBox(height: _statLineGap),
-              Text(stat.label, style: t.type.caption.copyWith(color: t.colors.textSecondary)),
-            ],
+    // inside a SheenSkeletonScope the value is a block as wide as the tile, its label stays, and the tile says nothing
+    return ExcludeSemantics(
+      excluding: SheenSkeletonScope.pulseOf(context) != null,
+      child: Semantics(
+        container: true,
+        label: '${stat.value} ${stat.label}',
+        excludeSemantics: true,
+        child: DecoratedBox(
+          key: const ValueKey('sheen-stat-tile'),
+          decoration: BoxDecoration(
+            color: SheenNested.of(context) ? t.colors.surfaceMuted : t.colors.surface,
+            borderRadius: BorderRadius.circular(_statRadius),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(SheenSpace.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SheenSkeletonBlock(
+                  fit: SheenSkeletonFit.width,
+                  child: Text(
+                    stat.value,
+                    style: t.type.sized(t.type.price, _statValueSize).copyWith(color: t.colors.text),
+                  ),
+                ),
+                const SizedBox(height: _statLineGap),
+                Text(stat.label, style: t.type.caption.copyWith(color: t.colors.textSecondary)),
+              ],
+            ),
           ),
         ),
       ),

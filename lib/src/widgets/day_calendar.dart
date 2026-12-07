@@ -144,11 +144,14 @@ class SheenDayCalendar extends StatelessWidget {
       );
     }
 
-    return SheenMonthGrid(
+    final grid = SheenMonthGrid(
       month: month,
       firstDayOfWeek: firstDayOfWeek,
       weekdayLabels: weekdayLabels,
-      head: (label) => Text(label, textAlign: TextAlign.center, style: headStyle),
+      head: (label) => SheenSkeletonBlock(
+        fit: SheenSkeletonFit.width,
+        child: Text(label, textAlign: TextAlign.center, style: headStyle),
+      ),
       // the heads' own 4 under them, then the grid's gap
       headGap: _headBelow + _gap,
       rowGap: _gap,
@@ -156,6 +159,10 @@ class SheenDayCalendar extends StatelessWidget {
       blank: const SizedBox(height: _dayHeight),
       day: cell,
     );
+    // inside a SheenSkeletonScope the weekday heads are blocks as wide as their columns and the days stay drawn; the
+    // month then takes no taps and says nothing
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    return skeleton ? ExcludeSemantics(child: IgnorePointer(child: grid)) : grid;
   }
 }
 

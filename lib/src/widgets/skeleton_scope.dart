@@ -24,13 +24,24 @@ enum SheenSkeletonFit {
 ///
 /// Each widget keeps its own geometry. A line of text in a [SheenListRow], a [SheenTileRow], a [SheenSectionLabel] or
 /// a [SheenPage]'s large title and subtitle becomes a block in the track colour as wide as its column and as tall as
-/// its line, with 7-point corners. A glyph tile keeps its shape in the track colour and hides its glyph. A
-/// [SheenStatusPill], a [SheenPrimaryButton] and a [SheenSecondaryButton] become blocks of their own size. The blocks
-/// pulse down to 55 % opacity and back every [SheenMotion.pulse] (1.4 seconds), and hold still with Reduce Motion.
+/// its line, with 7-point corners. So do a [SheenTextField]'s label over its box and its error, a [SheenStatRow]'s
+/// figures and a [SheenDayCalendar]'s weekday heads.
+///
+/// A [SheenStatusPill], a [SheenPrimaryButton], a [SheenSecondaryButton], a [SheenChip] of either size or with a glyph
+/// alone, the box of a [SheenTextField] or a [SheenPasswordField] of either look (an inset label inside it), each
+/// label and value of a [SheenKeyValueCard] (the values at the rows' end) and a [SheenStatusHeader]'s title and
+/// message become blocks of their own size, with 7-point corners.
+///
+/// Other parts keep their shape in the track colour and hide what they show: a row's glyph tile, a [SheenSwitch]'s
+/// capsule, a [SheenAvatar]'s circle (each face and the count of a `SheenAvatarStack`), a [SheenCheckBox]'s box, a
+/// [SheenPhotoCard] and a [SheenStatusHeader]'s tile or circle.
+///
+/// The blocks pulse down to 55 % opacity and back every [SheenMotion.pulse] (1.4 seconds), and hold still with Reduce
+/// Motion.
 ///
 /// A [SheenPage]'s bar, back button, trailing control and bottom bar stay as they are, and so does anything under a
-/// [SheenSkeletonKeep]. The blocks take no taps, and a screen reader hears [label] in place of the placeholder
-/// content.
+/// [SheenSkeletonKeep]. A [SheenStatRow]'s labels and a [SheenDayCalendar]'s days stay drawn. The blocks and the
+/// widgets named here take no taps or focus, and a screen reader hears [label] in place of the placeholder content.
 ///
 /// ```dart
 /// SheenSkeletonScope(

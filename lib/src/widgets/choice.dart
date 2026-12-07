@@ -73,30 +73,35 @@ class SheenChoiceGroup<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      role: SemanticsRole.radioGroup,
-      child: SheenListGroup(
-        children: [
-          for (final c in choices)
-            // one node per row: its label, its tap and its radio state
-            MergeSemantics(
-              child: Semantics(
-                inMutuallyExclusiveGroup: true,
-                checked: c.value == current,
-                child: SheenListRow(
-                  title: c.title,
-                  subtitle: c.detail,
-                  icon: c.icon,
-                  titleWeight: SheenWeight.bold,
-                  density: SheenRowDensity.comfortable,
-                  trailing: Visibility.maintain(visible: c.value == current, child: _check(t)),
-                  onTap: () => onPick(c.value),
+    // inside a SheenSkeletonScope the rows are skeletons with no check, and the group says nothing
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    return ExcludeSemantics(
+      excluding: skeleton,
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        role: SemanticsRole.radioGroup,
+        child: SheenListGroup(
+          children: [
+            for (final c in choices)
+              // one node per row: its label, its tap and its radio state
+              MergeSemantics(
+                child: Semantics(
+                  inMutuallyExclusiveGroup: true,
+                  checked: c.value == current,
+                  child: SheenListRow(
+                    title: c.title,
+                    subtitle: c.detail,
+                    icon: c.icon,
+                    titleWeight: SheenWeight.bold,
+                    density: SheenRowDensity.comfortable,
+                    trailing: Visibility.maintain(visible: c.value == current && !skeleton, child: _check(t)),
+                    onTap: () => onPick(c.value),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

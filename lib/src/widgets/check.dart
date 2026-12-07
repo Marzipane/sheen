@@ -146,7 +146,10 @@ class SheenCheckBox extends StatelessWidget {
       SheenTapTargetSize.padded => SheenSpace.hit,
       SheenTapTargetSize.shrinkWrap => SheenControlSize.check,
     };
-    return Semantics(
+    // inside a SheenSkeletonScope the box is a block of its size and corners, undimmed, with no taps and nothing to
+    // read
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    final box = Semantics(
       container: true,
       checked: value,
       enabled: enabled,
@@ -157,15 +160,21 @@ class SheenCheckBox extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: enabled ? _toggle : null,
           child: Opacity(
-            opacity: enabled ? 1 : SheenOpacity.disabled,
+            opacity: enabled || skeleton ? 1 : SheenOpacity.disabled,
             child: SizedBox.square(
               dimension: side,
-              child: Center(child: _Box(value: value)),
+              child: Center(
+                child: SheenSkeletonBlock(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.check)),
+                  child: _Box(value: value),
+                ),
+              ),
             ),
           ),
         ),
       ),
     );
+    return skeleton ? ExcludeSemantics(child: IgnorePointer(child: box)) : box;
   }
 }
 

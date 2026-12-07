@@ -76,6 +76,9 @@ class SheenKeyValueCard extends StatelessWidget {
     final tight = look == SheenKeyValueLook.tight;
     final style = tight ? t.type.subhead : t.type.sized(t.type.subhead, 14);
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    // inside a SheenSkeletonScope each label and value is a block of its own size, the value at the row's end; the
+    // card then takes no taps and says nothing
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     Widget value(SheenKeyValue r) => Text(
       r.value,
       textDirection: sheenTextDirectionOf(r.value),
@@ -86,7 +89,7 @@ class SheenKeyValueCard extends StatelessWidget {
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
-    return SheenCard(
+    final card = SheenCard(
       radius: tight ? SheenRadius.card : 26,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,20 +119,27 @@ class SheenKeyValueCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              r.label,
-                              textDirection: sheenTextDirectionOf(r.label),
-                              style: style.copyWith(color: t.colors.textSecondary),
+                            SheenSkeletonBlock(
+                              child: Text(
+                                r.label,
+                                textDirection: sheenTextDirectionOf(r.label),
+                                style: style.copyWith(color: t.colors.textSecondary),
+                              ),
                             ),
                             const SizedBox(width: 12),
                             // a value reads in its own direction ("965 ft" in an Arabic app) and keeps to the far side
                             Expanded(
-                              child: r.was == null
+                              child: r.was == null && !skeleton
                                   ? value(r)
-                                  // on a deal the usual value struck under it, as a hotel room shows it
+                                  // on a deal the usual value struck under it, as a hotel room shows it; a skeleton's
+                                  // blocks keep to the far side at their own width
                                   : Column(
                                       crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [value(r), SheenWasPrice(r.was!, size: 13)],
+                                      children: [
+                                        SheenSkeletonBlock(child: value(r)),
+                                        if (r.was case final was?)
+                                          SheenSkeletonBlock(child: SheenWasPrice(was, size: 13)),
+                                      ],
                                     ),
                             ),
                           ],
@@ -143,5 +153,6 @@ class SheenKeyValueCard extends StatelessWidget {
         ],
       ),
     );
+    return skeleton ? ExcludeSemantics(child: IgnorePointer(child: card)) : card;
   }
 }

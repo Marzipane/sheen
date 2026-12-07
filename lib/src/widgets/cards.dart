@@ -367,17 +367,21 @@ class SheenPhotoCard extends StatelessWidget {
       ),
     );
     final label = [title, ?subtitle].join(', ');
-    return onTap == null
-        ? Semantics(
-            container: true,
-            label: label,
-            child: ExcludeSemantics(child: card),
-          )
-        : SheenPressable(
-            onTap: onTap,
-            semanticLabel: label,
-            minSize: 0,
-            child: ExcludeSemantics(child: card),
-          );
+    // inside a SheenSkeletonScope, a block of the card's size and corners: no photo, no caption
+    return SheenSkeletonBlock(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.photo)),
+      child: onTap == null
+          ? Semantics(
+              container: true,
+              label: label,
+              child: ExcludeSemantics(child: card),
+            )
+          : SheenPressable(
+              onTap: onTap,
+              semanticLabel: label,
+              minSize: 0,
+              child: ExcludeSemantics(child: card),
+            ),
+    );
   }
 }

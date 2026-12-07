@@ -373,17 +373,22 @@ class _SheenTextFieldState extends State<SheenTextField> {
         child: value,
       );
     }
+    // inside a SheenSkeletonScope the box is a block of its size, its label inside it, and the label above it and the
+    // error are blocks as wide as the field; the field then takes no focus, no taps and says nothing
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!inset) ...[labelLine, const SizedBox(height: 6)],
-        box,
+        if (!inset) ...[SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: labelLine), const SizedBox(height: 6)],
+        SheenSkeletonBlock(child: box),
         if (hasError) ...[
           const SizedBox(height: 6),
-          Semantics(
-            liveRegion: true,
-            child: Text(widget.error!, style: t.type.caption.copyWith(color: errorText)),
+          SheenSkeletonBlock(
+            fit: SheenSkeletonFit.width,
+            child: Semantics(
+              liveRegion: true,
+              child: Text(widget.error!, style: t.type.caption.copyWith(color: errorText)),
+            ),
           ),
         ],
       ],

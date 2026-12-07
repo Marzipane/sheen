@@ -170,26 +170,40 @@ class SheenStatusHeader extends StatelessWidget {
       ),
     };
     final messageStyle = t.type.subhead.copyWith(color: t.colors.textSecondary);
+    // inside a SheenSkeletonScope the tile or circle keeps its shape in the track colour and hides its glyph, and the
+    // title and the message are blocks of their own size
     return Padding(
       padding: padding,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          glyph,
+          SheenSkeletonBlock(
+            shape: switch (hero) {
+              SheenStatusHero.circle => const CircleBorder(),
+              SheenStatusHero.tile => const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(_tileRadius)),
+              ),
+            },
+            child: glyph,
+          ),
           SizedBox(height: toTitle),
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: t.type.title.copyWith(color: t.colors.text),
+          SheenSkeletonBlock(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: t.type.title.copyWith(color: t.colors.text),
+              ),
             ),
           ),
           if (message case final message?) ...[
             SizedBox(height: toMessage),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: _messageMaxZeros * _zeroAdvance(context, messageStyle)),
-              child: Text(message, textAlign: TextAlign.center, style: messageStyle),
+              child: SheenSkeletonBlock(
+                child: Text(message, textAlign: TextAlign.center, style: messageStyle),
+              ),
             ),
           ],
         ],
