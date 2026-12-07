@@ -399,14 +399,16 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
 
   // Its text stays at the system size, as UISegmentedControl's does under Dynamic Type.
   Widget _build(BuildContext context) {
-    final counts = widget.segments.any((s) => s.count != null);
     return switch (widget.look) {
-      SheenSegmentedLook.glass => _glass(context, counts),
-      SheenSegmentedLook.tonal => _tonal(context, counts),
+      SheenSegmentedLook.glass => _glass(context),
+      SheenSegmentedLook.tonal => _tonal(context),
     };
   }
 
-  Widget _tonal(BuildContext context, bool counts) {
+  /// Whether a segment has a count line under its label.
+  bool get _counts => widget.segments.any((s) => s.count != null);
+
+  Widget _tonal(BuildContext context) {
     final t = context.sheen;
     return SizedBox(
       height: _tonalSegment + 2 * _tonalInset,
@@ -423,15 +425,9 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
             top: 0,
             height: _tonalSegment,
             gap: _tonalGap,
-            label: (s, chosen) => Padding(
+            label: (i) => Padding(
               padding: const EdgeInsets.symmetric(horizontal: _tonalLabelInset),
-              child: _label(
-                t,
-                s,
-                chosen: chosen,
-                size: counts ? _tonalCountLabel : _tonalLabel,
-                weight: SheenWeight.semibold,
-              ),
+              child: _label(t, i, size: _counts ? _tonalCountLabel : _tonalLabel, weight: SheenWeight.semibold),
             ),
           ),
         ),
@@ -439,9 +435,9 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
     );
   }
 
-  Widget _glass(BuildContext context, bool counts) {
+  Widget _glass(BuildContext context) {
     final t = context.sheen;
-    final h = counts ? 48.0 : 36.0;
+    final h = _counts ? 48.0 : 36.0;
     // inside a sheet: the iOS look on the nested surface (a grey track, a raised thumb), not glass on a white ground
     final nested = SheenNested.of(context);
     Widget track({required Widget child}) => nested
@@ -475,13 +471,8 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
             top: 3,
             height: h - 6,
             gap: 0,
-            label: (s, chosen) => _label(
-              t,
-              s,
-              chosen: chosen,
-              size: counts ? 12 : 13,
-              weight: chosen ? FontWeight.w700 : FontWeight.w600,
-            ),
+            label: (i) =>
+                _label(t, i, size: _counts ? 12 : 13, weight: i == widget.index ? FontWeight.w700 : FontWeight.w600),
           ),
         ),
       ),
@@ -495,7 +486,7 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
     required double top,
     required double height,
     required double gap,
-    required Widget Function(SheenSegment segment, bool chosen) label,
+    required Widget Function(int index) label,
   }) {
     final n = widget.segments.length;
     return LayoutBuilder(
@@ -531,7 +522,7 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
                       },
                       child: SizedBox(
                         height: height,
-                        child: Center(child: ExcludeSemantics(child: label(widget.segments[i], i == widget.index))),
+                        child: Center(child: ExcludeSemantics(child: label(i))),
                       ),
                     ),
                   ),
@@ -543,15 +534,11 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
     );
   }
 
-  // The label of [s] at [size] in [weight], over its count line when it has one; both in the text colour when [chosen].
-  Widget _label(
-    SheenThemeData t,
-    SheenSegment s, {
-    required bool chosen,
-    required double size,
-    required FontWeight weight,
-  }) {
-    final color = chosen ? t.colors.text : t.colors.textSecondary;
+  // The label of segment [i] at [size] in [weight], over its count line when it has one; both in the text colour
+  // when it is the chosen one.
+  Widget _label(SheenThemeData t, int i, {required double size, required FontWeight weight}) {
+    final s = widget.segments[i];
+    final color = i == widget.index ? t.colors.text : t.colors.textSecondary;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
