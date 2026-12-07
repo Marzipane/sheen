@@ -47,7 +47,8 @@ const double _chipGlyphSide = 11;
 /// reader hears it as disabled.
 ///
 /// Put chips in a [SheenChipRow], which scrolls sideways or, with [SheenChipLayout.wrap], wraps onto more lines. In a
-/// [SheenChipLayout.grid] cell the capsule fills the cell's width and centres its label.
+/// [SheenChipLayout.grid] cell the capsule fills the cell's width and centres its label, and the chip's box reaches 4
+/// above and 4 below the capsule at either size, so the grid's rows keep its spacing between their capsules.
 ///
 /// {@category Selection}
 class SheenChip extends StatelessWidget {
@@ -123,6 +124,7 @@ class SheenChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final fg = selected ? t.colors.background : t.colors.text;
+    final cell = SheenChipCellScope.of(context);
     final (height, side, labelSize) = switch (size) {
       SheenChipSize.regular => (_chipHeight, _chipSide, _chipLabel),
       SheenChipSize.small => (_chipHeightSmall, _chipSideSmall, _chipLabelSmall),
@@ -142,14 +144,16 @@ class SheenChip extends StatelessWidget {
         onTap: onTap,
         selected: selected,
         semanticLabel: [label, ?count].join(', '),
-        // a glyph alone lays out at the size it draws, as an icon button does, so a badge sits at its corner
-        minSize: _glyphOnly ? 0 : SheenSpace.hit,
+        // a glyph alone lays out at the size it draws, as an icon button does, so a badge sits at its corner; in a grid
+        // cell every chip's box reaches the same room past its capsule, so the rows' capsules sit the grid's spacing
+        // apart whatever their size
+        minSize: cell ? height + SheenChipCellScope.room : (_glyphOnly ? 0 : SheenSpace.hit),
         child: ExcludeSemantics(
           child: SheenSkeletonBlock(
             child: SizedBox(
               key: const ValueKey('sheen-chip-face'),
               // in a grid cell the capsule takes the cell's width and centres its content
-              width: SheenChipCellScope.of(context) ? double.infinity : null,
+              width: cell ? double.infinity : null,
               height: height,
               child: selected
                   ? DecoratedBox(

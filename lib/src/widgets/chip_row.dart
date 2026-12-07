@@ -52,8 +52,8 @@ class SheenChipRow extends StatefulWidget {
   final List<Widget> children;
 
   /// The space between chips, and between lines when they wrap. In a [SheenChipLayout.grid] it is the space between
-  /// the capsules, across and down: a chip's 44-point box already holds 4 above and 4 below a regular capsule
-  /// ([SheenControlSize.chip]), so the rows' boxes sit that much closer.
+  /// the capsules, across and down, at either [SheenChipSize]: in a cell a chip's box reaches 4 above and 4 below its
+  /// capsule, so the rows' boxes sit that much closer.
   final double spacing;
 
   /// One scrolling line (the default), as many lines as the chips need, or a grid of equal cells.
@@ -77,9 +77,6 @@ class _SheenChipRowState extends State<SheenChipRow> {
   /// Room around the chips for their soft shadows.
   static const EdgeInsets _shadowRoom = EdgeInsets.fromLTRB(16, 16, 16, 32);
 
-  /// How far a chip's box reaches past a regular capsule, above and below together.
-  static const double _chipBoxRoom = SheenSpace.hit - SheenControlSize.chip;
-
   bool _before = false, _after = false;
 
   bool _onMetrics(ScrollMetrics m) {
@@ -98,7 +95,7 @@ class _SheenChipRowState extends State<SheenChipRow> {
     final large = SheenType.isLargeText(MediaQuery.textScalerOf(context));
     final across = math.max(1, large ? widget.columns - 1 : widget.columns);
     // the capsules sit [spacing] apart down too: the boxes of two rows already keep the room around their capsules
-    final down = math.max(0.0, widget.spacing - _chipBoxRoom);
+    final down = math.max(0.0, widget.spacing - SheenChipCellScope.room);
     final cells = widget.children;
     return Padding(
       padding: widget.padding,
