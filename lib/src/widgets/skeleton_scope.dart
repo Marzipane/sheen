@@ -41,7 +41,8 @@ enum SheenSkeletonFit {
 ///
 /// A [SheenStepsLine] draws each bar, dot and joining line in the track colour, each bar's label as a block as wide as
 /// its bar and each dot's label as a block of its own size. A [SheenCodeField] draws each box as a block of its size
-/// and corners and waits to take its focus.
+/// and corners and waits to take its focus. A [SheenEmptyState] of either form draws its circle, or a bare glyph's
+/// room, as a round block and its title, message and action as blocks of their own size.
 ///
 /// The blocks pulse down to 55 % opacity and back every [SheenMotion.pulse] (1.4 seconds), and hold still with Reduce
 /// Motion.
