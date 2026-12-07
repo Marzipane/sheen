@@ -60,6 +60,7 @@ export 'src/widgets/sheet.dart';
 export 'src/widgets/skeleton_scope.dart';
 export 'src/widgets/slider.dart';
 export 'src/widgets/spinner.dart';
+export 'src/widgets/stat_row.dart';
 export 'src/widgets/states.dart';
 export 'src/widgets/status_screen.dart';
 export 'src/widgets/steps_line.dart';
