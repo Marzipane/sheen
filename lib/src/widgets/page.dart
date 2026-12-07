@@ -383,7 +383,14 @@ class SheenBottomBarSpace extends InheritedWidget {
   bool updateShouldNotify(SheenBottomBarSpace oldWidget) => oldWidget.height != height;
 }
 
+/// The letter spacing of a [SheenSectionLabel] in left-to-right text, in ems of its size, as sheen's web section
+/// heads set it (`.06em`); right to left it is none.
+const double _sectionLabelTracking = .06;
+
 /// A small upper-case label over a group of rows, such as "PERSONAL DETAILS"; a header for screen readers.
+///
+/// Left to right its letters are spaced .06em apart, 0.78 at its 13 points. Right to left they are not, so joined
+/// letters, as in Arabic, stay joined.
 ///
 /// With an [actionLabel] it ends in a text link, such as "See all 18": in [SheenType.footnote]'s size and the regular
 /// weight, at the end of the line, [SheenSpace.m] at least from the label.
@@ -408,6 +415,7 @@ class SheenSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
+    final style = t.type.footnote;
     final label = Semantics(
       header: true,
       // inside a SheenSkeletonScope, a block as wide as the line
@@ -415,10 +423,14 @@ class SheenSectionLabel extends StatelessWidget {
         fit: SheenSkeletonFit.width,
         child: Text(
           text.toUpperCase(),
-          style: t.type.footnote.copyWith(
+          style: style.copyWith(
             color: t.colors.textSecondary,
             fontWeight: FontWeight.w600,
-            letterSpacing: .5,
+            letterSpacing: switch (Directionality.of(context)) {
+              TextDirection.ltr => _sectionLabelTracking * style.fontSize!,
+              // spaced letters would pull joined scripts, such as Arabic, apart
+              TextDirection.rtl => 0,
+            },
           ),
         ),
       ),
