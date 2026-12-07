@@ -57,15 +57,20 @@ const double _ringWidth = 1.5;
 /// How much of the tone a [SheenToastEdge.ring] shows.
 const double _ringAlpha = .6;
 
+/// The label size of a [SheenBannerAction.link] action, and the room at each side of its label, as sheen's web text
+/// links in toasts set them (`.k-flink`).
+const double _linkSize = 13, _linkSide = 8;
+
 /// A short message at the top of the screen, above every page, sheet and the keyboard: a glass capsule with a glyph in
 /// the colour of its [SheenTone].
 ///
 /// Screen readers hear it; a tap closes it; a new toast replaces the one shown. It stays for its [readingTime], and
 /// while the app is inactive (a system alert over it) its time does not run.
 ///
-/// An action, such as Retry, sits at the end as a small tonal button. Its tap closes the toast and then calls it. When
-/// the message would not fit its four lines beside the action, or the action would take more than half the row, as at a
-/// large text size, the action moves under the message. With a screen
+/// An action, such as Retry, sits at the end as a small tonal button, or as a text link with
+/// [SheenBannerAction.link]. Its tap closes the toast and then calls it. When the message would not fit its four lines
+/// beside the action, or the action would take more than half the row, as at a large text size, the action moves under
+/// the message. With a screen
 /// reader on, a toast with an action stays until it is tapped, so the reader can reach the action, and the reader
 /// hears the message, the action and [SheenStrings.staysUntilTapped].
 ///
@@ -92,6 +97,11 @@ abstract final class SheenToast {
   /// [placement] [SheenToastPlacement.belowBar] shows the toast under a page's bar rather than over it, [edge]
   /// [SheenToastEdge.ring] rings it in its tone, such as a failure in [SheenTone.danger], and [width]
   /// [SheenToastWidth.fill] spans it across the page as a card.
+  ///
+  /// [action] sets how the action shows. [SheenBannerAction.button], the default, draws a tonal capsule 40 high.
+  /// [SheenBannerAction.link] draws a [SheenTextLink] with no fill: the label at 13 points, semibold, in
+  /// [SheenColors.accentText], 8 at each side, in a tap area of at least [SheenSpace.hit], such as Undo after a list
+  /// was cleared.
   static bool show(
     BuildContext context,
     String message, {
@@ -103,6 +113,7 @@ abstract final class SheenToast {
     SheenToastPlacement placement = SheenToastPlacement.top,
     SheenToastEdge edge = SheenToastEdge.plain,
     SheenToastWidth width = SheenToastWidth.content,
+    SheenBannerAction action = SheenBannerAction.button,
   }) {
     assert((actionLabel == null) == (onAction == null), 'SheenToast.show: give actionLabel and onAction together');
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -127,6 +138,7 @@ abstract final class SheenToast {
           placement: placement,
           edge: edge,
           width: width,
+          action: action,
         ),
       ),
     );
@@ -186,6 +198,19 @@ bool _fits(String message, TextStyle style, double width, TextScaler scaler, Tex
   return fits;
 }
 
+/// The width of [text] set on one line in [style].
+double _lineWidth(String text, TextStyle style, TextScaler scaler, TextDirection direction) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: direction,
+    textScaler: scaler,
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
 class _SheenToastView extends StatefulWidget {
   const _SheenToastView({
     required this.message,
@@ -197,6 +222,7 @@ class _SheenToastView extends StatefulWidget {
     required this.placement,
     required this.edge,
     required this.width,
+    required this.action,
   });
 
   final String message;
@@ -208,6 +234,7 @@ class _SheenToastView extends StatefulWidget {
   final SheenToastPlacement placement;
   final SheenToastEdge edge;
   final SheenToastWidth width;
+  final SheenBannerAction action;
 
   @override
   State<_SheenToastView> createState() => _SheenToastViewState();
@@ -223,8 +250,37 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     super.dispose();
   }
 
-  Widget _action(String label) =>
-      SheenCapsuleAction(label: label, onTap: widget.onAction, targetKey: const ValueKey('sheen-toast-action'));
+  Widget _action(String label) => switch (widget.action) {
+    SheenBannerAction.button => SheenCapsuleAction(
+      label: label,
+      onTap: widget.onAction,
+      targetKey: const ValueKey('sheen-toast-action'),
+    ),
+    SheenBannerAction.link => SheenTextLink(
+      key: const ValueKey('sheen-toast-action'),
+      label: label,
+      onPressed: widget.onAction,
+      size: _linkSize,
+      padding: const EdgeInsets.symmetric(horizontal: _linkSide),
+    ),
+  };
+
+  /// The width the action takes for [label], measured as it draws: its text in [base] merged with its own style, and
+  /// the room at its sides.
+  double _actionWidth(SheenThemeData t, String label, TextStyle base, TextScaler scaler, TextDirection direction) =>
+      switch (widget.action) {
+        SheenBannerAction.button => SheenCapsuleAction.widthOf(
+          label,
+          base.merge(SheenCapsuleAction.styleOf(t)),
+          scaler,
+          direction,
+        ),
+        // as SheenTextLink sets its label; its tap area is never narrower than SheenSpace.hit
+        SheenBannerAction.link => math.max(
+          SheenSpace.hit,
+          _lineWidth(label, base.merge(t.type.sized(t.type.headline, _linkSize)), scaler, direction) + 2 * _linkSide,
+        ),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -259,9 +315,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final width = math.min(mq.size.width - 2 * SheenSpace.l, _maxWidth);
     // what the message and the action share: the toast less its side padding, the glyph and the gaps between them
     final room = fill ? width - 2 * _fillSide - _glyphSize - 2 * _gap : width - SheenSpace.l - _glyphSize - 3 * _gap;
-    final actionWidth = label == null
-        ? 0.0
-        : SheenCapsuleAction.widthOf(label, base.merge(SheenCapsuleAction.styleOf(t)), mq.textScaler, direction);
+    final actionWidth = label == null ? 0.0 : _actionWidth(t, label, base, mq.textScaler, direction);
     final under =
         label != null &&
         (actionWidth > room / 2 ||

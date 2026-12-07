@@ -51,6 +51,7 @@ export 'src/widgets/list_rows.dart';
 export 'src/widgets/menu.dart';
 export 'src/widgets/page.dart';
 export 'src/widgets/password_field.dart';
+export 'src/widgets/photo_grid.dart';
 export 'src/widgets/progress.dart';
 export 'src/widgets/range_histogram.dart';
 export 'src/widgets/rating.dart';

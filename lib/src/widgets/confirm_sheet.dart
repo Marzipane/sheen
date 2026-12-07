@@ -39,6 +39,9 @@ final List<BoxShadow> _shadow = [
 /// The sheet rises from the bottom with a grabber, a centred [title] and [message], and two buttons that span it, the
 /// primary over the secondary. It keeps the theme of the screen that opens it; with Reduce Motion it fades in.
 ///
+/// [primaryTone] [SheenTone.danger] makes the primary button red with a white label ([SheenPrimaryButton.tone]), for
+/// an action that can't be undone, such as cancelling a booking. Null, the default, keeps the accent.
+///
 /// ```dart
 /// final publish = await showSheenConfirmSheet(
 ///   context: context,
@@ -56,6 +59,7 @@ Future<bool?> showSheenConfirmSheet({
   required String primaryLabel,
   required String secondaryLabel,
   String? message,
+  SheenTone? primaryTone,
 }) {
   final reduced = SheenMotion.reduced(context);
   final navigator = Navigator.of(context, rootNavigator: true);
@@ -77,6 +81,7 @@ Future<bool?> showSheenConfirmSheet({
           secondaryLabel: secondaryLabel,
           onPrimary: () => Navigator.of(c).pop(true),
           onSecondary: () => Navigator.of(c).pop(false),
+          primaryTone: primaryTone,
         ),
       ),
     ),
@@ -112,6 +117,7 @@ class SheenConfirmSheetBody extends StatelessWidget {
     required this.secondaryLabel,
     required this.onSecondary,
     this.message,
+    this.primaryTone,
   });
 
   /// The question, such as "Publish this post?".
@@ -119,6 +125,10 @@ class SheenConfirmSheetBody extends StatelessWidget {
 
   /// What the action does, under the title.
   final String? message;
+
+  /// The primary button's [SheenPrimaryButton.tone]: [SheenTone.danger] makes it red with a white label, for an action
+  /// that can't be undone. Null, the default, keeps the accent.
+  final SheenTone? primaryTone;
 
   /// The action's label.
   final String primaryLabel;
@@ -182,6 +192,7 @@ class SheenConfirmSheetBody extends StatelessWidget {
                     expand: true,
                     height: SheenControlSize.button,
                     onPressed: onPrimary,
+                    tone: primaryTone,
                   ),
                   const SizedBox(height: SheenSpace.s),
                   SheenSecondaryButton(label: secondaryLabel, expand: true, onPressed: onSecondary),

@@ -70,7 +70,16 @@ const double _primarySide = 22;
 /// The glyph size of a [SheenButtonSize.small] button.
 const double _smallGlyph = 16;
 
-/// The one prominent action of a view: a capsule of accent-tinted glass with a [SheenColors.onAccent] label.
+/// The fill of a [SheenPrimaryButton] in [tone] from [colors]: the accent, or for [SheenTone.danger] the deal red of
+/// sheen's web pages ([SheenColors.badge]).
+Color _primaryFill(SheenTone? tone, SheenColors colors) => switch (tone) {
+  SheenTone.danger => colors.badge,
+  // the constructor asserts that no other tone reaches here
+  _ => colors.accent,
+};
+
+/// The one prominent action of a view: a capsule of accent-tinted glass with a [SheenColors.onAccent] label. With
+/// [tone] [SheenTone.danger] it is red, for an action that can't be undone.
 ///
 /// It darkens while pressed, under [SheenColors.pressedOverlay]. While [loading] it shows a spinner before the label and ignores taps; with [onPressed]
 /// null it is disabled ([SheenOpacity.disabled]).
@@ -92,10 +101,24 @@ class SheenPrimaryButton extends StatelessWidget {
     this.variant = SheenPrimaryVariant.glass,
     this.size = SheenButtonSize.regular,
     this.labelLines,
-  });
+    this.tone,
+  }) : assert(
+         tone == null || tone == SheenTone.info || tone == SheenTone.danger,
+         'A SheenPrimaryButton fills with the accent (null or SheenTone.info) or the danger red (SheenTone.danger).',
+       );
 
   /// The look: accent glass (the default) or the calmer satin capsule.
   final SheenPrimaryVariant variant;
+
+  /// The colour the button fills with, in either [variant]. Null, the default, and [SheenTone.info] fill with the
+  /// accent. [SheenTone.danger] fills with the deal red of sheen's web pages ([SheenColors.badge]: #C62828 in light,
+  /// #D93036 in dark) under a white label, for an action that can't be undone, such as cancelling a booking: the
+  /// variant's glass or satin recipe tinted red, its shadow red at the recipe's own strength. Loading and disabled
+  /// keep the red.
+  ///
+  /// The other tones assert: sheen's web pages fill no button with them, and the dark theme lightens them for text,
+  /// too light under a white label.
+  final SheenTone? tone;
 
   /// How many lines the label may take: [SheenLabelLines.two] wraps a long label and grows the button from its
   /// [height]. When null, the [SheenButtonRow] around the button decides, and [SheenLabelLines.one] outside one.
@@ -134,14 +157,23 @@ class SheenPrimaryButton extends StatelessWidget {
     final two = lines == SheenLabelLines.two;
     final minHeight = small ? SheenControlSize.buttonSmall : height;
     final shape = _shapeOf(lines, minHeight);
+    final fill = _primaryFill(tone, t.colors);
+    final danger = tone == SheenTone.danger;
+    final onFill = danger ? SheenColors.onColorFor(fill) : t.colors.onAccent;
     final text = switch ((small, variant)) {
       (true, _) => t.type.sized(t.type.headline, _smallLabel),
       (false, SheenPrimaryVariant.glass) => t.type.headline,
       (false, SheenPrimaryVariant.satin) => t.type.sized(t.type.headline, 16),
-    }.copyWith(color: t.colors.onAccent, height: two ? _twoLineHeight : null);
-    final glass = switch (variant) {
-      SheenPrimaryVariant.glass => null,
-      SheenPrimaryVariant.satin => SheenGlassStyle.satin(accent: t.colors.accent),
+    }.copyWith(color: onFill, height: two ? _twoLineHeight : null);
+    final prominent = t.glass.prominent;
+    final glass = switch ((variant, danger)) {
+      (SheenPrimaryVariant.glass, false) => null,
+      // the theme's prominent recipe on the red, its shadow recoloured at the recipe's own strength
+      (SheenPrimaryVariant.glass, true) => prominent.copyWith(
+        tint: fill,
+        shadows: [for (final s in prominent.shadows) s.copyWith(color: fill.withValues(alpha: s.color.a))],
+      ),
+      (SheenPrimaryVariant.satin, _) => SheenGlassStyle.satin(accent: fill),
     };
     final inset = small ? SheenButtonInset.small : const EdgeInsets.symmetric(horizontal: _primarySide, vertical: 6);
     Widget content(bool pressed) {
@@ -164,10 +196,7 @@ class SheenPrimaryButton extends StatelessWidget {
                 title,
                 Text(
                   subLabel!,
-                  style: t.type.caption.copyWith(
-                    color: t.colors.onAccent.withValues(alpha: .85),
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: t.type.caption.copyWith(color: onFill.withValues(alpha: .85), fontWeight: FontWeight.w500),
                 ),
               ],
             );
@@ -192,7 +221,7 @@ class SheenPrimaryButton extends StatelessWidget {
                     ],
                     if (icon != null && !loading) ...[
                       ExcludeSemantics(
-                        child: SheenIcon(icon!, size: small ? _smallGlyph : 19, stroke: 2, color: t.colors.onAccent),
+                        child: SheenIcon(icon!, size: small ? _smallGlyph : 19, stroke: 2, color: onFill),
                       ),
                       const SizedBox(width: SheenSpace.s),
                     ],

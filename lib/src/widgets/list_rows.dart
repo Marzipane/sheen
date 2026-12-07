@@ -604,7 +604,9 @@ class SheenListRow extends StatelessWidget {
   /// Called when the row is tapped; null makes the row static.
   final VoidCallback? onTap;
 
-  /// What a screen reader says; the title, subtitle and value when null. A [below] widget adds its own words after it.
+  /// What a screen reader says; the title, subtitle and value when null, and on a tappable row the label of a
+  /// [SheenStatusPill] given as [trailing], after the value, wherever the pill sits. A [below] widget adds its own words
+  /// after it.
   final String? semanticLabel;
 
   /// The row's height, padding and gaps: [SheenRowDensity.compact], the default, [SheenRowDensity.medium] or
@@ -776,10 +778,15 @@ class SheenListRow extends StatelessWidget {
     );
     if (skeleton) return ExcludeSemantics(child: IgnorePointer(child: row(false)));
     if (onTap == null) return row(false);
+    // the row keeps its trailing widget quiet, so it speaks a status pill's words itself, after the value it follows
+    final pill = switch (trailing) {
+      SheenStatusPill(:final label) => label,
+      _ => null,
+    };
     return SheenPressable(
       onTap: onTap,
       pressedScale: 1,
-      semanticLabel: semanticLabel ?? [title, ?subtitle, ?value, ?wasValue].join(', '),
+      semanticLabel: semanticLabel ?? [title, ?subtitle, ?value, ?wasValue, ?pill].join(', '),
       builder: (context, pressed) => row(pressed),
     );
   }
