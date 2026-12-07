@@ -65,7 +65,8 @@ class SheenGlass extends StatelessWidget {
 
     if (opaque) {
       final solid = switch (variant) {
-        SheenGlassVariant.prominent => theme.colors.accent,
+        // a recipe of its own keeps its tint, such as a red primary button's
+        SheenGlassVariant.prominent => style?.tint ?? theme.colors.accent,
         _ => theme.isDark ? theme.colors.surfaceMuted : theme.colors.surface,
       };
       final s = shape;
