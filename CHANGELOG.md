@@ -3,7 +3,7 @@
 Every new option below defaults to the look a widget had before. Changed lists five widgets that draw the shapes of
 their content inside a `SheenSkeletonScope`, where they drew their content or one slab: a loading page doesn't know
 its steps, code, words or title yet. Fixed lists the icon-only chip's tap box, a trailing pill that ran past a narrow
-row at the largest text, and docs that named page classes.
+row at the largest text, a status pill whose wrapped label filled it edge to edge, and docs that named page classes.
 
 - `SheenPrimaryButton.hold`: a primary button that calls `onHeld` only after the finger stays down on it for
   `holdDuration`, for an action a stray tap must not start, such as an alarm. `holdDuration` is required and has no
@@ -64,7 +64,12 @@ No golden scene draws a `SheenSkeletonScope`, so none of these moves a golden.
   widget was wider than the text column under the title, such as a medium `SheenStatusPill` at the largest text size
   on a 375-point phone (a 265-point column). The trailing widget now takes at most the column's width, and a value
   before it ellipsizes in the room left. A `SheenStatusPill` given less width than its label wraps the label over more
-  lines and grows taller, as the web pill's label wraps in a narrow column. Rows and pills that fit keep their look.
+  lines and grows taller, as the web pill's label wraps in a narrow column. Rows that fit keep their look.
+- A medium `SheenStatusPill` sets its label on the web pill's line height of 1.5 (it was 1), centred in its 26
+  points, and grows with the text: 26 times the text scale for one line, and a wrapped label keeps that line's space
+  above and below it. Before, a wrapped or large label filled the pill edge to edge, and Arabic letters ran past its
+  foot. At the standard size the pill stays 26 high and its label moves less than a point; the small pill stays as it
+  was.
 - `SheenChip.iconOnly` lays out in a 44-point box (`SheenSpace.hit`) by default, as a labelled chip in the same row
   does, and the whole box takes taps: 3 past each side of the capsule and 4 above and below it (5 for a small chip).
   0.6.20 laid it out and took taps at the 38 x 36 it draws (38 x 34 small), under the 44 points the other chips take.
