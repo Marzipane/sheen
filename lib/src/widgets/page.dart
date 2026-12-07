@@ -4,7 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
-/// The space between a bar title capsule that fills the bar ([SheenBarTitleFit.fill]) and the button places beside it.
+/// The space between a bar title capsule that fills the bar ([SheenBarTitleFit.fill], [SheenBarTitleFit.fillToEnd])
+/// and the button places beside it.
 const double _barGap = 10;
 
 /// How a [SheenPage] sizes the capsule of its [SheenPage.barTitle].
@@ -17,6 +18,11 @@ enum SheenBarTitleFit {
   /// Fills the bar: its 44-point height, and the room between the button places at each side, 10 points from each,
   /// with the text centred and [SheenSpace.ml] at its sides.
   fill,
+
+  /// As [fill] at the start. At the end, with no [SheenPage.trailing] control, the capsule runs to the page's end
+  /// inset, where [fill] keeps a button's room, such as a bar with a back button and a title only. With a trailing
+  /// control it is [fill].
+  fillToEnd,
 }
 
 /// A full-screen page with an iOS-style large title.
@@ -77,8 +83,8 @@ class SheenPage extends StatefulWidget {
   /// A second line under [barTitle] in the same capsule, such as the step of a flow; a screen reader hears both.
   final String? barDetail;
 
-  /// How [barTitle]'s capsule takes the bar: sized to its text and centred (the default), or filling the bar between
-  /// its buttons.
+  /// How [barTitle]'s capsule takes the bar: sized to its text and centred (the default), filling the bar between its
+  /// buttons, or running from the start button to the end inset when no [trailing] control takes the end.
   final SheenBarTitleFit barTitleFit;
 
   /// Content above the large title, such as an alert about the page's state; it scrolls with the page, and
@@ -207,7 +213,11 @@ class _SheenPageState extends State<SheenPage> {
     final w = widget;
     final title = w.title;
     final canGoBack = w.onBack != null || (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
-    final fills = w.barTitle != null && w.barTitleFit == SheenBarTitleFit.fill;
+    final fills = w.barTitle != null && w.barTitleFit != SheenBarTitleFit.text;
+    // the room the bar title keeps at each side for the buttons: a button and the gap beside a capsule that fills the
+    // bar, 52 around a centred one; fillToEnd gives the end's room back when no trailing control takes it
+    final double room = fills ? SheenSpace.hit + _barGap : 52;
+    final double endRoom = fills && w.barTitleFit == SheenBarTitleFit.fillToEnd && w.trailing == null ? 0 : room;
     final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : 112);
     final items = <Widget>[
       if (w.aboveTitle case final above?)
@@ -272,10 +282,10 @@ class _SheenPageState extends State<SheenPage> {
           // the bottom bar floats over the list: a focused field scrolls clear of it
           SheenBottomBarSpace(height: w.bottom == null ? 0 : SheenBottomBarSpace.bar, child: list),
           SheenScrollEdge.top(height: pad.top + 72),
-          Positioned(
+          PositionedDirectional(
             top: pad.top + SheenPage.barTop,
-            left: inset + (fills ? SheenSpace.hit + _barGap : 52),
-            right: inset + (fills ? SheenSpace.hit + _barGap : 52),
+            start: inset + room,
+            end: inset + endRoom,
             height: SheenSpace.hit,
             child: IgnorePointer(
               child: fills
