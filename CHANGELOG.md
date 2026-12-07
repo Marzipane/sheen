@@ -57,16 +57,17 @@ tag), a glass tint under Reduce Transparency and the skeleton docs.
   `SheenSkeletonScope`. `SheenKeyValueKind.regular` stays the default.
 - `SheenKeyValue.tone`: the value takes the tone's colour, such as `SheenTone.success` for a discount (`.o-green`),
   over the colour of its kind and of a link; the label keeps its own. Null, the default, keeps the value as it was.
-- `SheenPhotoGrid`, `SheenPhotoTile` and `SheenPhotoAddTile`: photos in three equal square columns, 8 apart across
-  and down, from the start of the line (`.o-photos`). A photo tile covers its cell with its image, clipped to
-  14-point corners, with an optional caption chip 6 in from its start and its foot: 10.5-point bold white text on
-  black at 45 %, 2 above and below and 6 at the sides, a long caption ending in an ellipsis (`.o-cap`). While the
-  image loads or when it fails the tile shows the gradient of a `SheenImagePlaceholder`, and in the dark theme the
-  photo dims as a `SheenPhotoCard`'s does (78 % brightness, 90 % saturation) while the caption keeps its white. A
-  screen reader hears the tile as an image named by its `semanticLabel` or its caption, and as a button with
-  `onTap`. The add tile draws a 25-point camera in the accent text colour on the tonal fill (`.o-add`), reads as a
-  button and dims with `onTap` null. Inside a `SheenSkeletonScope` every tile is a block of its cell and corners.
-  `SheenPhotoCard` and the tiles now draw their photos with one shared part, and the card looks as it did.
+- `SheenPhotoGrid`, `SheenPhotoThumbnail` and `SheenPhotoAddThumbnail`: photos in three equal square columns, 8
+  apart across and down, from the start of the line (`.o-photos`). A thumbnail covers its cell with its image,
+  clipped to 14-point corners, with an optional caption chip 6 in from its start and its foot: 10.5-point bold white
+  text on black at 45 % (`SheenOnPhoto.shadow`'s black), 2 above and below and 6 at the sides, a long caption ending
+  in an ellipsis (`.o-cap`). While the image loads or when it fails the thumbnail shows the gradient of a
+  `SheenImagePlaceholder`, and in the dark theme the photo dims as a `SheenPhotoCard`'s does (78 % brightness, 90 %
+  saturation) while the caption keeps its white. A screen reader hears the thumbnail as an image named by its
+  `semanticLabel` or its caption, and as a button with `onTap`. The add thumbnail draws a 25-point camera in the
+  accent text colour on the tonal fill (`.o-add`), reads as a button and dims with `onTap` null. Inside a
+  `SheenSkeletonScope` every cell is a block of its size and corners. `SheenPhotoCard` and the thumbnails now draw
+  their photos with one shared part, and the card looks as it did.
 
 ### Changed
 

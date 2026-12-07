@@ -51,10 +51,10 @@ Widget _grid({
     width: 360,
     child: SheenPhotoGrid(
       children: [
-        SheenPhotoTile(image: image, caption: 'Kitchen'),
-        SheenPhotoTile(image: image, caption: 'Bathroom'),
-        SheenPhotoTile(image: image, semanticLabel: 'Photo 3'),
-        SheenPhotoAddTile(semanticLabel: 'Take a photo', onTap: onAdd),
+        SheenPhotoThumbnail(image: image, caption: 'Kitchen'),
+        SheenPhotoThumbnail(image: image, caption: 'Bathroom'),
+        SheenPhotoThumbnail(image: image, semanticLabel: 'Photo 3'),
+        SheenPhotoAddThumbnail(semanticLabel: 'Take a photo', onTap: onAdd),
       ],
     ),
   );
@@ -66,7 +66,7 @@ Widget _grid({
   );
 }
 
-final _tiles = find.byWidgetPredicate((w) => w is SheenPhotoTile || w is SheenPhotoAddTile);
+final _tiles = find.byWidgetPredicate((w) => w is SheenPhotoThumbnail || w is SheenPhotoAddThumbnail);
 
 SheenColors _colors(Brightness b) => b == Brightness.light ? SheenColors.light() : SheenColors.dark();
 
@@ -105,11 +105,11 @@ void main() {
     });
   });
 
-  group('SheenPhotoTile', () {
+  group('SheenPhotoThumbnail', () {
     testWidgets('clipped to 14-point corners', (t) async {
       await t.pumpWidget(_grid());
       final clip = t.widget<ClipRRect>(
-        find.descendant(of: find.byType(SheenPhotoTile).first, matching: find.byType(ClipRRect)),
+        find.descendant(of: find.byType(SheenPhotoThumbnail).first, matching: find.byType(ClipRRect)),
       );
       expect(clip.borderRadius, BorderRadius.circular(14));
     });
@@ -130,7 +130,7 @@ void main() {
         expect(box.bottom - text.bottom, 2);
         expect(text.left - box.left, 6);
         expect(box.right - text.right, 6);
-        final tile = t.getRect(find.byType(SheenPhotoTile).first);
+        final tile = t.getRect(find.byType(SheenPhotoThumbnail).first);
         expect(tile.bottom - box.bottom, 6);
         if (dir == TextDirection.ltr) {
           expect(box.left - tile.left, 6);
@@ -147,7 +147,7 @@ void main() {
             const SizedBox(
               width: 120,
               height: 120,
-              child: SheenPhotoTile(image: _pending, caption: 'The kitchen cupboards and the oven'),
+              child: SheenPhotoThumbnail(image: _pending, caption: 'The kitchen cupboards and the oven'),
             ),
             textScale: scale,
           ),
@@ -155,7 +155,7 @@ void main() {
         expect(t.takeException(), isNull, reason: '$scale');
         final text = t.widget<Text>(find.text('The kitchen cupboards and the oven'));
         expect((text.maxLines, text.overflow), (1, TextOverflow.ellipsis));
-        final tile = t.getRect(find.byType(SheenPhotoTile));
+        final tile = t.getRect(find.byType(SheenPhotoThumbnail));
         final chip = t.getRect(_chip('The kitchen cupboards and the oven'));
         expect(chip.right, lessThanOrEqualTo(tile.right - 6), reason: '$scale');
       }
@@ -175,13 +175,13 @@ void main() {
               .gradient;
       await t.pumpWidget(_grid());
       final drawn = find.descendant(
-        of: find.byType(SheenPhotoTile).first,
+        of: find.byType(SheenPhotoThumbnail).first,
         matching: find.byWidgetPredicate(
           (w) => w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
         ),
       );
       expect((t.widget<DecoratedBox>(drawn).decoration as BoxDecoration).gradient, expected);
-      expect(t.getSize(drawn), t.getSize(find.byType(SheenPhotoTile).first), reason: 'it fills the tile');
+      expect(t.getSize(drawn), t.getSize(find.byType(SheenPhotoThumbnail).first), reason: 'it fills the tile');
     });
 
     testWidgets('a loaded photo dims in the dark theme as SheenPhotoCard\'s does; the caption keeps its white', (
@@ -220,7 +220,7 @@ void main() {
         host(
           SizedBox.square(
             dimension: 120,
-            child: SheenPhotoTile(
+            child: SheenPhotoThumbnail(
               image: _pending,
               caption: 'Kitchen',
               semanticLabel: 'Kitchen, before',
@@ -233,20 +233,20 @@ void main() {
       expect(node.flagsCollection.isButton, isTrue);
       expect(node.hasAction(SemanticsAction.tap), isTrue);
       expect(find.bySemanticsLabel('Kitchen'), findsNothing);
-      await t.tap(find.byType(SheenPhotoTile));
+      await t.tap(find.byType(SheenPhotoThumbnail));
       await t.pumpAndSettle();
       expect(taps, 1);
       h.dispose();
     });
   });
 
-  group('SheenPhotoAddTile', () {
+  group('SheenPhotoAddThumbnail', () {
     testWidgets('the tonal fill with 14-point corners, a 25-point camera in the accent text colour, centred', (
       t,
     ) async {
       for (final b in Brightness.values) {
         await t.pumpWidget(_grid(brightness: b, onAdd: () {}));
-        final add = find.byType(SheenPhotoAddTile);
+        final add = find.byType(SheenPhotoAddThumbnail);
         final fill = find.descendant(
           of: add,
           matching: find.byWidgetPredicate((w) => w is DecoratedBox && w.decoration is BoxDecoration),
@@ -268,12 +268,12 @@ void main() {
       final node = t.getSemantics(find.bySemanticsLabel('Take a photo')).getSemanticsData();
       expect(node.flagsCollection.isButton, isTrue);
       expect(node.hasAction(SemanticsAction.tap), isTrue);
-      await t.tap(find.byType(SheenPhotoAddTile));
+      await t.tap(find.byType(SheenPhotoAddThumbnail));
       await t.pumpAndSettle();
       expect(adds, 1);
       await t.pumpWidget(_grid());
       final dim = t.widget<Opacity>(
-        find.descendant(of: find.byType(SheenPhotoAddTile), matching: find.byType(Opacity)).first,
+        find.descendant(of: find.byType(SheenPhotoAddThumbnail), matching: find.byType(Opacity)).first,
       );
       expect(dim.opacity, SheenOpacity.disabled);
       expect(
@@ -288,7 +288,7 @@ void main() {
         host(
           SizedBox.square(
             dimension: 100,
-            child: SheenPhotoAddTile(semanticLabel: 'Add a photo', icon: SheenIcons.image, onTap: () {}),
+            child: SheenPhotoAddThumbnail(semanticLabel: 'Add a photo', icon: SheenIcons.image, onTap: () {}),
           ),
         ),
       );

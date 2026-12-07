@@ -280,15 +280,16 @@ class _RenderTextAndAction extends RenderBox
         : textSize.height + _wrapGap + actionSize.height;
     size = constraints.constrain(Size(width, content));
     final top = (size.height - content) / 2;
-    // x of a child of [childWidth] at the start or at the end of the line
-    double x(double childWidth, {required bool end}) =>
-        end == (_direction == TextDirection.ltr) ? size.width - childWidth : 0;
+    // x of a child of [childWidth] at the start, or at the end, of the line
+    final ltr = _direction == TextDirection.ltr;
+    double startX(double childWidth) => ltr ? 0 : size.width - childWidth;
+    double endX(double childWidth) => ltr ? size.width - childWidth : 0;
     (text.parentData! as _TextAndActionData).offset = Offset(
-      x(textSize.width, end: false),
+      startX(textSize.width),
       beside ? top + (content - textSize.height) / 2 : top,
     );
     (action.parentData! as _TextAndActionData).offset = Offset(
-      x(actionSize.width, end: true),
+      endX(actionSize.width),
       beside ? top + (content - actionSize.height) / 2 : top + textSize.height + _wrapGap,
     );
   }

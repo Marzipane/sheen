@@ -10,36 +10,36 @@ const int _columns = 3;
 /// The space between a [SheenPhotoGrid]'s cells, across and down.
 const double _gap = SheenSpace.s;
 
-/// The corner radius of a [SheenPhotoTile] and a [SheenPhotoAddTile], as sheen's web photo grids round their tiles.
+/// The corner radius of a [SheenPhotoThumbnail] and a [SheenPhotoAddThumbnail], as sheen's web photo grids round their tiles.
 const double _tileRadius = 14;
 
-/// The text size of a [SheenPhotoTile]'s caption.
+/// The text size of a [SheenPhotoThumbnail]'s caption.
 const double _captionSize = 10.5;
 
-/// The room around a [SheenPhotoTile]'s caption inside its chip.
-const EdgeInsets _captionPadding = EdgeInsets.symmetric(horizontal: 6, vertical: 2);
+/// The room around a [SheenPhotoThumbnail]'s caption inside its chip: 6 at the sides, 2 above and below.
+const double _captionSide = 6, _captionTop = 2;
 
-/// The corner radius of a [SheenPhotoTile]'s caption chip, and its distance from the tile's start and foot.
+/// The corner radius of a [SheenPhotoThumbnail]'s caption chip, and its distance from the tile's start and foot.
 const double _captionRadius = 6, _captionInset = 6;
 
-/// The fill of a [SheenPhotoTile]'s caption chip: black at 45 %.
-const Color _captionFill = Color.fromRGBO(0, 0, 0, .45);
+/// How strong the fill of a [SheenPhotoThumbnail]'s caption chip is: [SheenOnPhoto]'s black at 45 %.
+const double _captionFillAlpha = .45;
 
-/// The glyph size of a [SheenPhotoAddTile].
+/// The glyph size of a [SheenPhotoAddThumbnail].
 const double _addGlyph = 25;
 
 /// The shape of a tile, and of its block inside a [SheenSkeletonScope].
 final ShapeBorder _tileShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(_tileRadius));
 
 /// Photos in three equal square columns, 8 apart across and down, such as the photos taken before a job with a tile
-/// that adds one at the end. Give it [SheenPhotoTile]s and an optional [SheenPhotoAddTile]; each fills its square
+/// that adds one at the end. Give it [SheenPhotoThumbnail]s and an optional [SheenPhotoAddThumbnail]; each fills its square
 /// cell, from the start of the line, the right in right-to-left text. The grid takes the width it is given and is as
 /// tall as its rows; a page's scroll holds it.
 ///
 /// ```dart
 /// SheenPhotoGrid(children: [
-///   for (final p in photos) SheenPhotoTile(image: p.image, caption: p.room),
-///   SheenPhotoAddTile(semanticLabel: 'Take a photo', onTap: takePhoto),
+///   for (final p in photos) SheenPhotoThumbnail(image: p.image, caption: p.room),
+///   SheenPhotoAddThumbnail(semanticLabel: 'Take a photo', onTap: takePhoto),
 /// ])
 /// ```
 ///
@@ -85,9 +85,9 @@ class SheenPhotoGrid extends StatelessWidget {
 /// a button. Inside a [SheenSkeletonScope] it is a block of its size and corners.
 ///
 /// {@category Content}
-class SheenPhotoTile extends StatelessWidget {
+class SheenPhotoThumbnail extends StatelessWidget {
   /// A tile showing [image].
-  const SheenPhotoTile({super.key, required this.image, this.caption, this.semanticLabel, this.onTap});
+  const SheenPhotoThumbnail({super.key, required this.image, this.caption, this.semanticLabel, this.onTap});
 
   /// The photo, drawn to cover the tile.
   final ImageProvider image;
@@ -120,9 +120,12 @@ class SheenPhotoTile extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 heightFactor: 1,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(color: _captionFill, borderRadius: BorderRadius.circular(_captionRadius)),
+                  decoration: BoxDecoration(
+                    color: SheenOnPhoto.shadow.withValues(alpha: _captionFillAlpha),
+                    borderRadius: BorderRadius.circular(_captionRadius),
+                  ),
                   child: Padding(
-                    padding: _captionPadding,
+                    padding: const EdgeInsets.symmetric(horizontal: _captionSide, vertical: _captionTop),
                     child: Text(
                       caption,
                       maxLines: 1,
@@ -167,9 +170,14 @@ class SheenPhotoTile extends StatelessWidget {
 /// and corners.
 ///
 /// {@category Content}
-class SheenPhotoAddTile extends StatelessWidget {
+class SheenPhotoAddThumbnail extends StatelessWidget {
   /// A tile that calls [onTap].
-  const SheenPhotoAddTile({super.key, required this.semanticLabel, required this.onTap, this.icon = SheenIcons.camera});
+  const SheenPhotoAddThumbnail({
+    super.key,
+    required this.semanticLabel,
+    required this.onTap,
+    this.icon = SheenIcons.camera,
+  });
 
   /// What a screen reader says for the tile, such as "Take a photo".
   final String semanticLabel;

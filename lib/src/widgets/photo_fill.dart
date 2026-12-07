@@ -8,7 +8,7 @@ const double _photoDarkBrightness = .78, _photoDarkSaturation = .9;
 
 /// A photo drawn to cover its box. While it loads, or when it fails, the box shows the soft gradient of a
 /// [SheenImagePlaceholder]. In the dark theme the photo dims to 78 % brightness and 90 % saturation, so it does not
-/// glare on a dark page; the placeholder keeps its colours. [SheenPhotoCard] and [SheenPhotoTile] draw their photos
+/// glare on a dark page; the placeholder keeps its colours. [SheenPhotoCard] and [SheenPhotoThumbnail] draw their photos
 /// with it.
 ///
 /// sheen's own part: the package does not export it.
