@@ -39,8 +39,9 @@ Widget _check(SheenThemeData t) => SheenIcon(SheenIcons.check, size: 18, stroke:
 
 /// The choices as one grouped card in a page's own flow, as a settings list holds them, with a check on the
 /// [current] one: one [SheenListRow] per choice with its [SheenChoice.icon] on a 30-point tile, its title in bold and
-/// its detail under it. The rows take [SheenRowDensity.comfortable]'s room, at least 52 high and 16 at the sides; the
-/// check, 18 points in the accent text colour, sits at the end, and the other rows keep its room.
+/// its detail under it. The rows take [SheenRowDensity.medium]'s room: at least 52 high, 54 with a tile, 12 above and
+/// below and 16 at the sides, with 12 between the tile, the text and the check. The check, 18 points in the accent
+/// text colour, sits at the end, and the other rows keep its room.
 ///
 /// Unlike [SheenChoiceList] it neither scrolls nor filters: it is as tall as its rows, so a page's scroll holds it
 /// with the rest of the page. A screen reader hears a radio group: each row checked or not, one of a group.
@@ -94,7 +95,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
                     subtitle: c.detail,
                     icon: c.icon,
                     titleWeight: SheenWeight.bold,
-                    density: SheenRowDensity.comfortable,
+                    density: SheenRowDensity.medium,
                     trailing: Visibility.maintain(visible: c.value == current && !skeleton, child: _check(t)),
                     onTap: () => onPick(c.value),
                   ),

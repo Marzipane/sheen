@@ -21,6 +21,10 @@ enum SheenRowDensity {
   /// trailing widget or chevron. A one-line row with a glyph tile is 50 high.
   compact,
 
+  /// At least 52 high, 16 at the sides and 12 above and below, with 12 between the tile, the text, the value and the
+  /// trailing widget or chevron. A one-line row with a glyph tile is 54 high, as in a list of choices.
+  medium,
+
   /// The list row of sheen's web pages: at least 52 high, 16 at the sides and 14 above and below, with 14 between the
   /// tile, the text, the value and the trailing widget or chevron. A one-line row with a glyph tile is 58 high.
   comfortable,
@@ -37,6 +41,18 @@ const double _compactTop = 6;
 
 /// The space between a [SheenRowDensity.compact] row's parts.
 const double _compactGap = 12;
+
+/// The least height of a [SheenRowDensity.medium] row.
+const double _mediumHeight = 52;
+
+/// The space at the sides of a [SheenRowDensity.medium] row.
+const double _mediumSide = SheenSpace.l;
+
+/// The space above and below a [SheenRowDensity.medium] row's parts.
+const double _mediumTop = SheenSpace.m;
+
+/// The space between a [SheenRowDensity.medium] row's parts.
+const double _mediumGap = SheenSpace.m;
 
 /// The least height of a [SheenRowDensity.comfortable] row, as `.sheen-list-row` has it.
 const double _comfortableHeight = 52;
@@ -274,7 +290,8 @@ class SheenListGroup extends StatelessWidget {
 /// One row of a [SheenListGroup]: an optional 30-point glyph tile in [iconColor] or a [leading] widget in its place,
 /// the title with an optional [subtitle] and an optional [below] widget under it, an optional [value], then [trailing]
 /// (a switch) or, for a tappable row, a chevron that mirrors in right-to-left text. At least 50 points high, or 52 with
-/// [density] [SheenRowDensity.comfortable], which gives the parts the room of sheen's web list rows. With
+/// [density] [SheenRowDensity.medium] or [SheenRowDensity.comfortable], which gives the parts the room of sheen's web
+/// list rows. With
 /// [trailingAlign] [SheenRowTrailingAlign.firstLine] the value or trailing widget ends the title's line instead.
 ///
 /// A row with a [tone] is an action rather than a setting, such as Sign out in [SheenTone.danger]: its title takes the
@@ -370,7 +387,8 @@ class SheenListRow extends StatelessWidget {
   /// What a screen reader says; the title, subtitle and value when null. A [below] widget adds its own words after it.
   final String? semanticLabel;
 
-  /// The row's height, padding and gaps: [SheenRowDensity.compact], the default, or [SheenRowDensity.comfortable].
+  /// The row's height, padding and gaps: [SheenRowDensity.compact], the default, [SheenRowDensity.medium] or
+  /// [SheenRowDensity.comfortable].
   final SheenRowDensity density;
 
   /// Where the [value] and [trailing] widget sit: [SheenRowTrailingAlign.center], the default, centres them on the
@@ -382,6 +400,7 @@ class SheenListRow extends StatelessWidget {
     final t = context.sheen;
     final (minHeight, side, top, densityGap) = switch (density) {
       SheenRowDensity.compact => (_compactHeight, _compactSide, _compactTop, _compactGap),
+      SheenRowDensity.medium => (_mediumHeight, _mediumSide, _mediumTop, _mediumGap),
       SheenRowDensity.comfortable => (_comfortableHeight, _comfortableSide, _comfortableTop, _comfortableGap),
     };
     final firstLine = trailingAlign == SheenRowTrailingAlign.firstLine;

@@ -99,6 +99,47 @@ void main() {
     });
   });
 
+  group('SheenRowDensity.medium', () {
+    testWidgets('a one-line row with a tile is 54 high: the tile 12 under the top and 12 over the bottom', (t) async {
+      for (final dir in TextDirection.values) {
+        await t.pumpWidget(host(row(density: SheenRowDensity.medium), direction: dir));
+        final p = partsOf(t);
+        expect(p.row.height, 54, reason: '$dir');
+        expect(p.tile.top - p.row.top, 12, reason: '$dir');
+        expect(p.row.bottom - p.tile.bottom, 12, reason: '$dir');
+      }
+    });
+
+    testWidgets('16 at the sides and 12 between the tile, the title, the value and the chevron, mirrored in Arabic', (
+      t,
+    ) async {
+      for (final dir in TextDirection.values) {
+        await t.pumpWidget(host(row(density: SheenRowDensity.medium), direction: dir));
+        expectSpacing(t, dir, side: 16, gap: 12);
+      }
+    });
+
+    testWidgets('a taller row keeps 12 above and below its text', (t) async {
+      await t.pumpWidget(
+        host(
+          row(
+            density: SheenRowDensity.medium,
+            subtitle: 'Tue 27 Oct, 12:00',
+            below: const SheenStatusPill(label: 'Sent'),
+          ),
+        ),
+      );
+      final rowBox = t.getRect(find.byType(SheenListRow));
+      expect(t.getRect(find.text('Order')).top - rowBox.top, 12);
+      expect(rowBox.bottom - t.getRect(find.byType(SheenStatusPill)).bottom, 12);
+    });
+
+    testWidgets('a one-line row without a tile is at least 52 high', (t) async {
+      await t.pumpWidget(host(row(density: SheenRowDensity.medium, icon: null)));
+      expect(t.getSize(find.byType(SheenListRow)).height, 52);
+    });
+  });
+
   group('SheenRowDensity.compact, the default', () {
     testWidgets('a one-line row with a tile stays 50 high, its tile centred', (t) async {
       for (final density in [null, SheenRowDensity.compact]) {
@@ -138,7 +179,7 @@ void main() {
     });
   });
 
-  testWidgets('in a group the line between rows spans the rows, compact or comfortable', (t) async {
+  testWidgets('in a group the line between rows spans the rows, at every density', (t) async {
     for (final density in SheenRowDensity.values) {
       await t.pumpWidget(
         host(

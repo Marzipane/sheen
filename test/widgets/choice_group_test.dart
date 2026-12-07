@@ -111,6 +111,31 @@ void main() {
       expect(t.getRect(find.text('Add a card')).left - t.getRect(_row('Add a card')).left, 16);
     });
 
+    testWidgets('a one-line row is 54 high with a glyph tile, 12 above and below it, and 52 without', (t) async {
+      for (final dir in TextDirection.values) {
+        await t.pumpWidget(_group(direction: dir));
+        final row = t.getRect(_row('Card'));
+        final tile = t.getRect(
+          find
+              .ancestor(
+                of: find.descendant(
+                  of: _row('Card'),
+                  matching: find.byWidgetPredicate((w) => w is SheenIcon && w.name == SheenIcons.card),
+                ),
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        expect(row.height, 54, reason: '$dir');
+        expect(tile.top - row.top, 12, reason: '$dir');
+        expect(row.bottom - tile.bottom, 12, reason: '$dir');
+        // 12 between the tile and the title
+        final title = t.getRect(find.text('Card'));
+        expect(dir == TextDirection.ltr ? title.left - tile.right : tile.left - title.right, 12, reason: '$dir');
+        expect(t.getSize(_row('Add a card')).height, 52, reason: '$dir');
+      }
+    });
+
     testWidgets('rows are at least 52 high, 16 at the sides, the check at the end', (t) async {
       await t.pumpWidget(_group());
       final group = t.getRect(find.byType(SheenListGroup));
