@@ -17,6 +17,19 @@ const double _refreshPull = 100;
 /// above and below.
 const double _refreshRoom = SheenSpace.hit + 2 * SheenSpace.s;
 
+/// The space between a [SheenPage]'s bottom bar and the bottom of the safe area.
+const double _barMargin = SheenSpace.l;
+
+/// The height a [SheenPage] keeps room for under its bottom bar at least: a [SheenActionBar]'s 72. A taller bar takes
+/// its own height.
+const double _barMinHeight = 72;
+
+/// The space between the end of a [SheenPage]'s content, scrolled to the end, and the top of its bottom bar.
+const double _barClear = SheenSpace.xxl;
+
+/// How far above its bottom bar a [SheenPage]'s bottom fade, and the bar space it gives its fields, reach.
+const double _barFade = SheenSpace.m;
+
 /// How a [SheenPage] sizes the capsule of its [SheenPage.barTitle].
 ///
 /// {@category Layout}
@@ -170,6 +183,9 @@ class _SheenPageState extends State<SheenPage> {
   ScrollController? _own;
   bool _collapsed = false;
 
+  /// The bottom bar's height as last laid out; null before its first layout.
+  double? _barHeight;
+
   ScrollController get _controller => widget.controller ?? (_own ??= ScrollController());
 
   @override
@@ -209,6 +225,11 @@ class _SheenPageState extends State<SheenPage> {
   }
 
   // the refresh room opened or closed without a scroll: place the small title again after layout
+  // the bottom bar laid out at a new height: the end space and the fade follow it
+  void _barLaidOut(double height) {
+    if (mounted && height != _barHeight) setState(() => _barHeight = height);
+  }
+
   void _roomChanged() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (mounted) _onScroll();
   });
@@ -251,7 +272,9 @@ class _SheenPageState extends State<SheenPage> {
     // bar, 52 around a centred one; fillToEnd gives the end's room back when no trailing control takes it
     final double room = fills ? SheenSpace.hit + _barGap : 52;
     final double endRoom = fills && w.barTitleFit == SheenBarTitleFit.fillToEnd && w.trailing == null ? 0 : room;
-    final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : 112);
+    // the bottom bar and the margin under it, 72 high at least, so that a taller bar keeps the last rows clear of it
+    final bar = _barMargin + math.max(_barMinHeight, _barHeight ?? 0);
+    final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : bar + _barClear);
     final items = <Widget>[
       if (w.aboveTitle case final above?)
         KeyedSubtree(
@@ -345,7 +368,7 @@ class _SheenPageState extends State<SheenPage> {
       child: Stack(
         children: [
           // the bottom bar floats over the list: a focused field scrolls clear of it
-          SheenBottomBarSpace(height: w.bottom == null ? 0 : SheenBottomBarSpace.bar, child: list),
+          SheenBottomBarSpace(height: w.bottom == null ? 0 : bar + _barFade, child: list),
           SheenScrollEdge.top(height: pad.top + 72),
           PositionedDirectional(
             top: pad.top + SheenPage.barTop,
@@ -406,8 +429,13 @@ class _SheenPageState extends State<SheenPage> {
           if (w.trailing != null)
             PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: keep(w.trailing!)),
           if (w.bottom != null) ...[
-            SheenScrollEdge.bottom(height: pad.bottom + 100),
-            PositionedDirectional(start: inset, end: inset, bottom: pad.bottom + 16, child: keep(w.bottom!)),
+            SheenScrollEdge.bottom(height: pad.bottom + bar + _barFade),
+            PositionedDirectional(
+              start: inset,
+              end: inset,
+              bottom: pad.bottom + _barMargin,
+              child: keep(_LaidOutHeight(onHeight: _barLaidOut, child: w.bottom!)),
+            ),
           ],
         ],
       ),
@@ -647,6 +675,39 @@ class _RenderRefreshSliver extends RenderSliverSingleBoxAdapter {
   double childMainAxisPosition(RenderBox child) => _top - constraints.scrollOffset;
 }
 
+/// Tells [onHeight] its child's height after a frame in which the child laid out at a new height: a [SheenPage]'s
+/// bottom bar, which may grow at any time, such as when its label takes a second line.
+class _LaidOutHeight extends SingleChildRenderObjectWidget {
+  const _LaidOutHeight({required this.onHeight, required super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  _RenderLaidOutHeight createRenderObject(BuildContext context) => _RenderLaidOutHeight(onHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderLaidOutHeight renderObject) => renderObject.onHeight = onHeight;
+}
+
+class _RenderLaidOutHeight extends RenderProxyBox {
+  _RenderLaidOutHeight(this.onHeight);
+
+  ValueChanged<double> onHeight;
+
+  /// The height last told.
+  double? _told;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _told) return;
+    _told = height;
+    // a layout can't rebuild what it sits in: the page takes the height after this frame
+    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(height));
+  }
+}
+
 /// How much of the bottom of a scroll view a floating bar covers, such as [SheenPage]'s bottom bar. sheen's text fields
 /// below it scroll themselves clear of the bar when they take focus and the keyboard comes up.
 ///
@@ -657,8 +718,9 @@ class SheenBottomBarSpace extends InheritedWidget {
   /// Says that a bar [height] points tall floats over the bottom of [child].
   const SheenBottomBarSpace({super.key, required this.height, required super.child});
 
-  /// The height a [SheenPage] bottom bar takes with its margin: a primary button and the space under it.
-  static const double bar = 100;
+  /// The height a [SheenPage] bottom bar up to 72 points high takes with its margins: 16 under it and 12 over it. A
+  /// page gives a taller bar its own height with the same margins.
+  static const double bar = _barMargin + _barMinHeight + _barFade;
 
   /// The covered height, from the bottom of the scroll view.
   final double height;
