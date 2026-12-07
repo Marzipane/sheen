@@ -169,13 +169,16 @@ class SheenPrimaryButton extends StatelessWidget {
       );
     }
 
-    return Opacity(
-      opacity: onPressed == null ? SheenOpacity.disabled : 1,
-      child: SheenPressable(
-        onTap: enabled ? onPressed : null,
-        semanticLabel: label,
-        minSize: 0,
-        builder: (c, pressed) => content(pressed && enabled),
+    // inside a SheenSkeletonScope, a block of the button's size
+    return SheenSkeletonBlock(
+      child: Opacity(
+        opacity: onPressed == null ? SheenOpacity.disabled : 1,
+        child: SheenPressable(
+          onTap: enabled ? onPressed : null,
+          semanticLabel: label,
+          minSize: 0,
+          builder: (c, pressed) => content(pressed && enabled),
+        ),
       ),
     );
   }
@@ -221,43 +224,46 @@ class SheenSecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final small = size == SheenButtonSize.small;
-    return Opacity(
-      opacity: onPressed == null ? SheenOpacity.disabled : 1,
-      child: SheenPressable(
-        onTap: onPressed,
-        semanticLabel: label,
-        minSize: 0,
-        child: ExcludeSemantics(
-          child: Container(
-            constraints: BoxConstraints(
-              minHeight: small ? SheenControlSize.buttonSmall : SheenControlSize.button,
-              minWidth: expand ? double.infinity : 0,
-            ),
-            padding: small ? SheenButtonInset.small : SheenButtonInset.secondary,
-            decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
-            child: Row(
-              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon != null) ...[
-                  SheenIcon(
-                    icon!,
-                    size: small ? _smallGlyph : 20,
-                    stroke: 1.9,
-                    filled: filledIcon,
-                    color: t.colors.text,
+    // inside a SheenSkeletonScope, a block of the button's size
+    return SheenSkeletonBlock(
+      child: Opacity(
+        opacity: onPressed == null ? SheenOpacity.disabled : 1,
+        child: SheenPressable(
+          onTap: onPressed,
+          semanticLabel: label,
+          minSize: 0,
+          child: ExcludeSemantics(
+            child: Container(
+              constraints: BoxConstraints(
+                minHeight: small ? SheenControlSize.buttonSmall : SheenControlSize.button,
+                minWidth: expand ? double.infinity : 0,
+              ),
+              padding: small ? SheenButtonInset.small : SheenButtonInset.secondary,
+              decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonal),
+              child: Row(
+                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    SheenIcon(
+                      icon!,
+                      size: small ? _smallGlyph : 20,
+                      stroke: 1.9,
+                      filled: filledIcon,
+                      color: t.colors.text,
+                    ),
+                    const SizedBox(width: SheenSpace.s),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: t.type.sized(t.type.headline, small ? _smallLabel : 16).copyWith(color: t.colors.text),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  const SizedBox(width: SheenSpace.s),
                 ],
-                Flexible(
-                  child: Text(
-                    label,
-                    style: t.type.sized(t.type.headline, small ? _smallLabel : 16).copyWith(color: t.colors.text),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

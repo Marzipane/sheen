@@ -57,6 +57,7 @@ export 'src/widgets/scroll_edge.dart';
 export 'src/widgets/search_bar.dart';
 export 'src/widgets/search_field.dart';
 export 'src/widgets/sheet.dart';
+export 'src/widgets/skeleton_scope.dart';
 export 'src/widgets/slider.dart';
 export 'src/widgets/spinner.dart';
 export 'src/widgets/states.dart';

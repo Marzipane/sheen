@@ -52,7 +52,8 @@ const double _comfortableGap = 14;
 
 /// The glyph tile at the start of a [SheenListRow] and a [SheenTileRow]: [icon] on a 30-point tile of [color] with
 /// 8-point corners, or round. With no [color] the tile is the accent and its glyph [SheenColors.onAccent]; on a tile
-/// colour of the app's the glyph is [SheenTint.glyph]. A [glyph] colour wins over both.
+/// colour of the app's the glyph is [SheenTint.glyph]. A [glyph] colour wins over both. Inside a
+/// [SheenSkeletonScope] the tile keeps its shape in the track colour and hides its glyph.
 Widget _glyphTile(
   BuildContext context,
   String icon, {
@@ -61,18 +62,26 @@ Widget _glyphTile(
   BoxShape shape = BoxShape.rectangle,
 }) {
   final colors = context.sheen.colors;
-  return Container(
-    width: _tileSize,
-    height: _tileSize,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: color ?? colors.accent,
-      shape: shape,
-      borderRadius: shape == BoxShape.rectangle ? BorderRadius.circular(_tileRadius) : null,
+  return SheenSkeletonBlock(
+    shape: shape == BoxShape.rectangle
+        ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(_tileRadius))
+        : const CircleBorder(),
+    child: Container(
+      width: _tileSize,
+      height: _tileSize,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color ?? colors.accent,
+        shape: shape,
+        borderRadius: shape == BoxShape.rectangle ? BorderRadius.circular(_tileRadius) : null,
+      ),
+      child: SheenIcon(icon, size: 18, stroke: 2, color: glyph ?? (color == null ? colors.onAccent : SheenTint.glyph)),
     ),
-    child: SheenIcon(icon, size: 18, stroke: 2, color: glyph ?? (color == null ? colors.onAccent : SheenTint.glyph)),
   );
 }
+
+/// A line of a row's text, a block as wide as the text column inside a [SheenSkeletonScope].
+Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: text);
 
 /// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has,
 /// then a [caption], the [title] and a [subtitle] line, and an optional [trailing] widget, such as a [SheenStatusPill].
@@ -145,9 +154,9 @@ class SheenTileRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (caption != null) Text(caption!, style: t.type.caption.copyWith(color: muted)),
-              Text(title, style: t.type.headline.copyWith(color: t.colors.text)),
-              if (subtitle != null) Text(subtitle!, style: t.type.footnote.copyWith(color: muted)),
+              if (caption != null) _line(Text(caption!, style: t.type.caption.copyWith(color: muted))),
+              _line(Text(title, style: t.type.headline.copyWith(color: t.colors.text))),
+              if (subtitle != null) _line(Text(subtitle!, style: t.type.footnote.copyWith(color: muted))),
             ],
           ),
         ),
@@ -292,36 +301,41 @@ class SheenListRow extends StatelessWidget {
       SheenRowDensity.comfortable => (_comfortableHeight, _comfortableSide, _comfortableTop, _comfortableGap),
     };
     final titleStyle = t.type.body.copyWith(color: tone?.color(t.colors) ?? t.colors.text, fontWeight: titleWeight);
-    final valueText = Text(
-      value ?? '',
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: t.type.body.copyWith(color: t.colors.textSecondary),
+    // inside a SheenSkeletonScope the row is a skeleton: blocks for its parts, no chevron, no taps, nothing to read
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    final valueText = SheenSkeletonBlock(
+      child: Text(
+        value ?? '',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: t.type.body.copyWith(color: t.colors.textSecondary),
+      ),
     );
     // A tappable row says its label once; only the below widget keeps its own words, which follow the label.
     Widget quiet(Widget child) => onTap == null ? child : ExcludeSemantics(child: child);
     final subStyle = t.type.footnote.copyWith(color: t.colors.textSecondary);
     final lines = subtitle == null
-        ? Text(title, style: titleStyle)
+        ? _line(Text(title, style: titleStyle))
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title, style: titleStyle),
+              _line(Text(title, style: titleStyle)),
               if (subtitleLeading case final lead?)
                 Row(
                   children: [
-                    ExcludeSemantics(child: lead),
+                    ExcludeSemantics(child: SheenSkeletonBlock(child: lead)),
                     const SizedBox(width: SheenSpace.xs),
                     Flexible(
-                      child: Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle),
+                      child: _line(Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle)),
                     ),
                   ],
                 )
               else
-                Text(subtitle!, style: subStyle),
+                _line(Text(subtitle!, style: subStyle)),
             ],
           );
+    final chevron = SheenIcon(SheenIcons.chevron, size: 16, stroke: 2, color: t.colors.textTertiary);
     Widget row(bool pressed) => LayoutBuilder(
       builder: (context, box) {
         final valueMax = box.maxWidth * .45;
@@ -371,13 +385,14 @@ class SheenListRow extends StatelessWidget {
                 quiet(trailing!),
               ] else if (onTap != null && tone == null) ...[
                 SizedBox(width: gap),
-                SheenIcon(SheenIcons.chevron, size: 16, stroke: 2, color: t.colors.textTertiary),
+                if (skeleton) Visibility.maintain(visible: false, child: chevron) else chevron,
               ],
             ],
           ),
         );
       },
     );
+    if (skeleton) return ExcludeSemantics(child: IgnorePointer(child: row(false)));
     if (onTap == null) return row(false);
     return SheenPressable(
       onTap: onTap,

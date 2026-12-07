@@ -236,15 +236,22 @@ class _SheenPageState extends State<SheenPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // inside a SheenSkeletonScope, blocks as wide as the page
               if (title != null)
                 Semantics(
                   header: true,
-                  child: Text(title, style: t.type.largeTitle.copyWith(color: t.colors.text)),
+                  child: SheenSkeletonBlock(
+                    fit: SheenSkeletonFit.width,
+                    child: Text(title, style: t.type.largeTitle.copyWith(color: t.colors.text)),
+                  ),
                 ),
               if (w.subtitle != null)
                 Padding(
                   padding: EdgeInsets.only(top: title == null ? 0 : 4),
-                  child: Text(w.subtitle!, style: t.type.subhead.copyWith(color: t.colors.textSecondary)),
+                  child: SheenSkeletonBlock(
+                    fit: SheenSkeletonFit.width,
+                    child: Text(w.subtitle!, style: t.type.subhead.copyWith(color: t.colors.textSecondary)),
+                  ),
                 ),
             ],
           ),
@@ -275,6 +282,8 @@ class _SheenPageState extends State<SheenPage> {
         ],
       ),
     };
+    // the bar, its buttons and the bottom bar stay as they are inside a SheenSkeletonScope
+    Widget keep(Widget child) => SheenSkeletonKeep(child: child);
     return ColoredBox(
       color: t.colors.background,
       child: Stack(
@@ -287,58 +296,62 @@ class _SheenPageState extends State<SheenPage> {
             start: inset + room,
             end: inset + endRoom,
             height: SheenSpace.hit,
-            child: IgnorePointer(
-              child: fills
-                  ? SheenGlass(
-                      padding: const EdgeInsets.symmetric(horizontal: SheenSpace.ml),
-                      child: Center(child: SheenToolbarTitle(w.barTitle!, detail: w.barDetail)),
-                    )
-                  : Center(
-                      child: switch ((w.barTitle, title)) {
-                        (final String bar, _) => SheenGlass(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: SheenSpace.l,
-                            vertical: w.barDetail == null ? SheenSpace.s : SheenSpace.xs,
+            child: keep(
+              IgnorePointer(
+                child: fills
+                    ? SheenGlass(
+                        padding: const EdgeInsets.symmetric(horizontal: SheenSpace.ml),
+                        child: Center(child: SheenToolbarTitle(w.barTitle!, detail: w.barDetail)),
+                      )
+                    : Center(
+                        child: switch ((w.barTitle, title)) {
+                          (final String bar, _) => SheenGlass(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: SheenSpace.l,
+                              vertical: w.barDetail == null ? SheenSpace.s : SheenSpace.xs,
+                            ),
+                            child: SheenToolbarTitle(bar, detail: w.barDetail),
                           ),
-                          child: SheenToolbarTitle(bar, detail: w.barDetail),
-                        ),
-                        // repeats the large title, so screen readers skip it
-                        (null, final String large) => ExcludeSemantics(
-                          child: AnimatedOpacity(
-                            key: const ValueKey('sheen-page-title'),
-                            opacity: _collapsed ? 1 : 0,
-                            duration: _collapsed ? SheenMotion.fadeIn : SheenMotion.fadeOut,
-                            child: Text(
-                              large,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.type.headline.copyWith(color: t.colors.text),
+                          // repeats the large title, so screen readers skip it
+                          (null, final String large) => ExcludeSemantics(
+                            child: AnimatedOpacity(
+                              key: const ValueKey('sheen-page-title'),
+                              opacity: _collapsed ? 1 : 0,
+                              duration: _collapsed ? SheenMotion.fadeIn : SheenMotion.fadeOut,
+                              child: Text(
+                                large,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.type.headline.copyWith(color: t.colors.text),
+                              ),
                             ),
                           ),
-                        ),
-                        (null, null) => const SizedBox.shrink(),
-                      },
-                    ),
+                          (null, null) => const SizedBox.shrink(),
+                        },
+                      ),
+              ),
             ),
           ),
           if (canGoBack)
             PositionedDirectional(
               start: inset,
               top: pad.top + SheenPage.barTop,
-              child: SheenIconButton(
-                icon: w.close ? SheenIcons.close : SheenIcons.back,
-                semanticLabel: w.backLabel ?? (w.close ? strings.close : strings.back),
-                stroke: 2.3,
-                onTap: w.onBack ?? () => Navigator.of(context).maybePop(),
+              child: keep(
+                SheenIconButton(
+                  icon: w.close ? SheenIcons.close : SheenIcons.back,
+                  semanticLabel: w.backLabel ?? (w.close ? strings.close : strings.back),
+                  stroke: 2.3,
+                  onTap: w.onBack ?? () => Navigator.of(context).maybePop(),
+                ),
               ),
             ),
           if (!canGoBack && w.leading != null)
-            PositionedDirectional(start: inset, top: pad.top + SheenPage.barTop, child: w.leading!),
+            PositionedDirectional(start: inset, top: pad.top + SheenPage.barTop, child: keep(w.leading!)),
           if (w.trailing != null)
-            PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: w.trailing!),
+            PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: keep(w.trailing!)),
           if (w.bottom != null) ...[
             SheenScrollEdge.bottom(height: pad.bottom + 100),
-            PositionedDirectional(start: inset, end: inset, bottom: pad.bottom + 16, child: w.bottom!),
+            PositionedDirectional(start: inset, end: inset, bottom: pad.bottom + 16, child: keep(w.bottom!)),
           ],
         ],
       ),
@@ -397,9 +410,17 @@ class SheenSectionLabel extends StatelessWidget {
     final t = context.sheen;
     final label = Semantics(
       header: true,
-      child: Text(
-        text.toUpperCase(),
-        style: t.type.footnote.copyWith(color: t.colors.textSecondary, fontWeight: FontWeight.w600, letterSpacing: .5),
+      // inside a SheenSkeletonScope, a block as wide as the line
+      child: SheenSkeletonBlock(
+        fit: SheenSkeletonFit.width,
+        child: Text(
+          text.toUpperCase(),
+          style: t.type.footnote.copyWith(
+            color: t.colors.textSecondary,
+            fontWeight: FontWeight.w600,
+            letterSpacing: .5,
+          ),
+        ),
       ),
     );
     final action = actionLabel;
