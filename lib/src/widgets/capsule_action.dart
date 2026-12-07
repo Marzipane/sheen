@@ -58,22 +58,25 @@ class SheenCapsuleAction extends StatelessWidget {
         semanticLabel: label,
         minSize: SheenSpace.hit,
         child: ExcludeSemantics(
-          child: DecoratedBox(
-            decoration: ShapeDecoration(shape: const StadiumBorder(), color: fill ?? t.colors.fillTonal),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: height),
-              child: Padding(
-                padding: SheenButtonInset.toastAction,
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  // one line beside a toast's message; under it, a label wider than the toast takes a second line
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: styleOf(t),
+          // inside a SheenSkeletonScope, a block of the capsule's size, its tap area left out
+          child: SheenSkeletonBlock(
+            child: DecoratedBox(
+              decoration: ShapeDecoration(shape: const StadiumBorder(), color: fill ?? t.colors.fillTonal),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: height),
+                child: Padding(
+                  padding: SheenButtonInset.toastAction,
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    // one line beside a toast's message; under it, a label wider than the toast takes a second line
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: styleOf(t),
+                    ),
                   ),
                 ),
               ),
