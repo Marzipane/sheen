@@ -303,6 +303,7 @@ class SheenListRow extends StatelessWidget {
     this.semanticLabel,
     this.density = SheenRowDensity.compact,
     this.trailingAlign = SheenRowTrailingAlign.center,
+    this.valueFigures = SheenFigures.proportional,
   }) : assert(icon == null || leading == null, 'give icon or leading, not both');
 
   /// The title.
@@ -351,6 +352,10 @@ class SheenListRow extends StatelessWidget {
   /// A value before the chevron, such as the current setting.
   final String? value;
 
+  /// The figures of the [value]: [SheenFigures.proportional], the default, as the body text sets them, or
+  /// [SheenFigures.tabular] for counts, times and amounts that should line up from row to row.
+  final SheenFigures valueFigures;
+
   /// On a deal, the usual [value] struck through under it, as a hotel room shows it ("AED 18,930").
   final String? wasValue;
 
@@ -389,7 +394,7 @@ class SheenListRow extends StatelessWidget {
         value ?? '',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: t.type.body.copyWith(color: t.colors.textSecondary),
+        style: valueFigures.apply(t.type.body.copyWith(color: t.colors.textSecondary)),
       ),
     );
     // A tappable row says its label once; only the below widget keeps its own words, which follow the label.
