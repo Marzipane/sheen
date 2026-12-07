@@ -19,15 +19,36 @@ abstract final class SheenAvatarSize {
   /// 7 pt: how far each [xs] face covers the one before it in a stack.
   static const double xsOverlap = 7;
 
-  /// 30 pt: small faces, such as a stack of people in a card's row.
+  /// 30 pt: small faces, such as a stack of people in a card's row. A small face sets its initials at 12 points.
   static const double small = 30;
 
   /// 8 pt: how far each [small] face covers the one before it in a stack.
   static const double smallOverlap = 8;
+
+  /// 40 pt: the size a [SheenAvatar] takes by default, such as the face at the start of a list row. A medium face sets
+  /// its initials at 15 points; a face of a size not named here sets them at 0.38 of its size.
+  static const double medium = 40;
 }
 
-/// The initials on a [SheenAvatarSize.xs] face: 9 points, half its height, where other sizes take 0.38 of theirs.
+/// The initials on a [SheenAvatarSize.xs] face: 9 points, half its height.
 const double _xsInitials = 9;
+
+/// The initials on a [SheenAvatarSize.small] face: 12 points.
+const double _smallInitials = 12;
+
+/// The initials on a [SheenAvatarSize.medium] face: 15 points.
+const double _mediumInitials = 15;
+
+/// The initials on a face of any other size: 0.38 of its size.
+const double _initialsRatio = .38;
+
+/// The size of the initials on a face [size] points across, as sheen's web avatars set them.
+double _initialsSize(double size) => switch (size) {
+  SheenAvatarSize.xs => _xsInitials,
+  SheenAvatarSize.small => _smallInitials,
+  SheenAvatarSize.medium => _mediumInitials,
+  _ => size * _initialsRatio,
+};
 
 /// How many letters of a person's name a [SheenAvatar] shows, for [SheenAvatar.initials] and
 /// `SheenAvatarStack.initials` in `package:sheen/social.dart`.
@@ -62,7 +83,7 @@ class SheenAvatar extends StatelessWidget {
     super.key,
     this.name,
     this.image,
-    this.size = 40,
+    this.size = SheenAvatarSize.medium,
     this.semanticLabel,
     this.initials = SheenInitials.two,
   });
@@ -135,7 +156,8 @@ class SheenAvatar extends StatelessWidget {
                 child: Text(
                   letters,
                   style: context.sheen.type.headline.copyWith(
-                    fontSize: size == SheenAvatarSize.xs ? _xsInitials : size * .38,
+                    fontSize: _initialsSize(size),
+                    fontWeight: SheenWeight.bold,
                     height: 1,
                     letterSpacing: 0,
                     color: const Color(0xFFFFFFFF),
