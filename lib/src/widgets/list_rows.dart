@@ -80,12 +80,16 @@ Widget _glyphTile(
   );
 }
 
+/// A row's [SheenListRow.leading] or [SheenTileRow.leading] widget in the glyph tile's place: screen readers skip it,
+/// and inside a [SheenSkeletonScope] it becomes a block of its own size.
+Widget _leadingSlot(Widget leading) => ExcludeSemantics(child: SheenSkeletonBlock(child: leading));
+
 /// A line of a row's text, a block as wide as the text column inside a [SheenSkeletonScope].
 Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: text);
 
-/// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has,
-/// then a [caption], the [title] and a [subtitle] line, and an optional [trailing] widget, such as a [SheenStatusPill].
-/// All of it centres on the row. A card often holds a [SheenButtonRow] under it.
+/// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has, or a
+/// [leading] widget in its place, then a [caption], the [title] and a [subtitle] line, and an optional [trailing]
+/// widget, such as a [SheenStatusPill]. All of it centres on the row. A card often holds a [SheenButtonRow] under it.
 ///
 /// ```dart
 /// SheenCard(
@@ -110,17 +114,23 @@ class SheenTileRow extends StatelessWidget {
   /// A row titled [title].
   const SheenTileRow({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     this.iconColor,
     this.glyphColor,
     this.caption,
     this.subtitle,
     this.trailing,
-  });
+  }) : assert((icon == null) != (leading == null), 'give either icon or leading');
 
-  /// The glyph on the tile ([SheenIcons]).
-  final String icon;
+  /// The glyph on the tile ([SheenIcons]); give it or [leading].
+  final String? icon;
+
+  /// A widget in the glyph tile's place, given instead of [icon], such as a `SheenAvatar` of
+  /// [SheenAvatarSize.small] or a stack of them. At the tile's 30 points high the row keeps its height, and the text
+  /// starts [SheenSpace.m] after it. Screen readers skip it; say what it shows in the [title] or the [caption].
+  final Widget? leading;
 
   /// The tile colour; [SheenColors.accent] when null.
   final Color? iconColor;
@@ -147,7 +157,10 @@ class SheenTileRow extends StatelessWidget {
     final muted = t.colors.textSecondary;
     return Row(
       children: [
-        _glyphTile(context, icon, color: iconColor, glyph: glyphColor),
+        if (icon case final name?)
+          _glyphTile(context, name, color: iconColor, glyph: glyphColor)
+        else
+          _leadingSlot(leading!),
         const SizedBox(width: SheenSpace.m),
         Expanded(
           child: Column(
@@ -206,7 +219,8 @@ class SheenListGroup extends StatelessWidget {
   }
 }
 
-/// One row of a [SheenListGroup]: an optional 30-point glyph tile in [iconColor], the title with an optional [subtitle]
+/// One row of a [SheenListGroup]: an optional 30-point glyph tile in [iconColor] or a [leading] widget in its place,
+/// the title with an optional [subtitle]
 /// and an optional [below] widget under it, an optional [value], then [trailing] (a switch) or, for a tappable row, a
 /// chevron that mirrors in right-to-left text. At least 50 points high, or 52 with [density]
 /// [SheenRowDensity.comfortable], which gives the parts the room of sheen's web list rows.
@@ -226,6 +240,7 @@ class SheenListRow extends StatelessWidget {
     this.titleWeight,
     this.tone,
     this.icon,
+    this.leading,
     this.iconColor,
     this.iconShape = BoxShape.rectangle,
     this.glyphColor,
@@ -235,7 +250,7 @@ class SheenListRow extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.density = SheenRowDensity.compact,
-  });
+  }) : assert(icon == null || leading == null, 'give icon or leading, not both');
 
   /// The title.
   final String title;
@@ -263,6 +278,11 @@ class SheenListRow extends StatelessWidget {
 
   /// A glyph on a coloured tile at the start ([SheenIcons]).
   final String? icon;
+
+  /// A widget in the glyph tile's place, given instead of [icon], such as a `SheenAvatar` of
+  /// [SheenAvatarSize.small]. At the tile's 30 points high the row keeps the height and the text the place it has with
+  /// a tile. Screen readers skip it; say what it shows in the [title] or the [semanticLabel].
+  final Widget? leading;
 
   /// The tile colour; [SheenTint] has the usual ones.
   final Color? iconColor;
@@ -346,8 +366,11 @@ class SheenListRow extends StatelessWidget {
           decoration: BoxDecoration(color: pressed ? t.colors.text.withValues(alpha: .06) : null),
           child: Row(
             children: [
-              if (icon != null) ...[
-                quiet(_glyphTile(context, icon!, color: iconColor, glyph: glyphColor, shape: iconShape)),
+              if (icon case final name?) ...[
+                quiet(_glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape)),
+                SizedBox(width: gap),
+              ] else if (leading case final lead?) ...[
+                _leadingSlot(lead),
                 SizedBox(width: gap),
               ],
               Expanded(
