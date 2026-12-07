@@ -95,6 +95,10 @@ class SheenPage extends StatefulWidget {
   });
 
   /// The large title; without one the content starts at the top and no small title fades into the bar.
+  ///
+  /// It wraps between words only. When one word is wider than the line, as at the largest text sizes, the title is set
+  /// just small enough for that word to fit, and no smaller than [SheenType.title]'s size at the default text size; a
+  /// word wider than the line even then ends the title's one line in "…". A screen reader hears the whole title.
   final String? title;
 
   /// A line under the large title.
@@ -296,10 +300,7 @@ class _SheenPageState extends State<SheenPage> {
               if (title != null)
                 Semantics(
                   header: true,
-                  child: SheenSkeletonBlock(
-                    fit: SheenSkeletonFit.width,
-                    child: Text(title, style: t.type.largeTitle.copyWith(color: t.colors.text)),
-                  ),
+                  child: SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: _LargeTitle(title)),
                 ),
               if (w.subtitle != null)
                 Padding(
@@ -440,6 +441,61 @@ class _SheenPageState extends State<SheenPage> {
         ],
       ),
     );
+  }
+}
+
+/// How many times a [SheenPage]'s large title measures its widest word again while it sets itself smaller: words set
+/// about in proportion to their size, so the first try fits and the others take up rounding.
+const int _titleFitTries = 3;
+
+/// A [SheenPage]'s large title ([SheenPage.title]), which wraps between words only.
+///
+/// A title whose words all fit the line is the plain large title at the ambient text scale. Flutter breaks a word that
+/// is wider than the line at any letter, so a title with such a word is set smaller, just enough for that word to fit,
+/// and no smaller than [SheenType.title]'s size; a word wider than the line even then ends one line in an ellipsis.
+class _LargeTitle extends StatelessWidget {
+  const _LargeTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: _fit);
+
+  Widget _fit(BuildContext context, BoxConstraints box) {
+    final t = context.sheen;
+    final style = t.type.largeTitle.copyWith(color: t.colors.text);
+    final scaler = MediaQuery.textScalerOf(context);
+    final line = box.maxWidth;
+    var widest = _widestWord(context, style, scaler);
+    if (widest <= line) return Text(text, style: style);
+    // the size at which the widest word takes the line, never under the floor, nor larger than the text scale sets it
+    final base = style.fontSize!;
+    var size = scaler.scale(base);
+    final floor = math.min(size, t.type.title.fontSize!);
+    for (var i = 0; i < _titleFitTries && widest > line && size > floor; i++) {
+      size = math.max(floor, size * line / widest);
+      widest = _widestWord(context, style, TextScaler.linear(size / base));
+    }
+    final fitted = TextScaler.linear(size / base);
+    if (widest <= line) return Text(text, style: style, textScaler: fitted);
+    // a word too wide even at the floor: one line ending in "…"; a screen reader still hears the whole title
+    return Text(text, style: style, textScaler: fitted, maxLines: 1, overflow: TextOverflow.ellipsis);
+  }
+
+  /// The width of the widest word of [text] in [style] at [scaler]: the narrowest the title lays out in without
+  /// breaking a word. It measures the text as [Text] sets it.
+  double _widestWord(BuildContext context, TextStyle style, TextScaler scaler) {
+    var effective = DefaultTextStyle.of(context).style.merge(style);
+    if (MediaQuery.boldTextOf(context)) effective = effective.merge(const TextStyle(fontWeight: FontWeight.bold));
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: effective),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    final width = painter.minIntrinsicWidth;
+    painter.dispose();
+    return width;
   }
 }
 
