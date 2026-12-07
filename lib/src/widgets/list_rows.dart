@@ -458,6 +458,8 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
 ///
 /// When the group is narrower than 18 times its text size (the largest text sizes, narrow phones), its rows with
 /// [SheenRowTrailingAlign.firstLine] move their values and trailing widgets under their text, all of them together.
+/// There a trailing widget takes at most the text's width (a [SheenStatusPill] wider than that wraps its label), and
+/// a value before it ellipsizes in the room left.
 ///
 /// A row wrapped in a [SheenDisabled] dims the hairline above it with it.
 ///
@@ -681,7 +683,9 @@ class SheenListRow extends StatelessWidget {
       if (skeleton) Visibility.maintain(visible: false, child: chevron) else chevron,
     ];
     final ends = value != null || trailing != null;
-    // a first-line row in a narrow list: the value and the trailing widget under the text, at the start
+    // a first-line row in a narrow list: the value and the trailing widget under the text, at the start. The trailing
+    // widget takes at most the text's width, so at the largest text sizes a pill wraps its label there instead of
+    // running past the row's end; the value ellipsizes in what is left beside it.
     Widget stacked() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -689,13 +693,19 @@ class SheenListRow extends StatelessWidget {
         quiet(lines),
         if (ends) ...[
           const SizedBox(height: _belowGap),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (value != null) Flexible(child: valueBlock(CrossAxisAlignment.start)),
-              if (value != null && trailing != null) SizedBox(width: gap),
-              if (trailing != null) quiet(trailing!),
-            ],
+          LayoutBuilder(
+            builder: (context, column) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (value != null) Flexible(child: valueBlock(CrossAxisAlignment.start)),
+                if (value != null && trailing != null) SizedBox(width: gap),
+                if (trailing != null)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: math.max(0, column.maxWidth - (value != null ? gap : 0))),
+                    child: quiet(trailing!),
+                  ),
+              ],
+            ),
           ),
         ],
         if (below != null) ...[const SizedBox(height: _belowGap), below!],
