@@ -5,11 +5,8 @@ import 'package:sheen/sheen.dart';
 /// The corner radius of a skeleton block that keeps no shape of its own: a line of text, a pill, a button.
 const double _blockRadius = 7;
 
-/// The lowest opacity of the pulse, half way through it.
+/// The lowest opacity of the blocks' pulse ([SheenMotion.pulse]), half way through it.
 const double _pulseLow = .55;
-
-/// One pulse, from full opacity down to [_pulseLow] and back.
-const Duration _pulse = Duration(milliseconds: 1400);
 
 /// How a [SheenSkeletonBlock] sizes its block inside a [SheenSkeletonScope].
 ///
@@ -29,7 +26,7 @@ enum SheenSkeletonFit {
 /// a [SheenPage]'s large title and subtitle becomes a block in the track colour as wide as its column and as tall as
 /// its line, with 7-point corners. A glyph tile keeps its shape in the track colour and hides its glyph. A
 /// [SheenStatusPill], a [SheenPrimaryButton] and a [SheenSecondaryButton] become blocks of their own size. The blocks
-/// pulse down to 55 % opacity and back every 1.4 seconds, and hold still with Reduce Motion.
+/// pulse down to 55 % opacity and back every [SheenMotion.pulse] (1.4 seconds), and hold still with Reduce Motion.
 ///
 /// A [SheenPage]'s bar, back button, trailing control and bottom bar stay as they are, and so does anything under a
 /// [SheenSkeletonKeep]. The blocks take no taps, and a screen reader hears [label] in place of the placeholder
@@ -63,11 +60,12 @@ class SheenSkeletonScope extends StatefulWidget {
 }
 
 class _SkeletonScopeState extends State<SheenSkeletonScope> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: _pulse ~/ 2);
+  // half a pulse down to _pulseLow, half back up, each on the pulse's curve
+  late final AnimationController _controller = AnimationController(vsync: this, duration: SheenMotion.pulse ~/ 2);
   late final Animation<double> _opacity = Tween<double>(
     begin: 1,
     end: _pulseLow,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  ).animate(CurvedAnimation(parent: _controller, curve: SheenMotion.easeInOut));
 
   @override
   void didChangeDependencies() {

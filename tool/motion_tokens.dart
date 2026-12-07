@@ -1,3 +1,4 @@
+import 'package:flutter/animation.dart';
 import 'package:flutter/physics.dart';
 import 'package:sheen/sheen.dart';
 
@@ -23,6 +24,12 @@ Map<String, Object> _spring(SpringDescription spring, Duration settle) => {
   'linear': _linear(spring, settle.inMilliseconds),
 };
 
+/// A cubic curve of [SheenMotion] as a CSS `cubic-bezier()`.
+String _bezier(Curve curve) {
+  final c = curve as Cubic;
+  return 'cubic-bezier(${[c.a, c.b, c.c, c.d].map(_round).join(', ')})';
+}
+
 /// Every motion value of [SheenMotion] as data, for sheen-web's `tokens.json`.
 Map<String, Object> motionTokens() => {
   'springs': {
@@ -38,8 +45,13 @@ Map<String, Object> motionTokens() => {
     'reducedFade': SheenMotion.reducedFade.inMilliseconds,
     'pressDown': SheenMotion.pressDown.inMilliseconds,
     'stagger': SheenMotion.stagger.inMilliseconds,
+    'pulse': SheenMotion.pulse.inMilliseconds,
   },
-  'easing': {'easeOut': 'cubic-bezier(0.2, 0, 0, 1)', 'easeIn': 'cubic-bezier(0.4, 0, 1, 1)'},
+  'easing': {
+    'easeOut': _bezier(SheenMotion.easeOut),
+    'easeIn': _bezier(SheenMotion.easeIn),
+    'easeInOut': _bezier(SheenMotion.easeInOut),
+  },
   'pressScale': SheenMotion.pressScale,
   'staggerMax': SheenMotion.staggerMax,
 };

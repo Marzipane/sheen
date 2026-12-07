@@ -26,11 +26,13 @@
     "fadeOut": 120,
     "reducedFade": 150,
     "pressDown": 120,
-    "stagger": 30
+    "stagger": 30,
+    "pulse": 1400
   },
   "easing": {
     "easeOut": "cubic-bezier(0.2, 0, 0, 1)",
-    "easeIn": "cubic-bezier(0.4, 0, 1, 1)"
+    "easeIn": "cubic-bezier(0.4, 0, 1, 1)",
+    "easeInOut": "cubic-bezier(0.42, 0, 0.58, 1)"
   },
   "pressScale": 0.97,
   "staggerMax": 6

@@ -17,6 +17,9 @@ Changed.
   button, trailing control and bottom bar stay as they are. Rows take no taps, and a screen reader hears the scope's
   `label` in place of the placeholders. `SheenSkeletonKeep` keeps part of a page as it is, such as a row of tabs, and
   `SheenSkeletonBlock` turns your own content into a block.
+- `SheenMotion.pulse` and `SheenMotion.easeInOut`: a pulse that repeats while something waits, 1.4 seconds to go
+  down and come back, and CSS's `ease-in-out` curve (`cubic-bezier(0.42, 0, 0.58, 1)`) for each half of it.
+  `SheenSkeletonScope` pulses with them, and `tool/motion.json` carries both for the web tokens.
 - `SheenTimeline` and `SheenTimelineStep`: a vertical list of steps joined by a line, such as the history of an order.
   Each step has a label, an optional detail line under it, an optional time at the end and a `SheenStepState`. A done
   step's 12-point dot takes the success colour, the current one the accent with a 4-point halo of it at 25 %, an

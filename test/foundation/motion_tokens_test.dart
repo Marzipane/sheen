@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/animation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
 
@@ -20,6 +21,16 @@ void main() {
   test('the settle times are the ones the springs really take', () {
     expect(SheenMotion.settleOf(SheenMotion.press), SheenMotion.pressSettle);
     expect(SheenMotion.settleOf(SheenMotion.snappy), SheenMotion.snappySettle);
+  });
+
+  test('the pulse is 1.4 seconds, and easeInOut is CSS ease-in-out', () {
+    expect(SheenMotion.pulse, const Duration(milliseconds: 1400));
+    for (var t = 0.0; t <= 1; t += .125) {
+      expect(SheenMotion.easeInOut.transform(t), moreOrLessEquals(Curves.easeInOut.transform(t), epsilon: 1e-9));
+    }
+    final easing = motionTokens()['easing']! as Map<String, Object>;
+    expect(easing['easeInOut'], 'cubic-bezier(0.42, 0, 0.58, 1)');
+    expect((motionTokens()['durationsMs']! as Map<String, Object>)['pulse'], 1400);
   });
 
   test('each spring goes from 0 to 1 in linear()', () {
