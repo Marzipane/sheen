@@ -2,6 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import 'zero_advance.dart';
+
+/// How wide an empty [SheenToolbarTitle] title and detail are drawn inside a [SheenSkeletonScope], in advances of
+/// their figure zero (CSS's `ch`): about a short title, such as a code or two words, and the shorter line under it.
+const int _titleBlockZeros = 9, _detailBlockZeros = 6;
+
 /// A floating toolbar row: [leading], [center] and [trailing], 10 points apart, with no bar behind them (pair it with
 /// [SheenScrollEdge]).
 ///
@@ -119,6 +125,9 @@ class SheenToolbarSummary extends StatelessWidget {
 
 /// An inline toolbar title (17 points, semibold).
 ///
+/// Inside a [SheenSkeletonScope] an empty [text] or [detail], such as a title a page doesn't know yet, is a block at
+/// its line's height, 9 widths of its figure zero wide for the title and 6 for the detail. A line with words stays.
+///
 /// {@category Navigation}
 class SheenToolbarTitle extends StatelessWidget {
   /// A title showing [text], with [detail] under it.
@@ -136,14 +145,23 @@ class SheenToolbarTitle extends StatelessWidget {
   // A bar: its text stays at the system size, as UIKit tab, navigation and tool bars do under Dynamic Type.
   Widget _build(BuildContext context) {
     final t = context.sheen;
-    final title = Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: t.type.headline.copyWith(color: t.colors.text),
-    );
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    // inside a SheenSkeletonScope an empty line is a block a few figure widths wide, as tall as a line with words
+    Widget lineOf(String s, TextStyle style, int zeros) => s.isEmpty && skeleton
+        ? SheenSkeletonBlock(
+            child: SizedBox(
+              width: zeros * sheenZeroAdvance(context, style),
+              child: Text(s, style: style),
+            ),
+          )
+        : Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
     final line = detail;
-    if (line == null) return Semantics(header: true, child: title);
+    if (line == null) {
+      return Semantics(
+        header: true,
+        child: lineOf(text, t.type.headline.copyWith(color: t.colors.text), _titleBlockZeros),
+      );
+    }
     // two lines in the bar's height, as SheenToolbarSummary sets them
     return MergeSemantics(
       child: Semantics(
@@ -151,18 +169,12 @@ class SheenToolbarTitle extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            lineOf(
               text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text, height: 1.2),
+              t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text, height: 1.2),
+              _titleBlockZeros,
             ),
-            Text(
-              line,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.2),
-            ),
+            lineOf(line, t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.2), _detailBlockZeros),
           ],
         ),
       ),

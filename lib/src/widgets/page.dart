@@ -108,6 +108,9 @@ class SheenPage extends StatefulWidget {
   final String? barTitle;
 
   /// A second line under [barTitle] in the same capsule, such as the step of a flow; a screen reader hears both.
+  ///
+  /// Inside a [SheenSkeletonScope] an empty [barTitle] or [barDetail], for a page that doesn't know them yet, is a
+  /// block at its line's height in the capsule, as [SheenToolbarTitle] draws it. A line with words stays.
   final String? barDetail;
 
   /// How [barTitle]'s capsule takes the bar: sized to its text and centred (the default), filling the bar between its
@@ -362,8 +365,14 @@ class _SheenPageState extends State<SheenPage> {
         ],
       ),
     };
-    // the bar, its buttons and the bottom bar stay as they are inside a SheenSkeletonScope
+    // the bar, its buttons and the bottom bar stay as they are inside a SheenSkeletonScope; a bar title or detail the
+    // page doesn't know yet (empty) is left to the scope, which draws it as a block in the capsule
     Widget keep(Widget child) => SheenSkeletonKeep(child: child);
+    final unknown = switch (w.barTitle) {
+      final String title => title.isEmpty || w.barDetail == '',
+      null => false,
+    };
+    Widget keepCapsule(Widget child) => unknown ? child : keep(child);
     return ColoredBox(
       color: t.colors.background,
       child: Stack(
@@ -376,7 +385,7 @@ class _SheenPageState extends State<SheenPage> {
             start: inset + room,
             end: inset + endRoom,
             height: SheenSpace.hit,
-            child: keep(
+            child: keepCapsule(
               IgnorePointer(
                 child: fills
                     ? SheenGlass(

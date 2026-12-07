@@ -10,6 +10,10 @@ import 'package:sheen/sheen.dart';
 ///
 /// That is [SheenStepsLook.dots], the default. [SheenStepsLook.bars] draws a bar per step with its label under it.
 ///
+/// Inside a [SheenSkeletonScope] every bar, dot and joining line keeps its shape and place in the track colour, done
+/// and current steps too, and hides its check or number. A bar's label is a block as wide as its bar at the label's
+/// line height, even an empty label; a dot's label is a block of its own size. The line then says nothing.
+///
 /// {@category Navigation}
 class SheenStepsLine extends StatelessWidget {
   /// A steps line over [steps].
@@ -25,6 +29,9 @@ class SheenStepsLine extends StatelessWidget {
   final SheenStepsLook look;
 
   static const double _dot = 20, _dotGap = 6, _gap = 8, _minLine = 12;
+
+  /// The height of a [SheenStepsLook.dots] joining line, and the radius of its ends.
+  static const double _join = 2, _joinRadius = 1;
 
   /// The height of a [SheenStepsLook.bars] bar. Its ends stay square.
   static const double _barHeight = 3;
@@ -45,10 +52,14 @@ class SheenStepsLine extends StatelessWidget {
   SheenStepState _stateOf(int i) => SheenStepState.of(i, current);
 
   @override
-  Widget build(BuildContext context) => switch (look) {
-    SheenStepsLook.dots => _dots(context),
-    SheenStepsLook.bars => _bars(context),
-  };
+  Widget build(BuildContext context) => ExcludeSemantics(
+    // a skeleton of the line says nothing: the scope says its label
+    excluding: SheenSkeletonScope.pulseOf(context) != null,
+    child: switch (look) {
+      SheenStepsLook.dots => _dots(context),
+      SheenStepsLook.bars => _bars(context),
+    },
+  );
 
   Widget _bars(BuildContext context) {
     final t = context.sheen;
@@ -64,18 +75,25 @@ class SheenStepsLine extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          // inside a SheenSkeletonScope the bar is a square-ended block and the label a line as wide as the bar
           children: [
-            ColoredBox(
-              color: lit ? t.colors.accentText : t.colors.track,
-              child: const SizedBox(height: _barHeight),
+            SheenSkeletonBlock(
+              shape: const RoundedRectangleBorder(),
+              child: ColoredBox(
+                color: lit ? t.colors.accentText : t.colors.track,
+                child: const SizedBox(height: _barHeight),
+              ),
             ),
             const SizedBox(height: _barLabelGap),
-            Text(
-              steps[i],
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: label.copyWith(color: lit ? t.colors.text : t.colors.textTertiary),
+            SheenSkeletonBlock(
+              fit: SheenSkeletonFit.width,
+              child: Text(
+                steps[i],
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: label.copyWith(color: lit ? t.colors.text : t.colors.textTertiary),
+              ),
             ),
           ],
         ),
@@ -95,6 +113,7 @@ class SheenStepsLine extends StatelessWidget {
     final label = t.type.footnote.copyWith(fontWeight: FontWeight.w600, height: 1.2);
     final scaler = MediaQuery.textScalerOf(context);
     final dir = Directionality.of(context);
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     final inherited = DefaultTextStyle.of(context).style;
     return LayoutBuilder(
       builder: (context, box) {
@@ -135,11 +154,14 @@ class SheenStepsLine extends StatelessWidget {
                   ),
           );
           final showLabel = !compact || on;
-          final text = Text(
-            steps[i],
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: label.copyWith(color: state != SheenStepState.upcoming ? t.colors.text : t.colors.textSecondary),
+          // inside a SheenSkeletonScope the dot is a circle block and the label a block of its own size
+          final text = SheenSkeletonBlock(
+            child: Text(
+              steps[i],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: label.copyWith(color: state != SheenStepState.upcoming ? t.colors.text : t.colors.textSecondary),
+            ),
           );
           return Semantics(
             container: true,
@@ -148,7 +170,9 @@ class SheenStepsLine extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ExcludeSemantics(child: circle),
+                ExcludeSemantics(
+                  child: SheenSkeletonBlock(shape: const CircleBorder(), child: circle),
+                ),
                 if (showLabel) ...[
                   const SizedBox(width: _dotGap),
                   if (compact)
@@ -166,13 +190,22 @@ class SheenStepsLine extends StatelessWidget {
 
         Widget line(int i) => Expanded(
           child: Container(
-            height: 2,
+            height: _join,
             margin: const EdgeInsets.symmetric(horizontal: _gap),
-            // the line into the current step is lit too
-            decoration: BoxDecoration(
-              color: _stateOf(i) != SheenStepState.upcoming ? t.colors.accentText : t.colors.track,
-              borderRadius: BorderRadius.circular(1),
-            ),
+            // the line into the current step is lit too; inside a SheenSkeletonScope the line is a block of its size
+            // and ends, with no colour under it
+            decoration: skeleton
+                ? null
+                : BoxDecoration(
+                    color: _stateOf(i) != SheenStepState.upcoming ? t.colors.accentText : t.colors.track,
+                    borderRadius: const BorderRadius.all(Radius.circular(_joinRadius)),
+                  ),
+            child: skeleton
+                ? const SheenSkeletonBlock(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(_joinRadius))),
+                    child: SizedBox.expand(),
+                  )
+                : null,
           ),
         );
 

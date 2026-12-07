@@ -48,7 +48,8 @@ enum SheenBannerFill {
 ///
 /// {@category Feedback}
 enum SheenBannerAlign {
-  /// Level with the top of the title.
+  /// Level with the top of the title, on its first line, at any text size. With [SheenBannerAction.button] the
+  /// capsule stays under the text.
   top,
 
   /// Centred on the text, such as an alert about the page's state that has no action.
@@ -64,9 +65,10 @@ enum SheenBannerAction {
   link,
 
   /// A small tonal capsule under the text, at the start, [SheenSpace.s] below it: 40 high in a tap area of at least
-  /// [SheenSpace.hit], as a toast's action. The glyph then centres on the text and the capsule, flat or circled. On a
-  /// muted ground ([SheenBannerFill.muted], or a card in a sheet) the capsule takes [SheenColors.fillTonalOnMuted].
-  /// A toast's default.
+  /// [SheenSpace.hit], as a toast's action. The glyph then centres on the text and the capsule, flat or circled;
+  /// [SheenActionBanner.align] [SheenBannerAlign.top] keeps it level with the title. On a muted ground
+  /// ([SheenBannerFill.muted], or a card in a sheet) the capsule takes [SheenColors.fillTonalOnMuted]. A toast's
+  /// default.
   button,
 }
 
@@ -78,7 +80,8 @@ enum SheenBannerIcon {
   circle,
 
   /// Alone, 18 across in the banner's tone, level with the top of the title, as a note's info glyph. The action link,
-  /// if any, moves to the top as well. With [SheenBannerAction.button] the glyph centres on the text and the capsule.
+  /// if any, moves to the top as well. With [SheenBannerAction.button] the glyph centres on the text and the capsule,
+  /// unless [SheenActionBanner.align] is [SheenBannerAlign.top].
   flat,
 }
 
@@ -298,13 +301,18 @@ enum SheenPillSize {
   /// [SheenType.caption]'s 12 points, semibold, with 4 above and below: about 23 high, the tone at 14 %.
   small,
 
-  /// The pill of sheen's web pages: 26 high, [SheenType.footnote]'s 13 points in bold, 10 at the sides and the tone
-  /// at 16 %, such as the state of a booking in a list row.
+  /// The pill of sheen's web pages: 26 high, [SheenType.footnote]'s 13 points in bold on a line of 1.5 centred in it,
+  /// 10 at the sides and the tone at 16 %, such as the state of a booking in a list row. A larger text size grows the
+  /// pill with the text, and a wrapped label keeps one line's space above and below it.
   medium,
 }
 
 /// The height of a [SheenPillSize.medium] pill.
 const double _pillHeight = 26;
+
+/// The line height of a [SheenPillSize.medium] pill's label, a multiple of its size: the 1.5 that sheen's web pages
+/// set their text in (`.sheen`'s `17px/1.5`) and the web pill's label takes.
+const double _pillLineHeight = 1.5;
 
 /// The space at the sides of a status pill, and above and below a [SheenPillSize.small] one's label.
 const double _pillSide = 10, _pillTop = 4;
@@ -316,6 +324,9 @@ const double _pillGlyphGap = 5;
 const double _pillTint = .16;
 
 /// A small capsule that names a state, such as "Confirmed" or "Pending", in the colour of its [tone].
+///
+/// The pill takes its label's width. Given less than that, such as under a list row's text at the largest text sizes,
+/// it wraps the label over more lines and grows taller.
 ///
 /// {@category Feedback}
 class SheenStatusPill extends StatelessWidget {
@@ -345,6 +356,14 @@ class SheenStatusPill extends StatelessWidget {
     final t = context.sheen;
     final color = tone.color(t.colors);
     final medium = size == SheenPillSize.medium;
+    final style = medium
+        ? t.type.footnote.copyWith(
+            color: color,
+            fontWeight: SheenWeight.bold,
+            height: _pillLineHeight,
+            leadingDistribution: TextLeadingDistribution.even,
+          )
+        : t.type.caption.copyWith(color: color, fontWeight: FontWeight.w600);
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -352,12 +371,9 @@ class SheenStatusPill extends StatelessWidget {
           SheenIcon(icon!, size: 13, stroke: 2.4, color: color),
           const SizedBox(width: _pillGlyphGap),
         ],
-        Text(
-          label,
-          style: medium
-              ? t.type.footnote.copyWith(color: color, fontWeight: SheenWeight.bold, height: 1)
-              : t.type.caption.copyWith(color: color, fontWeight: FontWeight.w600),
-        ),
+        // a pill given less width than its label, such as under a list row's text at the largest text sizes, wraps
+        // the label over more lines and grows taller, as the label of sheen's web pill wraps in a narrow column
+        Flexible(child: Text(label, style: style)),
       ],
     );
     // inside a SheenSkeletonScope, a block of the pill's size
@@ -368,11 +384,12 @@ class SheenStatusPill extends StatelessWidget {
           color: color.withValues(alpha: medium ? _pillTint : .14),
         ),
         child: medium
-            // 26 high at the usual text size; a larger text size grows it instead of clipping the label
+            // 26 high at the usual text size, its label's line centred; a larger text size grows it instead of
+            // clipping the label, and a label over more lines keeps the one line's space above and below it
             ? ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: _pillHeight),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: _pillSide),
+                  padding: EdgeInsets.symmetric(horizontal: _pillSide, vertical: _mediumSpace(context, style)),
                   child: Center(widthFactor: 1, heightFactor: 1, child: row),
                 ),
               )
@@ -383,4 +400,25 @@ class SheenStatusPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The space above and below a [SheenPillSize.medium] pill's label: half of what the pill's 26 points, grown with the
+/// text size, leave beside one line of the label in [style]. The line is measured, since the text engine rounds a
+/// line's height to whole points. At the usual text size that keeps the pill 26 high, and a label over more lines
+/// keeps the same space above and below it.
+double _mediumSpace(BuildContext context, TextStyle style) {
+  final scaler = MediaQuery.textScalerOf(context);
+  final size = style.fontSize!;
+  final ambient = DefaultTextStyle.of(context);
+  // the label's Text lays its lines out with these
+  final painter = TextPainter(
+    text: TextSpan(style: ambient.style.merge(style)),
+    textDirection: Directionality.of(context),
+    textScaler: scaler,
+    textHeightBehavior: ambient.textHeightBehavior ?? DefaultTextHeightBehavior.maybeOf(context),
+  );
+  final line = painter.preferredLineHeight;
+  painter.dispose();
+  final space = (_pillHeight * scaler.scale(size) / size - line) / 2;
+  return space > 0 ? space : 0;
 }
