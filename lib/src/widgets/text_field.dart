@@ -52,7 +52,11 @@ class SheenTextField extends StatefulWidget {
     this.autocorrect = true,
     this.labelTrailing,
     this.hint,
-  });
+    this.minLines,
+    this.maxLines = 1,
+  }) : assert(minLines == null || minLines > 0),
+       assert(maxLines == null || maxLines > 0),
+       assert(minLines == null || maxLines == null || minLines <= maxLines);
 
   /// The label above the field.
   final String label;
@@ -128,6 +132,15 @@ class SheenTextField extends StatefulWidget {
   /// Whether the keyboard corrects spelling (always off for passwords).
   final bool autocorrect;
 
+  /// The fewest lines the field shows, as on Flutter's `TextField`: `minLines: 3` with `maxLines: null` is a note
+  /// that starts three lines tall and grows as the text wraps. Null leaves it to [maxLines].
+  final int? minLines;
+
+  /// The most lines the field shows before its text scrolls, as on Flutter's `TextField`; null lets it grow with its
+  /// text. 1, the default, keeps the field one line. A field of several lines keeps 14 above and below its text, the
+  /// room of a one-line field, and its keyboard's return key starts a new line unless [keyboardType] says otherwise.
+  final int? maxLines;
+
   @override
   State<SheenTextField> createState() => _SheenTextFieldState();
 }
@@ -170,6 +183,7 @@ class _SheenTextFieldState extends State<SheenTextField> {
     // at rest the field looks like the surfaces beside it: on the page ground a white card (its shadow in light), in a
     // sheet the flat nested grey; focus and errors draw a ring
     final nested = SheenNested.of(context);
+    final lines = widget.maxLines != 1 || (widget.minLines ?? 1) > 1;
     final ring = hasError
         ? BorderSide(color: errorRing, width: 1.5)
         : _focus.hasFocus
@@ -197,7 +211,14 @@ class _SheenTextFieldState extends State<SheenTextField> {
         const SizedBox(height: 6),
         Container(
           constraints: const BoxConstraints(minHeight: 50),
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: widget.hint == null ? 0 : SheenSpace.s),
+          padding: EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: lines
+                ? _linesInset
+                : widget.hint == null
+                ? 0
+                : SheenSpace.s,
+          ),
           alignment: AlignmentDirectional.centerStart,
           decoration: ShapeDecoration(
             color: widget.fill ?? (nested ? t.colors.surfaceMuted : t.colors.surface),
@@ -232,6 +253,8 @@ class _SheenTextFieldState extends State<SheenTextField> {
                         onTap: widget.onTap,
                         readOnly: widget.readOnly,
                         obscureText: widget.obscureText,
+                        minLines: widget.minLines,
+                        maxLines: widget.maxLines,
                         autocorrect: widget.autocorrect && !widget.obscureText,
                         enableSuggestions: !widget.obscureText,
                         keyboardType: widget.keyboardType,
@@ -267,6 +290,10 @@ class _SheenTextFieldState extends State<SheenTextField> {
     );
   }
 }
+
+/// The space above and below the text of a field of several lines: a one-line field's room around its line, so the
+/// first line sits where a one-line field's does.
+const double _linesInset = SheenSpace.ml;
 
 /// [child] under [direction] when one is set, so the text and the prefix inside a field read that way.
 Widget _directed(TextDirection? direction, Widget child) =>
