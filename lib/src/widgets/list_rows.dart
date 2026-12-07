@@ -13,6 +13,43 @@ const double _tileSize = 30;
 /// The space between a [SheenListRow]'s text and its [SheenListRow.below] widget.
 const double _belowGap = 5;
 
+/// How much room a [SheenListRow] gives its parts.
+///
+/// {@category Content}
+enum SheenRowDensity {
+  /// At least 50 high, 14 at the sides and 6 above and below, with 12 between the tile, the text, the value and the
+  /// trailing widget or chevron. A one-line row with a glyph tile is 50 high.
+  compact,
+
+  /// The list row of sheen's web pages: at least 52 high, 16 at the sides and 14 above and below, with 14 between the
+  /// tile, the text, the value and the trailing widget or chevron. A one-line row with a glyph tile is 58 high.
+  comfortable,
+}
+
+/// The least height of a [SheenRowDensity.compact] row.
+const double _compactHeight = 50;
+
+/// The space at the sides of a [SheenRowDensity.compact] row.
+const double _compactSide = 14;
+
+/// The space above and below a [SheenRowDensity.compact] row's parts.
+const double _compactTop = 6;
+
+/// The space between a [SheenRowDensity.compact] row's parts.
+const double _compactGap = 12;
+
+/// The least height of a [SheenRowDensity.comfortable] row, as `.sheen-list-row` has it.
+const double _comfortableHeight = 52;
+
+/// The space at the sides of a [SheenRowDensity.comfortable] row.
+const double _comfortableSide = 16;
+
+/// The space above and below a [SheenRowDensity.comfortable] row's parts.
+const double _comfortableTop = 14;
+
+/// The space between a [SheenRowDensity.comfortable] row's parts.
+const double _comfortableGap = 14;
+
 /// The glyph tile at the start of a [SheenListRow] and a [SheenTileRow]: [icon] on a 30-point tile of [color] with
 /// 8-point corners, or round. With no [color] the tile is the accent and its glyph [SheenColors.onAccent]; on a tile
 /// colour of the app's the glyph is [SheenTint.glyph]. A [glyph] colour wins over both.
@@ -162,7 +199,8 @@ class SheenListGroup extends StatelessWidget {
 
 /// One row of a [SheenListGroup]: an optional 30-point glyph tile in [iconColor], the title with an optional [subtitle]
 /// and an optional [below] widget under it, an optional [value], then [trailing] (a switch) or, for a tappable row, a
-/// chevron that mirrors in right-to-left text. At least 50 points high.
+/// chevron that mirrors in right-to-left text. At least 50 points high, or 52 with [density]
+/// [SheenRowDensity.comfortable], which gives the parts the room of sheen's web list rows.
 ///
 /// A row with a [tone] is an action rather than a setting, such as Sign out in [SheenTone.danger]: its title takes the
 /// tone's colour and it has no chevron.
@@ -187,6 +225,7 @@ class SheenListRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.semanticLabel,
+    this.density = SheenRowDensity.compact,
   });
 
   /// The title.
@@ -242,9 +281,16 @@ class SheenListRow extends StatelessWidget {
   /// What a screen reader says; the title, subtitle and value when null. A [below] widget adds its own words after it.
   final String? semanticLabel;
 
+  /// The row's height, padding and gaps: [SheenRowDensity.compact], the default, or [SheenRowDensity.comfortable].
+  final SheenRowDensity density;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
+    final (minHeight, side, top, gap) = switch (density) {
+      SheenRowDensity.compact => (_compactHeight, _compactSide, _compactTop, _compactGap),
+      SheenRowDensity.comfortable => (_comfortableHeight, _comfortableSide, _comfortableTop, _comfortableGap),
+    };
     final titleStyle = t.type.body.copyWith(color: tone?.color(t.colors) ?? t.colors.text, fontWeight: titleWeight);
     final valueText = Text(
       value ?? '',
@@ -281,14 +327,14 @@ class SheenListRow extends StatelessWidget {
         final valueMax = box.maxWidth * .45;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          constraints: const BoxConstraints(minHeight: 50),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          constraints: BoxConstraints(minHeight: minHeight),
+          padding: EdgeInsets.symmetric(horizontal: side, vertical: top),
           decoration: BoxDecoration(color: pressed ? t.colors.text.withValues(alpha: .06) : null),
           child: Row(
             children: [
               if (icon != null) ...[
                 quiet(_glyphTile(context, icon!, color: iconColor, glyph: glyphColor, shape: iconShape)),
-                const SizedBox(width: 12),
+                SizedBox(width: gap),
               ],
               Expanded(
                 child: below == null
@@ -304,7 +350,7 @@ class SheenListRow extends StatelessWidget {
                       ),
               ),
               if (value != null) ...[
-                const SizedBox(width: 12),
+                SizedBox(width: gap),
                 // At most 45 % of the row, so a long value ellipsizes before the title does.
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: valueMax),
@@ -321,10 +367,10 @@ class SheenListRow extends StatelessWidget {
                 ),
               ],
               if (trailing != null) ...[
-                const SizedBox(width: 12),
+                SizedBox(width: gap),
                 quiet(trailing!),
               ] else if (onTap != null && tone == null) ...[
-                const SizedBox(width: 12),
+                SizedBox(width: gap),
                 SheenIcon(SheenIcons.chevron, size: 16, stroke: 2, color: t.colors.textTertiary),
               ],
             ],
