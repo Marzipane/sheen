@@ -55,7 +55,10 @@ Widget _frame(Brightness brightness, TextDirection direction) => MediaQuery(
 
 /// A whole page inside [SheenPage], captured as the apps take their goldens (alchemist's CI variant: text as blocks, no
 /// shadows). An app golden of such a page crashed flutter_tester ("operation failed", then a segfault) and the glass
-/// was blamed. The glass captures; the crash comes from a scenario that throws in build, as the skipped test shows.
+/// was blamed. The glass captures; the crash came from a scenario that throws in build. Its error box takes
+/// 100000 x 100000 in alchemist's unbounded table, and a scene that size does not rasterize (Scene.toImage fails).
+/// Bounded scenarios (`scenarioConstraints`) fail cleanly. A test of that case would crash the test runner, so none
+/// runs here.
 void main() {
   goldenFileComparator = _WholeFrames();
 
@@ -73,27 +76,5 @@ void main() {
         ],
       ),
     ),
-  );
-
-  group(
-    'the crash',
-    () => unawaited(
-      goldenTest(
-        'a scenario that throws in build, with no glass',
-        fileName: 'page_capture_throws',
-        builder: () => GoldenTestGroup(
-          columns: 4,
-          children: [
-            GoldenTestScenario(
-              name: 'throws',
-              child: Builder(builder: (_) => throw StateError('build')),
-            ),
-          ],
-        ),
-      ),
-    ),
-    skip:
-        'flutter_tester segfaults: the error box takes 100000 x 100000 in the unbounded table, and a scene that size '
-        'does not rasterize (Scene.toImage: "operation failed"). Bounded scenarios (scenarioConstraints) fail cleanly.',
   );
 }
