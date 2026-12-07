@@ -170,12 +170,27 @@ class SheenActionBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final color = tone.color(t.colors);
+    // Inside a SheenSkeletonScope the banner keeps its card or note, as sheen's web loading pages do: the title is a
+    // block of its own size, the message one as wide as the text, the circle keeps its shape in the track colour, a
+    // flat glyph is hidden in its room, and the capsule action is a block of its size. The text link stays drawn. The
+    // banner takes no taps and says nothing.
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     final glyph = switch (iconStyle) {
-      SheenBannerIcon.circle => Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(color: color.withValues(alpha: .14), shape: BoxShape.circle),
-        child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: color)),
+      SheenBannerIcon.circle => SheenSkeletonBlock(
+        shape: const CircleBorder(),
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: color.withValues(alpha: .14), shape: BoxShape.circle),
+          child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: color)),
+        ),
+      ),
+      SheenBannerIcon.flat when skeleton => Visibility(
+        visible: false,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: SheenIcon(icon, size: 18, color: color),
       ),
       SheenBannerIcon.flat => SheenIcon(icon, size: 18, color: color),
     };
@@ -205,16 +220,24 @@ class SheenActionBanner extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (title case final title?) ...[
-                Text(
-                  title,
-                  style: titleStyle.copyWith(color: t.colors.text, fontWeight: titleWeight ?? FontWeight.w600),
+                SheenSkeletonBlock(
+                  child: Text(
+                    title,
+                    style: titleStyle.copyWith(color: t.colors.text, fontWeight: titleWeight ?? FontWeight.w600),
+                  ),
                 ),
                 if (message case final message?)
-                  Text(message, style: messageStyle.copyWith(color: t.colors.textSecondary)),
+                  SheenSkeletonBlock(
+                    fit: SheenSkeletonFit.width,
+                    child: Text(message, style: messageStyle.copyWith(color: t.colors.textSecondary)),
+                  ),
               ] else if (message case final message?)
                 // a note of one line, as sheen's web alert sets it: the line carries the note, so it takes the text
                 // colour
-                Text(message, style: messageStyle.copyWith(color: t.colors.text)),
+                SheenSkeletonBlock(
+                  fit: SheenSkeletonFit.width,
+                  child: Text(message, style: messageStyle.copyWith(color: t.colors.text)),
+                ),
               if (label != null && under) ...[
                 // the capsule's tap area reaches past it, so the gap leaves SheenSpace.s to the capsule itself
                 const SizedBox(height: SheenSpace.s - (SheenSpace.hit - SheenCapsuleAction.height) / 2),
@@ -261,6 +284,7 @@ class SheenActionBanner extends StatelessWidget {
       ),
     };
     if (onTap != null) body = SheenPressable(onTap: onTap, pressedScale: .99, child: body);
+    if (skeleton) body = IgnorePointer(child: ExcludeSemantics(child: body));
     return body;
   }
 }

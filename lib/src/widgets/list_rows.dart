@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
@@ -145,9 +148,29 @@ Widget _leadingSlot(Widget leading) => ExcludeSemantics(child: SheenSkeletonBloc
 /// A line of a row's text, a block as wide as the text column inside a [SheenSkeletonScope].
 Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: text);
 
+/// The alignment of a row's own texts: at the start of their column, also inside a [DefaultTextStyle] that centres
+/// its text, such as a [SheenStatusScreen]'s details.
+const TextAlign _textAlign = TextAlign.start;
+
+/// What a [SheenTileRow] does with its [SheenTileRow.trailing] widget when the row runs short of room.
+///
+/// {@category Content}
+enum SheenTrailingWrap {
+  /// The widget stays at the end of the row, and the text narrows to make room.
+  inline,
+
+  /// The widget stays at the end of the row while the text keeps 5.5 times the row's text size beside it (93.5 points
+  /// at the default 17, about nine letters). Narrower, as at the largest text sizes or on a narrow phone, it moves to a
+  /// line of its own under the row, at the end and 6 below, and the text takes the room up to the row's end. The
+  /// leading widget and the text stay centred on the first line.
+  wrap,
+}
+
 /// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has, or a
 /// [leading] widget in its place, then a [caption], the [title] and a [subtitle] line, and an optional [trailing]
 /// widget, such as a [SheenStatusPill]. All of it centres on the row. A card often holds a [SheenButtonRow] under it.
+/// With [trailingWrap] [SheenTrailingWrap.wrap] the trailing widget moves under the row when the text runs short of
+/// room.
 ///
 /// ```dart
 /// SheenCard(
@@ -180,6 +203,7 @@ class SheenTileRow extends StatelessWidget {
     this.caption,
     this.subtitle,
     this.trailing,
+    this.trailingWrap = SheenTrailingWrap.inline,
   }) : assert((icon == null) != (leading == null), 'give either icon or leading');
 
   /// The glyph on the tile ([SheenIcons]); give it or [leading].
@@ -209,31 +233,224 @@ class SheenTileRow extends StatelessWidget {
   /// A widget at the end, [SheenSpace.m] after the text, such as a [SheenStatusPill].
   final Widget? trailing;
 
+  /// What the row does with its [trailing] widget when it runs short of room: [SheenTrailingWrap.inline], the
+  /// default, keeps it at the end of the row; [SheenTrailingWrap.wrap] moves it under the row once the text would get
+  /// less than 5.5 times the text size.
+  final SheenTrailingWrap trailingWrap;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
     final muted = t.colors.textSecondary;
+    Widget line(String text, TextStyle style) => _line(Text(text, textAlign: _textAlign, style: style));
+    final lead = icon == null
+        ? _leadingSlot(leading!)
+        : _glyphTile(context, icon!, color: iconColor, glyph: glyphColor);
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (caption != null) line(caption!, t.type.caption.copyWith(color: muted)),
+        line(title, t.type.headline.copyWith(color: t.colors.text)),
+        if (subtitle != null) line(subtitle!, t.type.footnote.copyWith(color: muted)),
+      ],
+    );
+    if (trailing case final end? when trailingWrap == SheenTrailingWrap.wrap) {
+      return _WrapRow(
+        leading: lead,
+        text: text,
+        trailing: end,
+        minText: _wrapEms * MediaQuery.textScalerOf(context).scale(t.type.body.fontSize!),
+        textDirection: Directionality.of(context),
+      );
+    }
     return Row(
       children: [
-        if (icon case final name?)
-          _glyphTile(context, name, color: iconColor, glyph: glyphColor)
-        else
-          _leadingSlot(leading!),
+        lead,
         const SizedBox(width: SheenSpace.m),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (caption != null) _line(Text(caption!, style: t.type.caption.copyWith(color: muted))),
-              _line(Text(title, style: t.type.headline.copyWith(color: t.colors.text))),
-              if (subtitle != null) _line(Text(subtitle!, style: t.type.footnote.copyWith(color: muted))),
-            ],
-          ),
-        ),
+        Expanded(child: text),
         if (trailing != null) ...[const SizedBox(width: SheenSpace.m), trailing!],
       ],
     );
+  }
+}
+
+/// A [SheenTrailingWrap.wrap] row moves its trailing widget under the row when its text would get less than this many
+/// times the row's text size, as `flex: 1 1 5.5em` on the text of sheen's web cards.
+const double _wrapEms = 5.5;
+
+/// The space between a [SheenTrailingWrap.wrap] row's first line and the trailing widget under it, the `row-gap` of
+/// sheen's web cards.
+const double _wrapGap = 6;
+
+enum _WrapSlot { leading, text, trailing }
+
+/// The leading widget, the text and the trailing widget of a [SheenTrailingWrap.wrap] row, laid out by
+/// [_RenderWrapRow].
+class _WrapRow extends SlottedMultiChildRenderObjectWidget<_WrapSlot, RenderBox> {
+  const _WrapRow({
+    required this.leading,
+    required this.text,
+    required this.trailing,
+    required this.minText,
+    required this.textDirection,
+  });
+
+  final Widget leading, text, trailing;
+
+  /// The least width the text keeps beside the trailing widget.
+  final double minText;
+
+  final TextDirection textDirection;
+
+  @override
+  Iterable<_WrapSlot> get slots => _WrapSlot.values;
+
+  @override
+  Widget childForSlot(_WrapSlot slot) => switch (slot) {
+    _WrapSlot.leading => leading,
+    _WrapSlot.text => text,
+    _WrapSlot.trailing => trailing,
+  };
+
+  @override
+  _RenderWrapRow createRenderObject(BuildContext context) => _RenderWrapRow(minText, textDirection);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderWrapRow renderObject) => renderObject
+    ..minText = minText
+    ..textDirection = textDirection;
+}
+
+/// Where a [_RenderWrapRow] puts its parts, and the constraints of its text.
+typedef _WrapLayout = ({Size size, Offset leading, Offset text, Offset trailing, BoxConstraints textConstraints});
+
+/// A row of a leading widget, the text and a trailing widget, [SheenSpace.m] apart and centred on the row, as a [Row]
+/// with the text [Expanded] lays them out. When the text would get less than [minText] beside the trailing widget,
+/// the trailing widget moves to a line of its own, [_wrapGap] under the first line and at its end, and the text takes
+/// the room up to the row's end.
+class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_WrapSlot, RenderBox> {
+  _RenderWrapRow(this._minText, this._textDirection);
+
+  double _minText;
+  set minText(double value) {
+    if (value == _minText) return;
+    _minText = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _leading => childForSlot(_WrapSlot.leading)!;
+  RenderBox get _text => childForSlot(_WrapSlot.text)!;
+  RenderBox get _trailing => childForSlot(_WrapSlot.trailing)!;
+
+  _WrapLayout _layout(BoxConstraints constraints, ChildLayouter layoutChild) {
+    assert(constraints.hasBoundedWidth, 'a SheenTileRow needs a bounded width');
+    final width = constraints.maxWidth;
+    final loose = BoxConstraints(maxWidth: width, maxHeight: constraints.maxHeight);
+    final lead = layoutChild(_leading, loose);
+    final end = layoutChild(_trailing, loose);
+    final beside = width - lead.width - SheenSpace.m - SheenSpace.m - end.width;
+    final wrap = beside < _minText;
+    final textWidth = math.max(0.0, wrap ? width - lead.width - SheenSpace.m : beside);
+    final textConstraints = BoxConstraints.tightFor(width: textWidth).enforce(loose);
+    final text = layoutChild(_text, textConstraints);
+    final first = math.max(lead.height, text.height);
+    final size = constraints.constrain(Size(width, wrap ? first + _wrapGap + end.height : math.max(first, end.height)));
+    // the first line is the whole row unless the trailing widget sits under it
+    final line = wrap ? first : size.height;
+    final rtl = _textDirection == TextDirection.rtl;
+    double x(double start, double w) => rtl ? width - start - w : start;
+    return (
+      size: size,
+      leading: Offset(x(0, lead.width), (line - lead.height) / 2),
+      text: Offset(x(lead.width + SheenSpace.m, textWidth), (line - text.height) / 2),
+      trailing: Offset(x(width - end.width, end.width), wrap ? first + _wrapGap : (line - end.height) / 2),
+      textConstraints: textConstraints,
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => _layout(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline) {
+    final layout = _layout(constraints, ChildLayoutHelper.dryLayoutChild);
+    final distance = _text.getDryBaseline(layout.textConstraints, baseline);
+    return distance == null ? null : distance + layout.text.dy;
+  }
+
+  @override
+  void performLayout() {
+    final layout = _layout(constraints, ChildLayoutHelper.layoutChild);
+    size = layout.size;
+    (_leading.parentData! as BoxParentData).offset = layout.leading;
+    (_text.parentData! as BoxParentData).offset = layout.text;
+    (_trailing.parentData! as BoxParentData).offset = layout.trailing;
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final distance = _text.getDistanceToActualBaseline(baseline);
+    return distance == null ? null : distance + (_text.parentData! as BoxParentData).offset.dy;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    _leading.getMinIntrinsicWidth(height) + SheenSpace.m + _text.getMinIntrinsicWidth(height),
+    _trailing.getMinIntrinsicWidth(height),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _leading.getMaxIntrinsicWidth(height) +
+      SheenSpace.m +
+      _text.getMaxIntrinsicWidth(height) +
+      SheenSpace.m +
+      _trailing.getMaxIntrinsicWidth(height);
+
+  double _intrinsicHeight(double width, double Function(RenderBox child, double width) height) {
+    final lead = _leading.getMaxIntrinsicWidth(double.infinity);
+    final end = _trailing.getMaxIntrinsicWidth(double.infinity);
+    final beside = width - lead - SheenSpace.m - SheenSpace.m - end;
+    final wrap = beside < _minText;
+    final first = math.max(
+      height(_leading, lead),
+      height(_text, math.max(0, wrap ? width - lead - SheenSpace.m : beside)),
+    );
+    return wrap ? first + _wrapGap + height(_trailing, end) : math.max(first, height(_trailing, end));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _intrinsicHeight(width, (c, w) => c.getMinIntrinsicHeight(w));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _intrinsicHeight(width, (c, w) => c.getMaxIntrinsicHeight(w));
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(child, offset + (child.parentData! as BoxParentData).offset);
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in children.toList().reversed) {
+      final hit = result.addWithPaintOffset(
+        offset: (child.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, transformed) => child.hitTest(result, position: transformed),
+      );
+      if (hit) return true;
+    }
+    return false;
   }
 }
 
@@ -241,6 +458,8 @@ class SheenTileRow extends StatelessWidget {
 ///
 /// When the group is narrower than 18 times its text size (the largest text sizes, narrow phones), its rows with
 /// [SheenRowTrailingAlign.firstLine] move their values and trailing widgets under their text, all of them together.
+///
+/// A row wrapped in a [SheenDisabled] dims the hairline above it with it.
 ///
 /// ```dart
 /// SheenListGroup(children: [
@@ -262,6 +481,7 @@ class SheenListGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sep = context.sheen.colors.separator;
+    final hairline = SizedBox(height: .5, child: ColoredBox(color: sep));
     // SheenCard picks the level's surface (the surface on the page, the muted surface flat inside a sheet)
     final card = SheenCard(
       color: color,
@@ -272,7 +492,9 @@ class SheenListGroup extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) SizedBox(height: .5, child: ColoredBox(color: sep)),
+            // a SheenDisabled row dims the hairline above it, its top border on sheen's web pages
+            if (i > 0)
+              children[i] is SheenDisabled ? Opacity(opacity: SheenOpacity.disabled, child: hairline) : hairline,
             children[i],
           ],
         ],
@@ -328,8 +550,8 @@ class SheenListRow extends StatelessWidget {
   final String? subtitle;
 
   /// A small widget at the start of the [subtitle]'s line, [SheenSpace.xs] before its text and centred on it, such
-  /// as the faces of the people the row names (a `SheenAvatarStack` of 18-point avatars). The subtitle then keeps to
-  /// one line and ends in an ellipsis. Screen readers skip it; say what it shows in the [subtitle] or the
+  /// as the faces of the people the row names (a `SheenAvatarStack` of [SheenAvatarSize.xs] faces). The subtitle then
+  /// keeps to one line and ends in an ellipsis. Screen readers skip it; say what it shows in the [subtitle] or the
   /// [semanticLabel].
   final Widget? subtitleLeading;
 
@@ -409,6 +631,7 @@ class SheenListRow extends StatelessWidget {
     final valueText = SheenSkeletonBlock(
       child: Text(
         value ?? '',
+        textAlign: _textAlign,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: valueFigures.apply(t.type.body.copyWith(color: t.colors.textSecondary)),
@@ -427,16 +650,18 @@ class SheenListRow extends StatelessWidget {
             ),
     );
     final subStyle = t.type.footnote.copyWith(color: t.colors.textSecondary);
-    final titleLine = _line(Text(title, style: titleStyle));
+    final titleLine = _line(Text(title, textAlign: _textAlign, style: titleStyle));
     final subtitleLine = switch ((subtitle, subtitleLeading)) {
       (null, _) => null,
-      (final sub?, null) => _line(Text(sub, style: subStyle)),
+      (final sub?, null) => _line(Text(sub, textAlign: _textAlign, style: subStyle)),
       (final sub?, final lead?) => Row(
         children: [
           ExcludeSemantics(child: SheenSkeletonBlock(child: lead)),
           const SizedBox(width: SheenSpace.xs),
           Flexible(
-            child: _line(Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle)),
+            child: _line(
+              Text(sub, textAlign: _textAlign, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle),
+            ),
           ),
         ],
       ),

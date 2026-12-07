@@ -36,7 +36,7 @@ The theme and the tokens every widget reads. Put a `SheenScope` above your scree
 - [SheenTracking](https://pub.dev/documentation/sheen/latest/sheen/SheenTracking-class.html): Apple's tracking for San Francisco by point size: the iOS table of the Human Interface Guidelines (Typography › Tracking values, read 2026-10-03).
 - [SheenType](https://pub.dev/documentation/sheen/latest/sheen/SheenType-class.html): The type scale of a sheen theme.
 - [SheenWeight](https://pub.dev/documentation/sheen/latest/sheen/SheenWeight-class.html): The font weights of the type scale, for a text that takes a weight of its own, such as SheenListRow(titleWeight: SheenWeight.semibold).
-- [sheenTextDirectionOf](https://pub.dev/documentation/sheen/latest/sheen/sheenTextDirectionOf.html): The direction text reads in, from its first letter: right to left for Hebrew and Arabic scripts, left to right for any other; null when it has no letter (the app's direction then applies).
+- [sheenTextDirectionOf](https://pub.dev/documentation/sheen/latest/sheen/sheenTextDirectionOf.html): The direction text reads in, from its first letter outside bidi isolates: right to left for Hebrew and Arabic scripts, left to right for any other; null when it has no such letter (the app's direction then applies).
 
 ## Glass
 
@@ -62,13 +62,14 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 
 ## Buttons
 
-`SheenPrimaryButton` for the one main action, `SheenSecondaryButton` beside it, `SheenFloatingButton` over content, `SheenTextLink` for light actions, `SheenIconButton` and `SheenButtonGroup` on bars, `SheenButtonRow` for buttons side by side under a card. Icon-only buttons require a label for screen readers.
+`SheenPrimaryButton` for the one main action, `SheenSecondaryButton` beside it, `SheenFloatingButton` over content, `SheenTextLink` for light actions, `SheenIconButton` and `SheenButtonGroup` on bars, `SheenButtonRow` for buttons side by side under a card. Icon-only buttons require a label for screen readers. `SheenDisabled` dims an action that can't be used for now, such as a list row while the app is offline, and takes its taps and focus away.
 
 - [SheenButtonGroup](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroup-class.html): Related toolbar buttons sharing one glass capsule, such as Share and Save (Apple's guidelines: group related items).
 - [SheenButtonGroupItem](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroupItem-class.html): One button of a SheenButtonGroup.
 - [SheenButtonRow](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonRow-class.html): Buttons side by side across the width they are given, SheenSpace.s apart, as the actions under a card.
 - [SheenButtonSize](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonSize.html): The size of a SheenPrimaryButton or SheenSecondaryButton.
 - [SheenButtonWidths](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonWidths.html): How a SheenButtonRow shares a line among its buttons.
+- [SheenDisabled](https://pub.dev/documentation/sheen/latest/sheen/SheenDisabled-class.html): An action that is there but can't be used for now, such as a row that needs a connection while the app is offline: child at SheenOpacity.disabled (40 %), with no taps, no hover and no focus. A screen reader hears it as disabled, and a SheenPressable inside it, which sheen's buttons and rows are built on, reads as a disabled button whatever its SheenPressable.onTap says.
 - [SheenFloatingButton](https://pub.dev/documentation/sheen/latest/sheen/SheenFloatingButton-class.html): A glass capsule that floats over content, such as a Map button over a list.
 - [SheenIconButton](https://pub.dev/documentation/sheen/latest/sheen/SheenIconButton-class.html): A 44-point glass circle with one glyph.
 - [SheenLabelLines](https://pub.dev/documentation/sheen/latest/sheen/SheenLabelLines.html): How many lines the label of a SheenPrimaryButton or SheenSecondaryButton may take.
@@ -133,9 +134,10 @@ Chips in a `SheenChipRow`, a `SheenSegmentedControl`, a `SheenDateRangePicker` (
 - [SheenRange](https://pub.dev/documentation/sheen/latest/sheen/SheenRange-class.html): A range of values, from start to end, for SheenRangeHistogram.
 - [SheenRangeHistogram](https://pub.dev/documentation/sheen/latest/sheen/SheenRangeHistogram-class.html): A range filter over a histogram, such as a price filter: bars show how the items spread over the values, and two knobs on their baseline pick a range; bars inside it are lit.
 - [SheenSegment](https://pub.dev/documentation/sheen/latest/sheen/SheenSegment-class.html): One segment of a SheenSegmentedControl, with an optional count line under the label (for example "Visa-free" over "126").
+- [SheenSegmentOverflow](https://pub.dev/documentation/sheen/latest/sheen/SheenSegmentOverflow.html): What a SheenSegmentedControl does when a label does not fit its equal share of the track.
 - [SheenSegmentedControl](https://pub.dev/documentation/sheen/latest/sheen/SheenSegmentedControl-class.html): A segmented control on glass: 2 to 4 segments, the selected one on a lens that slides on the snappy spring.
 - [SheenSegmentedLook](https://pub.dev/documentation/sheen/latest/sheen/SheenSegmentedLook.html): How a SheenSegmentedControl draws its track and the chosen segment.
-- [SheenTapTargetSize](https://pub.dev/documentation/sheen/latest/sheen/SheenTapTargetSize.html): How big a small control's tap area is, such as the remove button of a SheenFilterTag, in the manner of Flutter's MaterialTapTargetSize.
+- [SheenTapTargetSize](https://pub.dev/documentation/sheen/latest/sheen/SheenTapTargetSize.html): How big a small control's tap area is, such as the remove button of a SheenFilterTag or a SheenChip.iconOnly chip, in the manner of Flutter's MaterialTapTargetSize.
 - [showSheenChoiceSheet](https://pub.dev/documentation/sheen/latest/sheen/showSheenChoiceSheet.html): Opens a sheet with a SheenChoiceList and returns the picked value, or null when the sheet is closed.
 - [showSheenMenu](https://pub.dev/documentation/sheen/latest/sheen/showSheenMenu.html): Opens a glass pull-down menu next to an anchor and returns the chosen item's value, or null when it is dismissed (a tap outside, Escape, the back gesture).
 
@@ -226,7 +228,8 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenStarRating](https://pub.dev/documentation/sheen/latest/sheen/SheenStarRating-class.html): A star class: count filled stars in the rating colour, read as one label.
 - [SheenStat](https://pub.dev/documentation/sheen/latest/sheen/SheenStat-class.html): One figure of a SheenStatRow: a value over its label.
 - [SheenStatRow](https://pub.dev/documentation/sheen/latest/sheen/SheenStatRow-class.html): Figures side by side on tiles of equal width, such as the totals at the top of a summary.
-- [SheenTileRow](https://pub.dev/documentation/sheen/latest/sheen/SheenTileRow-class.html): The head of a card that names one thing, such as a booking: a glyph tile at the start, as a SheenListRow has, or a leading widget in its place, then a caption, the title and a subtitle line, and an optional trailing widget, such as a SheenStatusPill. All of it centres on the row. A card often holds a SheenButtonRow under it.
+- [SheenTileRow](https://pub.dev/documentation/sheen/latest/sheen/SheenTileRow-class.html): The head of a card that names one thing, such as a booking: a glyph tile at the start, as a SheenListRow has, or a leading widget in its place, then a caption, the title and a subtitle line, and an optional trailing widget, such as a SheenStatusPill. All of it centres on the row. A card often holds a SheenButtonRow under it. With trailingWrap SheenTrailingWrap.wrap the trailing widget moves under the row when the text runs short of room.
+- [SheenTrailingWrap](https://pub.dev/documentation/sheen/latest/sheen/SheenTrailingWrap.html): What a SheenTileRow does with its SheenTileRow.trailing widget when the row runs short of room.
 
 ## Layout
 

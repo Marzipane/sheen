@@ -44,28 +44,56 @@ const double _tightRow = 11;
 /// The width of the line between [SheenKeyValueLook.tight] rows.
 const double _tightLine = 1;
 
+/// The inset of a [SheenKeyValueLook.standard] card's rows: 16 at the sides, 4 above the first row's 10 and 6 under
+/// the last row's 10.
+const EdgeInsets _standardInset = EdgeInsets.fromLTRB(SheenSpace.l, SheenSpace.xs, SheenSpace.l, 6);
+
+/// The space between the last row and a [SheenKeyValueCard.footer], and under the footer, in a
+/// [SheenKeyValueLook.standard] card: the 12-point gap between the parts of sheen's web card and its 16-point inset.
+const double _footerGap = SheenSpace.m, _footerBottom = SheenSpace.l;
+
+/// The space between the last row and a [SheenKeyValueCard.footer] in a [SheenKeyValueLook.tight] card: the 8-point
+/// gap between the parts of sheen's tight web card. Under the footer the card keeps its 12-point inset.
+const double _tightFooterGap = SheenSpace.s;
+
 /// A card of label and value rows with hairlines between them, such as a booking's details or a receipt.
 ///
-/// An optional [header] (a photo, a title) sits on top. Each row reads as "label, value". [look]
-/// [SheenKeyValueLook.tight] sets the rows as sheen's web pages do, with the values in bold.
+/// An optional [header] (a photo, a title) sits on top, and an optional [footer] (a "See all" button) ends the card
+/// under the rows. Each row reads as "label, value". [look] [SheenKeyValueLook.tight] sets the rows as sheen's web
+/// pages do, with the values in bold.
 ///
 /// ```dart
-/// SheenKeyValueCard(rows: const [
-///   SheenKeyValue('Reference', 'RT-20418'),
-///   SheenKeyValue('Check-in', 'Mon 20 Oct, from 15:00'),
-/// ])
+/// SheenKeyValueCard(
+///   rows: const [
+///     SheenKeyValue('Reference', 'RT-20418'),
+///     SheenKeyValue('Check-in', 'Mon 20 Oct, from 15:00'),
+///   ],
+///   footer: SheenSecondaryButton(label: 'See all', onPressed: showAll, expand: true),
+/// )
 /// ```
 ///
 /// {@category Content}
 class SheenKeyValueCard extends StatelessWidget {
   /// A card of [rows].
-  const SheenKeyValueCard({super.key, required this.rows, this.header, this.look = SheenKeyValueLook.standard});
+  const SheenKeyValueCard({
+    super.key,
+    required this.rows,
+    this.header,
+    this.footer,
+    this.look = SheenKeyValueLook.standard,
+  });
 
   /// The rows.
   final List<SheenKeyValue> rows;
 
   /// Content above the rows.
   final Widget? header;
+
+  /// A widget that ends the card under the rows, inside the card's side insets, such as a [SheenSecondaryButton] with
+  /// `expand` that opens the whole list. It sits 12 under the last row with 16 under it, or 8 under the last row with
+  /// 12 under it in a [SheenKeyValueLook.tight] card. It keeps its own width at the start of the line; a full-width
+  /// button fills the line. Null, the default, ends the card with its rows.
+  final Widget? footer;
 
   /// How the rows are set: [SheenKeyValueLook.standard] (the default) or [SheenKeyValueLook.tight].
   final SheenKeyValueLook look;
@@ -74,6 +102,8 @@ class SheenKeyValueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final tight = look == SheenKeyValueLook.tight;
+    final inset = tight ? SheenCardInset.tight : _standardInset;
+    final (footerGap, footerBottom) = tight ? (_tightFooterGap, inset.bottom) : (_footerGap, _footerBottom);
     final style = tight ? t.type.subhead : t.type.sized(t.type.subhead, 14);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // inside a SheenSkeletonScope each label and value is a block of its own size, the value at the row's end; the
@@ -96,9 +126,7 @@ class SheenKeyValueCard extends StatelessWidget {
         children: [
           ?header,
           Padding(
-            padding: tight
-                ? SheenCardInset.tight
-                : const EdgeInsets.fromLTRB(SheenSpace.l, SheenSpace.xs, SheenSpace.l, 6),
+            padding: footer == null ? inset : inset.copyWith(bottom: footerBottom),
             child: Column(
               children: [
                 for (final (i, r) in rows.indexed)
@@ -147,6 +175,10 @@ class SheenKeyValueCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (footer case final footer?) ...[
+                  SizedBox(height: footerGap),
+                  Align(alignment: AlignmentDirectional.centerStart, child: footer),
+                ],
               ],
             ),
           ),

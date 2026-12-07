@@ -231,7 +231,8 @@ class SheenPrimaryButton extends StatelessWidget {
 /// A second choice next to a primary action: a tonal capsule ([SheenColors.surfaceMuted] in light, white 8 % in dark),
 /// 48 points high, taller at large text sizes.
 ///
-/// With [onPressed] null it is disabled: dimmed to [SheenOpacity.disabled], as [SheenPrimaryButton] is.
+/// While [loading] it shows a spinner before the label and ignores taps. With [onPressed] null it is disabled: dimmed
+/// to [SheenOpacity.disabled], as [SheenPrimaryButton] is.
 ///
 /// {@category Buttons}
 class SheenSecondaryButton extends StatelessWidget {
@@ -245,10 +246,16 @@ class SheenSecondaryButton extends StatelessWidget {
     this.filledIcon = false,
     this.size = SheenButtonSize.regular,
     this.labelLines,
+    this.loading = false,
   });
 
   /// The label.
   final String label;
+
+  /// Shows a spinner before the label in place of [icon] and ignores taps, for an action in progress, as
+  /// [SheenPrimaryButton.loading] does: the same spinner, in the text colour, [SheenSpace.s] from the label. The
+  /// button keeps its look; it dims only when [onPressed] is null.
+  final bool loading;
 
   /// An icon before the label ([SheenIcons]).
   final String? icon;
@@ -282,7 +289,7 @@ class SheenSecondaryButton extends StatelessWidget {
       child: Opacity(
         opacity: onPressed == null ? SheenOpacity.disabled : 1,
         child: SheenPressable(
-          onTap: onPressed,
+          onTap: loading ? null : onPressed,
           semanticLabel: label,
           minSize: 0,
           child: ExcludeSemantics(
@@ -294,7 +301,8 @@ class SheenSecondaryButton extends StatelessWidget {
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (icon != null) ...[
+                  if (loading) ...[SheenSpinner(color: t.colors.text), const SizedBox(width: SheenSpace.s)],
+                  if (icon != null && !loading) ...[
                     SheenIcon(
                       icon!,
                       size: small ? _smallGlyph : 20,
