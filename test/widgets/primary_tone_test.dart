@@ -4,7 +4,7 @@ import 'package:sheen/sheen.dart';
 
 import '../helpers.dart';
 
-/// The deal fill of sheen's web pages (`--sheen-deal-fill`), which `.o-danger-btn` fills with.
+/// The deal fill of sheen's web pages (`--sheen-deal-fill`), light and dark: the fill of a danger button.
 const _dealLight = Color(0xFFC62828), _dealDark = Color(0xFFD93036);
 
 const _white = Color(0xFFFFFFFF);
