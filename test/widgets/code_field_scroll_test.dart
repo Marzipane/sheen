@@ -4,11 +4,12 @@ import 'package:sheen/sheen.dart';
 
 import '../helpers.dart';
 
-/// The height of the caret's line in the field: the title style at the text size of [t]'s view.
+/// The height of the caret's line in the field: the digits' style, the title style at 28 points, at the text size of
+/// [t]'s view.
 double _caretLine(WidgetTester t) {
   final context = t.element(find.byType(SheenCodeField));
   final painter = TextPainter(
-    text: TextSpan(text: '0', style: context.sheen.type.title),
+    text: TextSpan(text: '0', style: context.sheen.type.sized(context.sheen.type.title, 28)),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();

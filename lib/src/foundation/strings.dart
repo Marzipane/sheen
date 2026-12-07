@@ -33,6 +33,10 @@ class SheenStrings with Diagnosticable {
     this.more = 'More',
     this.selected = 'Selected',
     this.staysUntilTapped = 'Stays until you tap it',
+    this.stepDone = 'done',
+    this.stepCurrent = 'current',
+    this.stepUpcoming = 'upcoming',
+    this.stepFailed = 'failed',
   });
 
   /// The button that dismisses a sheet or dialog without a change.
@@ -74,6 +78,18 @@ class SheenStrings with Diagnosticable {
   /// What a screen reader hears after a toast with an action, which then stays until it is tapped ([SheenToast]).
   final String staysUntilTapped;
 
+  /// What a screen reader says after the label of a done step of a [SheenTimeline], as in "Picked up, done".
+  final String stepDone;
+
+  /// What a screen reader says after the label of the current step of a [SheenTimeline].
+  final String stepCurrent;
+
+  /// What a screen reader says after the label of an upcoming step of a [SheenTimeline].
+  final String stepUpcoming;
+
+  /// What a screen reader says after the label of a failed step of a [SheenTimeline].
+  final String stepFailed;
+
   /// The nearest strings set on a [SheenScope], or the English defaults.
   static SheenStrings of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SheenStringsScope>()?.strings ?? const SheenStrings();
@@ -93,6 +109,10 @@ class SheenStrings with Diagnosticable {
     String? more,
     String? selected,
     String? staysUntilTapped,
+    String? stepDone,
+    String? stepCurrent,
+    String? stepUpcoming,
+    String? stepFailed,
   }) => SheenStrings(
     cancel: cancel ?? this.cancel,
     done: done ?? this.done,
@@ -107,6 +127,10 @@ class SheenStrings with Diagnosticable {
     more: more ?? this.more,
     selected: selected ?? this.selected,
     staysUntilTapped: staysUntilTapped ?? this.staysUntilTapped,
+    stepDone: stepDone ?? this.stepDone,
+    stepCurrent: stepCurrent ?? this.stepCurrent,
+    stepUpcoming: stepUpcoming ?? this.stepUpcoming,
+    stepFailed: stepFailed ?? this.stepFailed,
   );
 
   List<String> get _all => [
@@ -123,6 +147,10 @@ class SheenStrings with Diagnosticable {
     more,
     selected,
     staysUntilTapped,
+    stepDone,
+    stepCurrent,
+    stepUpcoming,
+    stepFailed,
   ];
 
   @override

@@ -171,6 +171,36 @@ void main() {
     expect(find.byType(Transform), findsNothing);
   });
 
+  test('list is a stroke glyph drawn like the rest of the set: three lines from x 9 to 20, a dot before each', () {
+    final svg = const SheenIcon(SheenIcons.list).svg();
+    expect(svg, contains('stroke="#000"'));
+    expect(svg, contains('stroke-linecap="round"'));
+    expect(
+      sheenStrokeIcons[SheenIcons.list],
+      '<path d="M9 6.5h11M9 12h11M9 17.5h11"></path>'
+      '<path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"></path>',
+    );
+    expect(sheenFilledIcons[SheenIcons.list], isNull);
+  });
+
+  test('box is a stroke glyph drawn like the rest of the set: a box seen from a corner, with its inner edges', () {
+    final svg = const SheenIcon(SheenIcons.box).svg();
+    expect(svg, contains('stroke="#000"'));
+    expect(svg, contains('stroke-linecap="round"'));
+    expect(
+      sheenStrokeIcons[SheenIcons.box],
+      '<path d="M4 8 12 4l8 4v8l-8 4-8-4Z"></path><path d="M4 8l8 4 8-4M12 12v8"></path>',
+    );
+    expect(sheenFilledIcons[SheenIcons.box], isNull);
+  });
+
+  testWidgets('list and box keep their drawing right to left', (t) async {
+    for (final n in [SheenIcons.list, SheenIcons.box]) {
+      await t.pumpWidget(box(SheenIcon(n), dir: TextDirection.rtl));
+      expect(find.byType(Transform), findsNothing, reason: n);
+    }
+  });
+
   test('an unknown name fails loudly in debug', () {
     expect(() => const SheenIcon('no-such-icon').svg(), throwsA(isA<AssertionError>()));
   });

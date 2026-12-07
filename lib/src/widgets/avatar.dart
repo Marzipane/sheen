@@ -79,21 +79,25 @@ class SheenAvatar extends StatelessWidget {
               ),
       ),
     );
-    return Semantics(
-      image: true,
-      label: semanticLabel ?? (n.isEmpty ? null : n),
-      excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: size,
-        child: ClipOval(
-          child: image == null
-              ? fallback
-              : Image(
-                  image: image!,
-                  fit: BoxFit.cover,
-                  frameBuilder: (context, child, frame, sync) => frame == null && !sync ? fallback : child,
-                  errorBuilder: (context, error, stack) => fallback,
-                ),
+    // inside a SheenSkeletonScope, a circle of the avatar's size: no picture, no initials
+    return SheenSkeletonBlock(
+      shape: const CircleBorder(),
+      child: Semantics(
+        image: true,
+        label: semanticLabel ?? (n.isEmpty ? null : n),
+        excludeSemantics: true,
+        child: SizedBox.square(
+          dimension: size,
+          child: ClipOval(
+            child: image == null
+                ? fallback
+                : Image(
+                    image: image!,
+                    fit: BoxFit.cover,
+                    frameBuilder: (context, child, frame, sync) => frame == null && !sync ? fallback : child,
+                    errorBuilder: (context, error, stack) => fallback,
+                  ),
+          ),
         ),
       ),
     );

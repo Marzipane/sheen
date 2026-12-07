@@ -48,6 +48,24 @@ abstract final class SheenWeight {
   static const FontWeight bold = FontWeight.w700;
 }
 
+/// How a text sets its figures, for an option such as [SheenListRow.valueFigures].
+///
+/// {@category Foundation}
+enum SheenFigures {
+  /// The font's own figures, each as wide as its shape, as running text sets them.
+  proportional,
+
+  /// Figures of one width, so numbers in a column line up and a number that changes keeps its width, as
+  /// [SheenType.price] sets them.
+  tabular;
+
+  /// [style] with these figures; [proportional] leaves it as it is.
+  TextStyle apply(TextStyle style) => switch (this) {
+    proportional => style,
+    tabular => style.copyWith(fontFeatures: [...?style.fontFeatures, const FontFeature.tabularFigures()]),
+  };
+}
+
 /// The type scale of a sheen theme.
 ///
 /// The family is the platform's system font (SF Pro on iOS, Roboto or Noto on Android) unless you set one with
@@ -117,6 +135,16 @@ class SheenType with Diagnosticable {
       style.copyWith(fontSize: size, letterSpacing: (sfTracking ? SheenTracking.at(size) : 0) + extraEm * size);
 
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
+
+  /// The text scale past which a layout takes its form for the largest text sizes, such as a grid of chips one column
+  /// narrower: 1.3. The largest standard sizes pass it (iOS xxxLarge sets text about 1.35 times its size).
+  static const double largeTextScale = 1.3;
+
+  /// The text size [isLargeText] scales to compare.
+  static const double _probe = 10;
+
+  /// Whether [scaler] sets text past [largeTextScale], at the largest text sizes.
+  static bool isLargeText(TextScaler scaler) => scaler.scale(_probe) > _probe * largeTextScale;
 
   /// The scale for iOS and macOS: San Francisco tracking plus the design's own letter spacing.
   static const SheenType standard = SheenType(

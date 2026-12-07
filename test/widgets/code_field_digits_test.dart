@@ -80,4 +80,38 @@ void main() {
     await paste(t, '٩٨٧٦');
     expect(done, ['9876']);
   });
+
+  for (final b in Brightness.values) {
+    testWidgets('digits are 28 bold in tabular figures in the text colour; a resting box has a 1.5 ring ($b)', (
+      t,
+    ) async {
+      final c = TextEditingController(text: '41');
+      addTearDown(c.dispose);
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 360,
+            child: SheenCodeField(controller: c, length: 4, semanticLabel: 'Code', autofocus: false),
+          ),
+          brightness: b,
+        ),
+      );
+      final colors = b == Brightness.light ? SheenColors.light() : SheenColors.dark();
+      final digit = t.widget<Text>(find.text('4')).style!;
+      expect(digit.fontSize, 28);
+      expect(digit.fontWeight, SheenWeight.bold);
+      expect(digit.fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(digit.color, colors.text);
+      // the hidden field types in the same size, so its caret line matches the boxes
+      expect(t.widget<EditableText>(find.byType(EditableText)).style.fontSize, 28);
+      for (var i = 0; i < 4; i++) {
+        final side =
+            ((t.widget<Container>(find.byKey(ValueKey('sheen-code-box-$i'))).decoration! as BoxDecoration).border!
+                    as Border)
+                .top;
+        expect(side.width, 1.5, reason: 'box $i');
+        expect(side.color, colors.separator, reason: 'box $i');
+      }
+    });
+  }
 }

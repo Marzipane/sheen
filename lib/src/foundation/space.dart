@@ -113,6 +113,12 @@ abstract final class SheenControlSize {
 
   /// The height of a [SheenButtonSize.small] primary or secondary button, such as Retry inside a block of text.
   static const double buttonSmall = 40;
+
+  /// The height of a [SheenChipSize.regular] chip's capsule; the chip lays out in a box [SheenSpace.hit] high.
+  static const double chip = 36;
+
+  /// The height of a [SheenChipSize.small] chip's capsule.
+  static const double chipSmall = 34;
 }
 
 /// Widths for larger windows (tablets, desktop, the web).

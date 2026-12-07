@@ -86,13 +86,25 @@ enum SheenBannerIcon {
 /// a text link at the end (or a small capsule under the text, see [action]), on a card (or a muted or tinted note,
 /// see [fill]).
 ///
+/// Without a [title] the banner is a one-line note: the [message] alone beside the glyph, in the text colour at the
+/// note's message size, such as a hint under a list:
+///
+/// ```dart
+/// SheenActionBanner(
+///   icon: SheenIcons.info,
+///   iconStyle: SheenBannerIcon.flat,
+///   fill: SheenBannerFill.muted,
+///   message: 'Times are in your local time.',
+/// )
+/// ```
+///
 /// {@category Feedback}
 class SheenActionBanner extends StatelessWidget {
-  /// A banner titled [title].
+  /// A banner titled [title], or a note of [message] alone when [title] is null. It needs one of the two.
   const SheenActionBanner({
     super.key,
     required this.icon,
-    required this.title,
+    this.title,
     this.message,
     this.tone = SheenTone.info,
     this.iconStyle = SheenBannerIcon.circle,
@@ -104,7 +116,7 @@ class SheenActionBanner extends StatelessWidget {
     this.onAction,
     this.action = SheenBannerAction.link,
     this.onTap,
-  });
+  }) : assert(title != null || message != null, 'A SheenActionBanner needs a title or a message.');
 
   /// The glyph ([SheenIcons]).
   final String icon;
@@ -135,10 +147,11 @@ class SheenActionBanner extends StatelessWidget {
   /// How the action shows: a text link at the end (the default) or a small capsule under the text.
   final SheenBannerAction action;
 
-  /// What changed.
-  final String title;
+  /// What changed. When null the banner shows [message] alone.
+  final String? title;
 
-  /// More about it.
+  /// More about it: under the [title] in the secondary text colour, or, without a title, the banner's one line in the
+  /// text colour ([SheenType.footnote] at 13 points, 12.5 on a [SheenBannerFill.tinted] note).
   final String? message;
 
   /// The colour of the glyph.
@@ -191,11 +204,17 @@ class SheenActionBanner extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                title,
-                style: titleStyle.copyWith(color: t.colors.text, fontWeight: titleWeight ?? FontWeight.w600),
-              ),
-              if (message != null) Text(message!, style: messageStyle.copyWith(color: t.colors.textSecondary)),
+              if (title case final title?) ...[
+                Text(
+                  title,
+                  style: titleStyle.copyWith(color: t.colors.text, fontWeight: titleWeight ?? FontWeight.w600),
+                ),
+                if (message case final message?)
+                  Text(message, style: messageStyle.copyWith(color: t.colors.textSecondary)),
+              ] else if (message case final message?)
+                // a note of one line, as sheen's web alert sets it: the line carries the note, so it takes the text
+                // colour
+                Text(message, style: messageStyle.copyWith(color: t.colors.text)),
               if (label != null && under) ...[
                 // the capsule's tap area reaches past it, so the gap leaves SheenSpace.s to the capsule itself
                 const SizedBox(height: SheenSpace.s - (SheenSpace.hit - SheenCapsuleAction.height) / 2),

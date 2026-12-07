@@ -1,3 +1,161 @@
+## 0.6.18
+
+Every new option below defaults to the look a widget had before. Changed lists the six changes to existing widgets, and
+Fixed the four findings of 0.6.17's review and one right-to-left bug in text fields and sheets.
+
+- `SheenActionBanner.title` is optional. With a `message` alone the banner draws that one line beside its glyph in
+  `SheenType.footnote` (13 points, 12.5 on a `SheenBannerFill.tinted` note). With `fill: SheenBannerFill.muted` and a
+  flat glyph it is the alert note of sheen's web pages: `SheenColors.surfaceMuted`, 18-point corners, 14 above and
+  below, 16 at the sides, the 18-point glyph 12 before the line. The banner asserts a title or a message.
+- `SheenStatusHeader`: the glyph, title and message of a `SheenStatusScreen` as a block among a `SheenPage`'s
+  children, on a page that keeps its bar and back button. It takes `hero` and `tone` as the screen does, with
+  `SheenStatusHero.tile` by default: a 96-point tile with 30-point corners and a 44-point glyph. Tile, title and
+  message sit 12 apart. The title is `SheenType.title` (22/700) and a screen reader hears it as a header. The message
+  is `SheenType.subhead`, 15 at a 1.3 line height, at most 30 widths of its figure zero across (CSS's `30ch`).
+  `SheenStatusScreen` draws its glyph, title and message with it.
+- `showSheenSheet`, `showSheenCustomSheet` and `SheenSheetRoute` take `fit`. `SheenSheetFit.content` opens the sheet
+  at its content's height, at most the large fraction of the screen; taller content scrolls in a
+  `SingleChildScrollView` with the sheet's scroll controller. A drag past half its height or a fling down closes it,
+  and a shorter drag springs back. `SheenSheetFit.detents`, the default, keeps the medium and large detents.
+- `SheenSheetBody.title` and `showSheenSheet`'s `title` are optional. Without a title the sheet has no header: the
+  grabber 12 from the top in `SheenColors.track`, the content 16 under it and 16 from each side, and the screen's
+  bottom inset (24 at least) under that. A screen reader closes the sheet from the grabber. A subtitle, Done or
+  `trailing` needs a title, and the body asserts it.
+- `SheenSheetBody.titleSize` and `showSheenSheet`'s `titleSize`: `SheenSheetTitleSize.large` sets the title in
+  `SheenType.title` (22/700) at the header's start whatever `titleAlign` says, with its subtitle in `SheenType.subhead`
+  under it. `SheenSheetTitleSize.regular`, the default, keeps the 17-point headline.
+- `SheenSheetClose.end`: a 34-point close circle in `SheenColors.track` at the header's end, 16 from the sheet's edge,
+  with a 44-point tap area and the cancel label for a screen reader. It takes Done's place, and the body asserts no
+  `doneLabel` and no `trailing`. `SheenSheetClose.button` stays the default.
+- `SheenPhotoCard`: a photo with a caption at its foot, such as a room at the top of a detail page. The image covers
+  the card at `height` (120 by default) with `SheenRadius.photo` (20) corners. A 17-point semibold title and an
+  optional 13-point `subtitle` in `SheenOnPhoto.text` sit 16 in from the foot's start corner, over a scrim that starts
+  28 above the text. While the image loads, or when it fails, the card shows a `SheenImagePlaceholder`'s gradient. In
+  the dark theme the photo dims to 78 % brightness and 90 % saturation. At large text sizes the card grows past
+  `height`. A screen reader hears title and subtitle as one label; `onTap` makes the card a button.
+- `SheenOnPhoto.scrim`: the darkened foot of a photo with text on it, clear at the top and black at 72 % at the
+  bottom. `SheenPhotoCard` draws it, and `SheenCityTile` takes its gradient from it with no change to its look.
+- `SheenColors.pressedOverlay`: black at 18 % over a filled control you hold, the same in both themes. A held
+  `SheenPrimaryButton` draws its darker fill with it, with no change to its look.
+- `SheenChip.size`: `SheenChipSize.small` draws a 34-point capsule with 13 at the sides and a 13.5-point semibold
+  label. `SheenChipSize.regular`, the default, keeps the 36-point chip. `SheenControlSize.chip` (36) and
+  `SheenControlSize.chipSmall` (34) name the two heights.
+- `SheenChip.iconOnly`: a chip with a 16-point glyph alone and 11 at each side, 38 wide, such as a Filters button at
+  the start of a row of chips. It takes `size`, inverts when selected and lays out at the size it draws, so a
+  `SheenBadge` around it sits at its corner. A screen reader hears its `semanticLabel`.
+- `SheenBadge.tone`: `SheenTone.info` paints the accent with `onAccent` figures, such as a count of the filters that
+  are on. Its count sits 4 past the child's top and end and has no ring. The other tones paint their tone colour with
+  figures that read on it, and their count keeps the 1.5 ring of the surface colour, 6 past the top and 8 past the
+  end. A dot keeps its place and ring in every tone. `SheenTone.danger` stays the default.
+- `SheenBadge.dot` takes `placement`: `SheenBadgePlacement.inset` sets a 9-point dot inside a 44-point round button,
+  such as a bell, 9 from its top and 10 from its end, with a 2-point ring of the surface colour. Right to left, the
+  end is the left. `SheenBadgePlacement.corner`, the default, keeps the 10-point dot 2 past the top-end corner.
+- `labelLines` on `SheenPrimaryButton`, `SheenSecondaryButton` and `SheenButtonRow`: `SheenLabelLines.two` lets a
+  long label wrap to a second line, centred at a 1.2 line height with 10 above and below. The button grows from its
+  usual height and keeps the one-line capsule's corners, and a label past two lines ends in an ellipsis. A row gives
+  its value to the buttons that leave theirs null. `SheenLabelLines.one` stays the default. `SheenButtonRow` is a
+  `StatelessWidget` over the same layout.
+- `SheenDayCalendar`: one month to pick one day from, with no month arrows. Seven columns 4 apart under 11-point
+  semibold weekday heads; each day is 36 high with 18-point corners and 13-point tabular figures. The `picked` day
+  fills with the text colour and sets its figure bold in the background colour. `isDayOff` sets a day in the tertiary
+  text colour and takes its tap away; `isMarked` draws a 2-point accent line along the day's foot. It takes
+  `weekdayLabels`, `firstDayOfWeek` and `dayLabel` as `SheenDateRangeCalendar` does, mirrors right to left, and reads
+  each day to a screen reader as a button with its date. `SheenDateRangeCalendar` shares its month grid and keeps its
+  look.
+- `SheenChipLayout.grid`: a `SheenChipRow` of equal cells, `columns` across (4 by default), such as a set of start
+  times. Each capsule fills its cell and centres its label, 8 from the next one across and down. At the largest text
+  sizes the grid takes one column fewer, and one at least.
+- `SheenType.largeTextScale` (1.3) and `SheenType.isLargeText`: the text scale past which a layout takes its form for
+  the largest text sizes. iOS xxxLarge sets text about 1.35 times its size and passes it.
+- `SheenRowDensity.medium`: a `SheenListRow` at least 52 high, 16 at the sides and 12 above and below, with 12
+  between its parts. A one-line row with a glyph tile is 54 high. `SheenRowDensity.compact` stays the default.
+- `SheenListRow.leading` and `SheenTileRow.leading`: a widget in the glyph tile's place, such as a small `SheenAvatar`
+  or a stack of faces. At 30 points high the row keeps its height and its text start; a wider widget moves the text
+  by its width. Screen readers skip it. A tile row takes `icon` or `leading`, so `SheenTileRow.icon` is optional.
+- `SheenListRow.trailingAlign`: `SheenRowTrailingAlign.firstLine` ends the title's line with the value or trailing
+  widget, such as a `SheenStatusPill`, with the subtitle 2 under that line and a tappable row's chevron centred after
+  them. In a `SheenListGroup` narrower than 18 times its text size, these rows move their value and trailing widget
+  under the text, 5 below and at the start. The group measures its own width, so its rows switch as one list.
+  `SheenRowTrailingAlign.center` stays the default.
+- `SheenListRow.valueFigures`: `SheenFigures.tabular` sets the value in tabular figures, for counts, times and amounts
+  that line up from row to row, and `SheenFigures.apply` adds the choice to any style. `SheenFigures.proportional`
+  stays the default.
+- `SheenChoiceGroup<T>`: the choices as one `SheenListGroup` in a page's own flow, as tall as its rows, with no scroll
+  and no filter field. Each choice is a `SheenListRow` of `SheenRowDensity.medium`, 54 high with a glyph tile and 52
+  without, its title in bold over its detail. The current one carries an 18-point check in the accent text colour at
+  its end, and the other rows keep the check's room. A screen reader hears a radio group. `SheenChoice.icon` puts a
+  glyph on a 30-point tile before the title.
+- `SheenStatRow` of `SheenStat(value:, label:)`: figures side by side on tiles of equal width, such as the totals at
+  the top of a summary. Each tile takes the surface colour (the muted surface in a sheet), 18-point corners and 12
+  inside, with a 20-point bold tabular value 2 over a caption-size label in the secondary text colour. Tiles sit 8
+  apart, and a line takes its tallest tile's height. At the largest text sizes they wrap, as many to a line as fit at
+  140 points or wider. A screen reader hears each tile as its value and label, such as "12 Done".
+- `SheenGround` tells the widgets under it the colour of the surface they sit on. `SheenCard` places one with its
+  fill, and so does `SheenListGroup`.
+- Icons `list` (three lines with a dot before each) and `box` (a box seen from a corner): stroke glyphs drawn like the
+  rest of the set. Neither mirrors right to left.
+- `SheenCheckBox(value:, onChanged:, semanticLabel:)`: the box of a `SheenCheck` with no label beside it, such as at
+  the end of a list row. It draws the same 24-point box in the middle of a 44-point tap area;
+  `tapTargetSize: SheenTapTargetSize.shrinkWrap` lays it out at 24 for a row that toggles it on its own tap. A screen
+  reader hears a checkbox named `semanticLabel`; without `onChanged` it dims to 40 % and reads as disabled.
+- `SheenTextField.minLines` and `maxLines`, as Flutter's `TextField` takes them: `minLines: 3, maxLines: null` is a
+  note that starts three lines tall and grows as its text wraps. A field of several lines keeps 14 above and below its
+  text, and its return key starts a new line unless `keyboardType` says otherwise. `maxLines: 1` stays the default.
+- `SheenTextField.look` and `SheenPasswordField.look`: `SheenFieldLook.inset` puts the label inside the box, as
+  sheen's web fields do. The box has 10 above and below, 16 at the sides, 16-point corners, the surface colour and a
+  1-point ring in the separator colour; the 12.5-point semibold label sits 2 over the 17-point value. Focused, the ring
+  turns 1.5 points in the accent text colour with a 4-point halo of the accent at 24 %; with an `error` it is 2 points
+  in the danger colour. The ring lies over the padding, so the box keeps its size, and a tap on any part of the
+  box focuses the field. `SheenFieldLook.above` stays the default.
+
+### Changed
+
+- `SheenStatusScreen` sets its message in `SheenType.subhead`, 15 at a 1.3 line height and at most 30 widths of its
+  figure zero across, where it used body 17 at 1.45. Its primary button is `SheenControlSize.button` (48) high, where
+  it was 54, and the secondary button spans the screen under it, where it took its label's width. The 12 between them
+  stays, and with `SheenPrimaryPlacement.bar` the bar keeps its height. The four mockup pages that draw a status screen
+  set it so. It moves the app screens F-071, F-072, F-073 and F-180.
+- `SheenCodeField` sets its digits in 28-point bold tabular figures, where it used `SheenType.title` at 22, and rings a
+  resting box with 1.5 points in the separator colour, where it drew 1. The mockup pages that draw a code field draw
+  28/700 digits and a 1.5 ring. The next box's 2-point ring while the field has focus stays, and the room under the
+  caret line follows the new digits. It moves every app screen with a code field.
+- `SheenBadge` paints `SheenColors.badge`, the red of the tab bar's badge, with white figures, where it painted the
+  constant `SheenTint.red`. Its ring takes the surface colour in place of the background. Sheen's web badges draw
+  these colours, and a badge matches the tab bar's. `SheenBadge.color` carries `@Deprecated`: read the fill from the
+  theme, or pass `tone`.
+- A `SheenChip` with `onTap` null dims to `SheenOpacity.disabled` (40 %), as the primary and secondary buttons do, and
+  a screen reader hears it as disabled. At full opacity it looked like a choice you could tap; sheen's web chips dim
+  when they are unavailable.
+- `SheenChipRow` with `SheenChipLayout.wrap` centres its children on each line, so an icon-only chip lines up with the
+  labelled chips beside it. A row of chips of one height looks as before; a child of another height, such as a
+  `SheenFilterTag`, sits in the middle of its line in place of its top.
+- `SheenAvatarStack` rings its faces and its count with the fill of the `SheenCard` or `SheenListGroup` around it
+  (`SheenGround`), else the page background as before. On a card the rings took the background, a shade off the
+  card's fill; sheen's web face stacks ring with the surface they sit on.
+
+### Fixed
+
+- `SheenSkeletonScope` covers more parts. A `SheenSwitch` keeps its 51 × 31 capsule in the track colour with no knob,
+  and a `SheenAvatar` its circle, each face and the count of a `SheenAvatarStack` in its ring. A `SheenChip` of either
+  size or with a glyph alone, and the box of a `SheenTextField` or `SheenPasswordField` of either look, turn into
+  blocks of their size with 7-point corners; a field's label over its box and its error turn into lines, and the field
+  takes no focus. A `SheenKeyValueCard` draws each label and value as a block of its own size. Of the new parts, the
+  scope covers `SheenCheckBox`'s box, `SheenPhotoCard`, `SheenStatusHeader` (its tile in the track colour, its title
+  and message as blocks), `SheenStatRow`'s figures and `SheenDayCalendar`'s weekday heads, and a `SheenChoiceGroup`
+  hides its check. Outside a scope they look and behave as before.
+- A `SheenTimeline` step with no `semanticLabel` reads its state's word after its label, as in "Ordered, done", then
+  its detail and its time, so a screen reader tells the four states apart. The words come from
+  `SheenStrings.stepDone`, `stepCurrent`, `stepUpcoming` and `stepFailed` ("done", "current", "upcoming", "failed");
+  translate them on `SheenScope.strings`. Before, the current step alone said anything ("selected", which it keeps).
+- `test/repro/page_capture_test.dart` drops its skipped test of a scenario that throws in build: that case crashes
+  flutter_tester, so CI can't run it. The file's doc keeps the cause.
+- The `SheenTileRow` dartdoc example uses neutral copy.
+- In an app without Material's localizations (a `WidgetsApp` or a `CupertinoApp`), a right-to-left page kept its
+  direction outside sheen's text inputs and sheets only. sheen adds Material's English localizations around a text
+  input's value and a sheet's content, and those set left to right under them: an Arabic value in a `SheenTextField`,
+  `SheenPasswordField` or search field started at the left, and a sheet's title, close button and content kept their
+  English sides. Both now take the direction of the page around them. A field with `textDirection` keeps it.
+
 ## 0.6.17
 
 Every new option below defaults to the look a widget had before. The two changes to existing widgets are listed under

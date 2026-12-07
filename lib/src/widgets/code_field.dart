@@ -5,7 +5,15 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
-/// A one-time-code field: one box per digit, the next box ringed in the accent while the field has focus.
+/// The size of a [SheenCodeField]'s digits: the bold title style at 28 points, in tabular figures.
+const double _digitSize = 28;
+
+/// The ring of a [SheenCodeField] box at rest, in the separator colour, and of the next box to type in while the field
+/// has focus, in the accent text colour.
+const double _ring = 1.5, _ringNext = 2;
+
+/// A one-time-code field: one box per digit, its digit in 28-point bold tabular figures and a 1.5-point ring in the
+/// separator colour around it, the next box ringed in the accent while the field has focus.
 ///
 /// It takes digits only (Eastern Arabic ٠-٩ and Persian ۰-۹, typed, pasted or autofilled, become 0-9), offers one-time-code autofill (the code from a text message on iOS and Android) and calls
 /// [onCompleted] once each time the code reaches [length] digits. The boxes shrink to fit narrow screens, always left
@@ -106,6 +114,7 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
     final v = widget.controller.text;
     final n = widget.length;
     final next = v.length.clamp(0, n - 1);
+    final digits = t.type.sized(t.type.title, _digitSize).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     return LayoutBuilder(
       builder: (context, box) {
         const gap = 12.0;
@@ -114,7 +123,7 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
         // Flutter reveals the caret's line, which sits at the top of the boxes: the rest of their height goes into the
         // bottom padding, so the whole boxes come clear
         final line = TextPainter(
-          text: TextSpan(text: '0', style: t.type.title),
+          text: TextSpan(text: '0', style: digits),
           textDirection: TextDirection.ltr,
           textScaler: MediaQuery.textScalerOf(context),
         )..layout();
@@ -144,7 +153,7 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
                     controller: widget.controller,
                     focusNode: _focus,
                     autofocus: widget.autofocus,
-                    style: t.type.title,
+                    style: digits,
                     cursorColor: const Color(0x00000000),
                     backgroundCursorColor: const Color(0x00000000),
                     showCursor: false,
@@ -184,10 +193,10 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: _focus.hasFocus && i == next ? t.colors.accentText : t.colors.separator,
-                                width: _focus.hasFocus && i == next ? 2 : 1,
+                                width: _focus.hasFocus && i == next ? _ringNext : _ring,
                               ),
                             ),
-                            child: Text(i < v.length ? v[i] : '', style: t.type.title.copyWith(color: t.colors.text)),
+                            child: Text(i < v.length ? v[i] : '', style: digits.copyWith(color: t.colors.text)),
                           ),
                       ],
                     ),

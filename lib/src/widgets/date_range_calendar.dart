@@ -3,6 +3,11 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import 'month_grid.dart';
+
+/// The height of an empty cell before the month's first day or after its last, as tall as a day's cell.
+const double _blankHeight = 40;
+
 /// One month of a date-range picker: days before [firstDay] (today by default) off, today in the accent, the range ends on prominent glass and the
 /// days between them on a band.
 ///
@@ -73,18 +78,13 @@ class SheenDateRangeCalendar extends StatelessWidget {
   final int firstDayOfWeek;
 
   /// The number of days in [month].
-  static int daysIn(DateTime month) => DateTime(month.year, month.month + 1, 0).day;
+  static int daysIn(DateTime month) => SheenMonthGrid.daysIn(month);
 
   static DateTime _d(DateTime x) => DateTime(x.year, x.month, x.day);
 
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    final first = DateTime(month.year, month.month);
-    final days = daysIn(month);
-    final lead = (first.weekday - firstDayOfWeek + 7) % 7;
-    final cells = lead + days;
-    final rows = (cells / 7).ceil();
     final today0 = _d(today);
     final from = _d(firstDay ?? today);
     final s = start == null ? null : _d(start!);
@@ -93,10 +93,8 @@ class SheenDateRangeCalendar extends StatelessWidget {
     final band = t.colors.accentText.withValues(alpha: t.isDark ? .18 : .14);
     final dayStyle = t.type.body.copyWith(color: t.colors.text, fontFeatures: const [FontFeature.tabularFigures()]);
 
-    Widget cell(int index) {
-      final n = index - lead + 1;
-      if (n < 1 || n > days) return const SizedBox(height: 40);
-      final day = DateTime(month.year, month.month, n);
+    Widget cell(DateTime day) {
+      final n = day.day;
       final off = day.isBefore(from) || (last != null && day.isAfter(last));
       final isStart = s != null && day == s;
       final isEnd = e != null && day == e;
@@ -167,31 +165,19 @@ class SheenDateRangeCalendar extends StatelessWidget {
       );
     }
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            for (var i = 0; i < 7; i++)
-              Expanded(
-                child: SizedBox(
-                  height: 20,
-                  child: Center(
-                    child: Text(
-                      weekdayLabels[(firstDayOfWeek - 1 + i) % 7],
-                      style: t.type.caption.copyWith(fontWeight: FontWeight.w600, color: t.colors.textTertiary),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        for (var r = 0; r < rows; r++) ...[
-          if (r > 0) const SizedBox(height: 4),
-          Row(children: [for (var c = 0; c < 7; c++) Expanded(child: cell(r * 7 + c))]),
-        ],
-      ],
+    final headStyle = t.type.caption.copyWith(fontWeight: FontWeight.w600, color: t.colors.textTertiary);
+    return SheenMonthGrid(
+      month: month,
+      firstDayOfWeek: firstDayOfWeek,
+      weekdayLabels: weekdayLabels,
+      head: (label) => SizedBox(
+        height: 20,
+        child: Center(child: Text(label, style: headStyle)),
+      ),
+      headGap: 6,
+      rowGap: 4,
+      blank: const SizedBox(height: _blankHeight),
+      day: cell,
     );
   }
 }

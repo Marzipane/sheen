@@ -187,6 +187,54 @@ void main() {
     }
   }
 
+  testWidgets('the message sets in subhead: 15 points at a 1.3 line height, centred, in the secondary colour', (
+    t,
+  ) async {
+    for (final hero in SheenStatusHero.values) {
+      await t.pumpWidget(host(screen(hero: hero)));
+      final message = t.widget<Text>(find.text('This version stopped working.'));
+      expect(
+        (message.style!.fontSize, message.style!.height, message.style!.color, message.textAlign),
+        (15, 1.3, SheenColors.light().textSecondary, TextAlign.center),
+        reason: '$hero',
+      );
+      expect(find.byType(SheenStatusHeader), findsOneWidget, reason: '$hero');
+    }
+  });
+
+  testWidgets('on a wide screen the message keeps to 30 widths of its figure zero', (t) async {
+    t.view
+      ..physicalSize = const Size(1024, 768)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    const long =
+        'This version stopped working. Update the app to keep booking; your bookings and your account stay as they '
+        'are.';
+    await t.pumpWidget(
+      host(
+        const SizedBox(
+          width: 1024,
+          height: 768,
+          child: SheenStatusScreen(icon: SheenIcons.download, title: 'Please update', message: long),
+        ),
+      ),
+    );
+    // the test font sets every glyph as a square of its size: a zero of the 15-point message is 15 wide
+    expect(t.getRect(find.text(long)).width, moreOrLessEquals(30 * 15));
+  });
+
+  testWidgets('the primary in the foot is 48 high; the secondary spans the screen under it, 12 below', (t) async {
+    phone(t);
+    await t.pumpWidget(host(screen(secondaryLabel: 'Contact us')));
+    final primary = t.getRect(find.byType(SheenPrimaryButton));
+    final secondary = t.getRect(find.byType(SheenSecondaryButton));
+    expect(primary.height, SheenControlSize.button);
+    expect(secondary.height, SheenControlSize.button);
+    expect((secondary.left, secondary.right), (primary.left, primary.right));
+    expect((primary.left, primary.right), (20, 390 - 20));
+    expect(secondary.top - primary.bottom, SheenSpace.m);
+  });
+
   testWidgets('a tile and a bar at 200 % text do not overflow', (t) async {
     await t.pumpWidget(
       host(

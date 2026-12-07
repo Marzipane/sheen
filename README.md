@@ -98,16 +98,16 @@ SheenScope(
 
 | Category | Widgets |
 | --- | --- |
-| Foundation | `SheenScope`, `SheenTheme`, `SheenThemeData`, `SheenColors`, `SheenType`, `SheenStrings`, `SheenTone`, `SheenIcon` + `SheenIcons` (118 glyphs), spacing, radii and layout widths |
+| Foundation | `SheenScope`, `SheenTheme`, `SheenThemeData`, `SheenColors`, `SheenType`, `SheenStrings`, `SheenTone`, `SheenIcon` + `SheenIcons` (120 glyphs), spacing, radii and layout widths |
 | Glass | `SheenGlass` (regular, clear, prominent), `SheenLens` |
 | Motion | `SheenPressable`, `SheenEntrance`, `SheenPhotoHero`, `SheenRollingDigits`, `SheenMotion` springs |
 | Buttons | `SheenPrimaryButton`, `SheenSecondaryButton`, `SheenFloatingButton`, `SheenTextLink`, `SheenIconButton`, `SheenButtonGroup`, `SheenButtonRow` |
 | Navigation | `SheenTabBar` (with press-and-slide), `SheenTabShell`, `SheenTopTabBar`, `SheenToolbar`, `SheenSearchBar`, `SheenActionBar`, `SheenStepsLine`, `SheenTimeline` |
-| Inputs | `SheenTextField`, `SheenPasswordField`, `SheenSearchField`, `SheenCodeField`, `SheenSwitch`, `SheenSlider`, `SheenStepper` |
-| Selection | `SheenChip`, `SheenChipRow`, `SheenFilterTag`, `SheenSegmentedControl`, `SheenDateRangePicker`, `SheenDateRangeCalendar`, `SheenRangeHistogram`, `SheenChoiceList`, `showSheenChoiceSheet`, `SheenPullDownLink`, `showSheenMenu` |
+| Inputs | `SheenTextField`, `SheenPasswordField`, `SheenSearchField`, `SheenCodeField`, `SheenSwitch`, `SheenCheckBox`, `SheenSlider`, `SheenStepper` |
+| Selection | `SheenChip`, `SheenChipRow`, `SheenFilterTag`, `SheenSegmentedControl`, `SheenDateRangePicker`, `SheenDateRangeCalendar`, `SheenDayCalendar`, `SheenRangeHistogram`, `SheenChoiceList`, `SheenChoiceGroup`, `showSheenChoiceSheet`, `SheenPullDownLink`, `showSheenMenu` |
 | Sheets | `showSheenSheet`, `showSheenCustomSheet`, `SheenSheetBody`, `showSheenConfirmSheet`, `SheenConfirmSheetBody`, `showSheenDateSheet`, `showSheenDocumentSheet`, `SheenFormSheet` |
-| Feedback | `showSheenAlert`, `SheenToast`, `SheenActionBanner`, `SheenStatusPill`, `SheenStatusNotice`, `SheenStatusScreen`, `SheenEmptyState`, `SheenSkeleton`, `SheenSkeletonScope`, `SheenProgressBar`, `SheenProgressRing`, `SheenSpinner`, `SheenProgressCapsule`, `SheenCountdownPill`, `SheenBadge`, `SheenSuccessCheck` |
-| Content | `SheenCard`, `SheenListGroup`, `SheenListRow`, `SheenTileRow`, `SheenAccordion`, `SheenKeyValueCard`, `SheenCardSwiper`, `SheenPhotoPager`, `SheenAvatar`, `SheenStarRating`, `SheenScoreBar` |
+| Feedback | `showSheenAlert`, `SheenToast`, `SheenActionBanner`, `SheenStatusPill`, `SheenStatusNotice`, `SheenStatusScreen`, `SheenStatusHeader`, `SheenEmptyState`, `SheenSkeleton`, `SheenSkeletonScope`, `SheenProgressBar`, `SheenProgressRing`, `SheenSpinner`, `SheenProgressCapsule`, `SheenCountdownPill`, `SheenBadge`, `SheenSuccessCheck` |
+| Content | `SheenCard`, `SheenGround`, `SheenListGroup`, `SheenListRow`, `SheenTileRow`, `SheenAccordion`, `SheenKeyValueCard`, `SheenStatRow`, `SheenCardSwiper`, `SheenPhotoCard`, `SheenPhotoPager`, `SheenAvatar`, `SheenStarRating`, `SheenScoreBar` |
 | Layout | `SheenPage`, `SheenSectionLabel`, `SheenSectionNote`, `SheenScrollEdge`, `SheenEdgeFade` |
 | Travel | `SheenHotelCard`, `SheenPremiumCard`, `SheenCityTile`, `SheenPriceBlock`, `SheenCancellationLine`, `SheenScoreBadge`, `SheenDealBadge`, `SheenWasPrice`, `SheenTripCard`, `SheenItinerary`, `SheenPricePin`, `renderSheenPricePin` (map marker bitmaps) |
 | Music | `SheenArtwork`, `SheenArtworkGlow`, `SheenMiniPlayer`, `SheenSeekBar`, `SheenTransportControls`, `SheenTrackRow`, `SheenArtworkTile`, `SheenShelf`, `SheenLyricsView`, `SheenReorderList`, `SheenBandSlider`, `SheenPlayingBars`, `SheenMusicScope` |
