@@ -127,14 +127,26 @@ const double _tagGap = 2;
 /// The text size of a [SheenFilterTag].
 const double _tagText = 13.5;
 
+/// How big a small control's tap area is, such as the remove button of a [SheenFilterTag], in the manner of Flutter's
+/// `MaterialTapTargetSize`.
+///
+/// {@category Selection}
+enum SheenTapTargetSize {
+  /// The tap area stays inside the control's own drawn box, so the control lays out at the size it draws.
+  shrinkWrap,
+
+  /// The tap area is at least [SheenSpace.hit] square, the size [SheenPressable] gives other controls; the control
+  /// takes a layout box that tall and draws in the middle of it.
+  padded,
+}
+
 /// A filter that is on, shown as a tag with a remove button, such as "Maria ×" over a filtered list: 30 points high,
 /// the accent at 10 % over the surface with a hairline ring of it at 28 %, the label in the accent text colour at 13.5
 /// points, and a 22-point round remove button at the end.
 ///
-/// Only the remove button acts. Its tap area is [SheenSpace.hit] square, the size [SheenPressable] gives other
-/// controls: it spans the tag's last 44 points, over the button, the end padding and the end of the label, so the tag
-/// takes a box 44 high and draws in the middle of it. A screen reader hears the label, then the button as
-/// [removeLabel], such as "Remove this filter".
+/// Only the remove button acts. A screen reader hears the label, then the button as [removeLabel], such as "Remove
+/// this filter". [tapTargetSize] sets the button's tap area: by default it covers the button, the 2 points before it
+/// and the 4 after it, the tag's full height, so the tag lays out 30 high and a row of tags keeps its height.
 ///
 /// ```dart
 /// SheenFilterTag(label: 'Maria', removeLabel: 'Remove this filter', onRemove: () => drop(maria))
@@ -143,7 +155,13 @@ const double _tagText = 13.5;
 /// {@category Selection}
 class SheenFilterTag extends StatelessWidget {
   /// A tag showing [label].
-  const SheenFilterTag({super.key, required this.label, required this.removeLabel, required this.onRemove});
+  const SheenFilterTag({
+    super.key,
+    required this.label,
+    required this.removeLabel,
+    required this.onRemove,
+    this.tapTargetSize = SheenTapTargetSize.shrinkWrap,
+  });
 
   /// What the filter keeps, such as a person's name.
   final String label;
@@ -153,6 +171,12 @@ class SheenFilterTag extends StatelessWidget {
 
   /// Called by the remove button; null dims it and leaves the tag as it is.
   final VoidCallback? onRemove;
+
+  /// The remove button's tap area. [SheenTapTargetSize.shrinkWrap], the default, keeps it inside the tag: 28 wide (the
+  /// button, the 2 before it, the 4 after it) and 30 high, so the tag lays out at 30. [SheenTapTargetSize.padded]
+  /// makes it [SheenSpace.hit] square over the tag's last 44 points, the end of the label included, and the tag takes a
+  /// box 44 high and draws in the middle of it.
+  final SheenTapTargetSize tapTargetSize;
 
   @override
   Widget build(BuildContext context) {
@@ -192,15 +216,20 @@ class SheenFilterTag extends StatelessWidget {
         ],
       ),
     );
-    // The box is SheenSpace.hit high, so the remove button gets the 44 × 44 tap area SheenPressable gives other
-    // controls. The tap area spans the tag's last 44 points, over the button, the end padding and the label's end, and
-    // the tag draws 30 high in the middle. A wider box than the tag keeps the tag at its start, the button on it.
+    // Shrink-wrapped, the tap area is the tag's own end: the button, the gap before it and the end padding, the tag's
+    // full height, so the layout stays 30 high and the label takes no taps. Padded, the box is SheenSpace.hit high, the
+    // tap area spans the tag's last 44 points, and the tag draws 30 high in the middle. A wider box than the tag keeps
+    // the tag at its start, the button on it.
+    final area = switch (tapTargetSize) {
+      SheenTapTargetSize.shrinkWrap => const Size(_tagGap + _tagRemove + SheenSpace.xs, _tagHeight),
+      SheenTapTargetSize.padded => const Size.square(SheenSpace.hit),
+    };
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: SheenSpace.hit),
+        constraints: BoxConstraints(minHeight: area.height),
         child: Stack(
           alignment: AlignmentDirectional.centerStart,
           children: [
@@ -215,8 +244,9 @@ class SheenFilterTag extends StatelessWidget {
                   key: const ValueKey('sheen-filter-tag-remove'),
                   onTap: onRemove,
                   semanticLabel: removeLabel,
-                  child: SizedBox.square(
-                    dimension: SheenSpace.hit,
+                  minSize: 0,
+                  child: SizedBox.fromSize(
+                    size: area,
                     child: Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: Padding(
