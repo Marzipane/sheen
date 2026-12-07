@@ -168,6 +168,9 @@ enum SheenFieldLook {
   inset,
 }
 
+/// The space between a [SheenFieldLook.above] label and its box.
+const double _aboveGap = 6;
+
 /// The padding inside a [SheenFieldLook.inset] box.
 const EdgeInsets _insetPadding = EdgeInsets.symmetric(horizontal: SheenSpace.l, vertical: 10);
 
@@ -379,7 +382,10 @@ class _SheenTextFieldState extends State<SheenTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!inset) ...[SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: labelLine), const SizedBox(height: 6)],
+        if (!inset) ...[
+          SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: labelLine),
+          const SizedBox(height: _aboveGap),
+        ],
         SheenSkeletonBlock(child: box),
         if (hasError) ...[
           const SizedBox(height: 6),

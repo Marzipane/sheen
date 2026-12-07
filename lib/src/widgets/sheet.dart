@@ -226,7 +226,7 @@ class SheenSheetRoute<T> extends PopupRoute<T> {
           ),
         ),
       ),
-      SheenSheetFit.content => _ContentSheet(
+      SheenSheetFit.content => _ContentFitFrame(
         large: large,
         reduceMotion: reduceMotion,
         onClose: () {
@@ -311,10 +311,15 @@ class _SheetFitScope extends InheritedWidget {
   bool updateShouldNotify(_SheetFitScope oldWidget) => fit != oldWidget.fit;
 }
 
-/// A [SheenSheetFit.content] sheet: at the bottom, as tall as what [builder] draws and at most [large] of the screen,
-/// following a downward drag and closing past half its height or on a fling.
-class _ContentSheet extends StatefulWidget {
-  const _ContentSheet({required this.large, required this.reduceMotion, required this.onClose, required this.builder});
+/// The frame of a [SheenSheetFit.content] sheet: it holds what [builder] draws at the bottom, as tall as that and at
+/// most [large] of the screen, following a downward drag and closing past half its height or on a fling.
+class _ContentFitFrame extends StatefulWidget {
+  const _ContentFitFrame({
+    required this.large,
+    required this.reduceMotion,
+    required this.onClose,
+    required this.builder,
+  });
 
   final double large;
   final bool reduceMotion;
@@ -322,10 +327,10 @@ class _ContentSheet extends StatefulWidget {
   final Widget Function(BuildContext context, ScrollController scroll) builder;
 
   @override
-  State<_ContentSheet> createState() => _ContentSheetState();
+  State<_ContentFitFrame> createState() => _ContentFitFrameState();
 }
 
-class _ContentSheetState extends State<_ContentSheet> with SingleTickerProviderStateMixin {
+class _ContentFitFrameState extends State<_ContentFitFrame> with SingleTickerProviderStateMixin {
   final _scroll = ScrollController();
   final _sheet = GlobalKey();
 

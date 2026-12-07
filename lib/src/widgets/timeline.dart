@@ -139,7 +139,7 @@ class _Step extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(step.label, semanticsLabel: '${step.label}, $word', style: label),
+              Text(step.label, semanticsLabel: [step.label, word].join(', '), style: label),
               if (step.detail case final detail?) Text(detail, style: small),
             ],
           ),

@@ -103,7 +103,7 @@ class SheenStatRow extends StatelessWidget {
       excluding: SheenSkeletonScope.pulseOf(context) != null,
       child: Semantics(
         container: true,
-        label: '${stat.value} ${stat.label}',
+        label: [stat.value, stat.label].join(' '),
         excludeSemantics: true,
         child: DecoratedBox(
           key: const ValueKey('sheen-stat-tile'),

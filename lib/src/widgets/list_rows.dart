@@ -262,27 +262,25 @@ class SheenListGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sep = context.sheen.colors.separator;
-    // SheenCard picks the level's surface (the surface on the page, the muted surface flat inside a sheet); the rows
-    // learn the group's width, so they switch their layout as one list
-    return LayoutBuilder(
-      builder: (context, box) => _ListWidth(
-        width: box.maxWidth,
-        child: SheenCard(
-          color: color,
-          radius: 20,
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) SizedBox(height: .5, child: ColoredBox(color: sep)),
-                children[i],
-              ],
-            ],
-          ),
-        ),
+    // SheenCard picks the level's surface (the surface on the page, the muted surface flat inside a sheet)
+    final card = SheenCard(
+      color: color,
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) SizedBox(height: .5, child: ColoredBox(color: sep)),
+            children[i],
+          ],
+        ],
       ),
+    );
+    // the rows learn the group's width, so they switch their layout as one list
+    return LayoutBuilder(
+      builder: (context, box) => _ListWidth(width: box.maxWidth, child: card),
     );
   }
 }
@@ -456,6 +454,26 @@ class SheenListRow extends StatelessWidget {
       if (skeleton) Visibility.maintain(visible: false, child: chevron) else chevron,
     ];
     final ends = value != null || trailing != null;
+    // a first-line row in a narrow list: the value and the trailing widget under the text, at the start
+    Widget stacked() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        quiet(lines),
+        if (ends) ...[
+          const SizedBox(height: _belowGap),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (value != null) Flexible(child: valueBlock(CrossAxisAlignment.start)),
+              if (value != null && trailing != null) SizedBox(width: gap),
+              if (trailing != null) quiet(trailing!),
+            ],
+          ),
+        ],
+        if (below != null) ...[const SizedBox(height: _belowGap), below!],
+      ],
+    );
     Widget row(bool pressed) => LayoutBuilder(
       builder: (context, box) {
         final valueMax = box.maxWidth * .45;
@@ -481,25 +499,7 @@ class SheenListRow extends StatelessWidget {
                   ],
                 );
         } else if (under) {
-          text = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              quiet(lines),
-              if (ends) ...[
-                const SizedBox(height: _belowGap),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (value != null) Flexible(child: valueBlock(CrossAxisAlignment.start)),
-                    if (value != null && trailing != null) SizedBox(width: gap),
-                    if (trailing != null) quiet(trailing!),
-                  ],
-                ),
-              ],
-              if (below != null) ...[const SizedBox(height: _belowGap), below!],
-            ],
-          );
+          text = stacked();
         } else {
           // the title's line ends with the value and the trailing widget; the subtitle runs under all of them
           text = Column(

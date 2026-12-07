@@ -5,6 +5,9 @@ import 'package:sheen/sheen.dart';
 
 import 'month_grid.dart';
 
+/// The height of an empty cell before the month's first day or after its last, as tall as a day's cell.
+const double _blankHeight = 40;
+
 /// One month of a date-range picker: days before [firstDay] (today by default) off, today in the accent, the range ends on prominent glass and the
 /// days between them on a band.
 ///
@@ -173,7 +176,7 @@ class SheenDateRangeCalendar extends StatelessWidget {
       ),
       headGap: 6,
       rowGap: 4,
-      blank: const SizedBox(height: 40),
+      blank: const SizedBox(height: _blankHeight),
       day: cell,
     );
   }
