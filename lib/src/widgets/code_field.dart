@@ -124,13 +124,15 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
       ignoring: skeleton,
       child: ExcludeFocus(
         excluding: skeleton,
-        child: ExcludeSemantics(excluding: skeleton, child: _field(context, skeleton)),
+        child: ExcludeSemantics(excluding: skeleton, child: _field(context)),
       ),
     );
   }
 
-  Widget _field(BuildContext context, bool skeleton) {
+  Widget _field(BuildContext context) {
     final t = context.sheen;
+    // inside a SheenSkeletonScope the autofocus waits until the scope is gone
+    final loading = SheenSkeletonScope.pulseOf(context) != null;
     final v = widget.controller.text;
     final n = widget.length;
     final next = v.length.clamp(0, n - 1);
@@ -172,7 +174,7 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
                     ),
                     controller: widget.controller,
                     focusNode: _focus,
-                    autofocus: widget.autofocus && !skeleton,
+                    autofocus: widget.autofocus && !loading,
                     style: digits,
                     cursorColor: const Color(0x00000000),
                     backgroundCursorColor: const Color(0x00000000),
