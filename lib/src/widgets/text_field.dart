@@ -165,6 +165,10 @@ enum SheenFieldLook {
   /// both at a 1.5 line height. Focused, the ring is 1.5 points in the accent text colour with a 4-point halo of the
   /// accent at 24 % around the box, and the label takes the accent text colour. With an error the ring is 2 points in
   /// [SheenColors.danger], with no halo. A tap anywhere on the box focuses the field.
+  ///
+  /// Inside a [SheenSkeletonScope] the box keeps its fill and ring. The label, the value and a [SheenTextField.hint]
+  /// are blocks as wide as the box's text column at their lines' height, a [SheenTextField.leading] piece is a block
+  /// of its own size, and a [SheenTextField.trailing] button stays hidden in its room.
   inset,
 }
 
@@ -252,55 +256,68 @@ class _SheenTextFieldState extends State<SheenTextField> {
               widget.labelTrailing!,
             ],
           );
+    // inside a SheenSkeletonScope an inset box keeps its fill and ring: its label, value and hint are blocks as wide as
+    // its text column at their lines' height, a leading piece is a block of its size, and a trailing button stays
+    // hidden in its room
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    Widget line(Widget child) => inset ? SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: child) : child;
+    Widget piece(Widget child) => inset ? SheenSkeletonBlock(child: child) : child;
+    final trailing = widget.trailing;
     final value = _withHint(
       widget.hint,
       t,
+      line,
       _directed(
         widget.textDirection,
         Row(
           children: [
-            if (widget.leading != null) ...[widget.leading!, const SizedBox(width: SheenSpace.s)],
+            if (widget.leading != null) ...[piece(widget.leading!), const SizedBox(width: SheenSpace.s)],
             Expanded(
-              child: SheenMaterialBridge(
-                child: TextField(
-                  // Flutter's 20 points around a focused field, plus any bar floating over the bottom
-                  scrollPadding: EdgeInsets.fromLTRB(
-                    SheenSpace.xl,
-                    SheenSpace.xl,
-                    SheenSpace.xl,
-                    SheenSpace.xl + SheenBottomBarSpace.of(context),
-                  ),
-                  keyboardAppearance: t.brightness,
-                  controller: widget.controller,
-                  textDirection: widget.textDirection,
-                  focusNode: _focus,
-                  enabled: widget.enabled,
-                  onChanged: widget.onChanged,
-                  onSubmitted: widget.onSubmitted,
-                  onTap: widget.onTap,
-                  readOnly: widget.readOnly,
-                  obscureText: widget.obscureText,
-                  minLines: widget.minLines,
-                  maxLines: widget.maxLines,
-                  autocorrect: widget.autocorrect && !widget.obscureText,
-                  enableSuggestions: !widget.obscureText,
-                  keyboardType: widget.keyboardType,
-                  textInputAction: widget.textInputAction,
-                  autofillHints: widget.autofillHints,
-                  textCapitalization: widget.textCapitalization,
-                  inputFormatters: widget.inputFormatters,
-                  cursorColor: t.colors.accentText,
-                  style: valueStyle.copyWith(color: t.colors.text),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    hintText: widget.placeholder,
-                    hintStyle: valueStyle.copyWith(color: t.colors.textTertiary),
+              child: line(
+                SheenMaterialBridge(
+                  child: TextField(
+                    // Flutter's 20 points around a focused field, plus any bar floating over the bottom
+                    scrollPadding: EdgeInsets.fromLTRB(
+                      SheenSpace.xl,
+                      SheenSpace.xl,
+                      SheenSpace.xl,
+                      SheenSpace.xl + SheenBottomBarSpace.of(context),
+                    ),
+                    keyboardAppearance: t.brightness,
+                    controller: widget.controller,
+                    textDirection: widget.textDirection,
+                    focusNode: _focus,
+                    enabled: widget.enabled,
+                    onChanged: widget.onChanged,
+                    onSubmitted: widget.onSubmitted,
+                    onTap: widget.onTap,
+                    readOnly: widget.readOnly,
+                    obscureText: widget.obscureText,
+                    minLines: widget.minLines,
+                    maxLines: widget.maxLines,
+                    autocorrect: widget.autocorrect && !widget.obscureText,
+                    enableSuggestions: !widget.obscureText,
+                    keyboardType: widget.keyboardType,
+                    textInputAction: widget.textInputAction,
+                    autofillHints: widget.autofillHints,
+                    textCapitalization: widget.textCapitalization,
+                    inputFormatters: widget.inputFormatters,
+                    cursorColor: t.colors.accentText,
+                    style: valueStyle.copyWith(color: t.colors.text),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      hintText: widget.placeholder,
+                      hintStyle: valueStyle.copyWith(color: t.colors.textTertiary),
+                    ),
                   ),
                 ),
               ),
             ),
-            if (widget.trailing != null) ...[const SizedBox(width: SheenSpace.s), widget.trailing!],
+            if (trailing != null) ...[
+              const SizedBox(width: SheenSpace.s),
+              if (inset && skeleton) Visibility.maintain(visible: false, child: trailing) else trailing,
+            ],
           ],
         ),
       ),
@@ -341,7 +358,7 @@ class _SheenTextFieldState extends State<SheenTextField> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                labelLine,
+                line(labelLine),
                 const SizedBox(height: _insetLabelGap),
                 value,
               ],
@@ -376,8 +393,9 @@ class _SheenTextFieldState extends State<SheenTextField> {
         child: value,
       );
     }
-    // inside a SheenSkeletonScope the box is a block of its size, its label inside it, and the label above it and the
-    // error are blocks as wide as the field; the field then takes no focus, no taps and says nothing
+    // inside a SheenSkeletonScope the above look's box is a block of its size, and the label above it and the error
+    // are blocks as wide as the field; an inset box stays drawn with its lines in it. The field then takes no focus,
+    // no taps and says nothing
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -386,7 +404,16 @@ class _SheenTextFieldState extends State<SheenTextField> {
           SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: labelLine),
           const SizedBox(height: _aboveGap),
         ],
-        SheenSkeletonBlock(child: box),
+        if (inset)
+          IgnorePointer(
+            ignoring: skeleton,
+            child: ExcludeFocus(
+              excluding: skeleton,
+              child: ExcludeSemantics(excluding: skeleton, child: box),
+            ),
+          )
+        else
+          SheenSkeletonBlock(child: box),
         if (hasError) ...[
           const SizedBox(height: 6),
           SheenSkeletonBlock(
@@ -410,8 +437,9 @@ const double _linesInset = SheenSpace.ml;
 Widget _directed(TextDirection? direction, Widget child) =>
     direction == null ? child : Directionality(textDirection: direction, child: child);
 
-/// [field] with [hint] under it inside the box, in the page's direction, when one is set.
-Widget _withHint(String? hint, SheenThemeData t, Widget field) => hint == null
+/// [field] with [hint] under it inside the box, in the page's direction, when one is set. [line] wraps the hint as it
+/// wraps a line of the box inside a [SheenSkeletonScope].
+Widget _withHint(String? hint, SheenThemeData t, Widget Function(Widget) line, Widget field) => hint == null
     ? field
     : Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,6 +447,6 @@ Widget _withHint(String? hint, SheenThemeData t, Widget field) => hint == null
         children: [
           field,
           const SizedBox(height: SheenSpace.xs),
-          Text(hint, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
+          line(Text(hint, style: t.type.footnote.copyWith(color: t.colors.textSecondary))),
         ],
       );
