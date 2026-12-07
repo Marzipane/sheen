@@ -72,7 +72,7 @@ const double _smallGlyph = 16;
 
 /// The one prominent action of a view: a capsule of accent-tinted glass with a [SheenColors.onAccent] label.
 ///
-/// It darkens while pressed. While [loading] it shows a spinner before the label and ignores taps; with [onPressed]
+/// It darkens while pressed, under [SheenColors.pressedOverlay]. While [loading] it shows a spinner before the label and ignores taps; with [onPressed]
 /// null it is disabled ([SheenOpacity.disabled]).
 /// ```dart
 /// SheenPrimaryButton(label: 'Continue', expand: true, onPressed: next)
@@ -206,7 +206,7 @@ class SheenPrimaryButton extends StatelessWidget {
           if (pressed)
             Positioned.fill(
               child: DecoratedBox(
-                decoration: ShapeDecoration(shape: shape, color: const Color.fromRGBO(0, 0, 0, .18)),
+                decoration: ShapeDecoration(shape: shape, color: SheenColors.pressedOverlay),
               ),
             ),
         ],

@@ -56,6 +56,10 @@ class SheenColors with Diagnosticable {
   /// The default accent of the dark theme.
   static const Color defaultDarkAccent = Color(0xFF1F6FEB);
 
+  /// The shade laid over a filled control while it is held, such as a `SheenPrimaryButton`: black at 18 %, so the
+  /// fill darkens to 82 %. The same in both themes.
+  static const Color pressedOverlay = Color.fromRGBO(0, 0, 0, .18);
+
   static const SheenColors _dark = SheenColors(
     background: Color(0xFF05070B),
     surface: Color(0xFF0E1219),

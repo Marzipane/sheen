@@ -35,6 +35,8 @@ Fixed the four findings of 0.6.17's review and one right-to-left bug in text fie
   `height`. A screen reader hears title and subtitle as one label; `onTap` makes the card a button.
 - `SheenOnPhoto.scrim`: the darkened foot of a photo with text on it, clear at the top and black at 72 % at the
   bottom. `SheenPhotoCard` draws it, and `SheenCityTile` takes its gradient from it with no change to its look.
+- `SheenColors.pressedOverlay`: black at 18 % over a filled control you hold, the same in both themes. A held
+  `SheenPrimaryButton` draws its darker fill with it, with no change to its look.
 - `SheenChip.size`: `SheenChipSize.small` draws a 34-point capsule with 13 at the sides and a 13.5-point semibold
   label. `SheenChipSize.regular`, the default, keeps the 36-point chip. `SheenControlSize.chip` (36) and
   `SheenControlSize.chipSmall` (34) name the two heights.
