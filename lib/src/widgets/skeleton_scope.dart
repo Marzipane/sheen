@@ -39,6 +39,9 @@ enum SheenSkeletonFit {
 /// [SheenPhotoCard], a [SheenStatusHeader]'s tile or circle and a [SheenActionBanner]'s circle. A [SheenActionBanner]
 /// keeps its card or note, hides a flat glyph in its room and leaves its text link drawn.
 ///
+/// A [SheenStepsLine] draws each bar, dot and joining line in the track colour, each bar's label as a block as wide as
+/// its bar and each dot's label as a block of its own size.
+///
 /// The blocks pulse down to 55 % opacity and back every [SheenMotion.pulse] (1.4 seconds), and hold still with Reduce
 /// Motion.
 ///
