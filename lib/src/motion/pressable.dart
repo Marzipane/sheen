@@ -52,6 +52,9 @@ class SheenPressable extends StatefulWidget {
   /// With it set, a release before the time, a drag past the touch slop or a scroll that takes the pointer cancels
   /// the long press, and the press feedback ends when [onLongPress] is called. A screen reader gets a long-press action
   /// that calls [onLongPress] at once, and a tap action only when [onTap] is set.
+  ///
+  /// A new value while the finger is down ends that press: the feedback springs back and nothing fires, not at the old
+  /// time and not at the new one. The next press waits for the new time.
   final Duration? holdDuration;
 
   /// What a long press does, in a few words that follow "Double-tap and hold to", such as 'delete'. TalkBack reads
@@ -117,9 +120,26 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
     _live = true;
   }
 
+  // A new holdDuration makes new recognizers (see build), and the old tap recognizer cancels its tap while the tree is
+  // locked, where _press can't set state. End the press here, so that cancel finds nothing left to end.
+  @override
+  void didUpdateWidget(SheenPressable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.holdDuration != widget.holdDuration && _down) {
+      // build runs next, so no setState
+      _down = false;
+      _animate(false);
+    }
+  }
+
   void _press(bool down) {
     if (!_live || !_enabled || _down == down) return;
     setState(() => _down = down);
+    _animate(down);
+  }
+
+  /// Moves the scale to the pressed or the resting state; with Reduce Motion the build dims instead.
+  void _animate(bool down) {
     if (_reduced) return;
     if (down) {
       _scale.animateTo(widget.pressedScale, duration: SheenMotion.pressDown, curve: SheenMotion.easeOut);

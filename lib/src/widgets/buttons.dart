@@ -184,6 +184,9 @@ class SheenPrimaryButton extends StatelessWidget {
 
   /// How long the finger must stay down before [onHeld] is called. Set by [SheenPrimaryButton.hold]; null on a button
   /// that acts on a tap.
+  ///
+  /// A new value while the finger is down, such as a time read again from an app's settings, ends that press without
+  /// calling [onHeld]: the button springs back, and the next press waits for the new time.
   final Duration? holdDuration;
 
   /// Shows a spinner and ignores taps and holds, for an action in progress.
