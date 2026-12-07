@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 /// Marks a cell of a [SheenChipRow] with [SheenChipLayout.grid]: the [SheenChip] under it fills the cell's width with
-/// its capsule and centres its label, and takes a box [room] taller than its capsule.
+/// its capsule and centres its label with no room at the sides and tabular figures, and takes a box [room] taller
+/// than its capsule.
 ///
 /// sheen's own part: the package does not export it.
 ///

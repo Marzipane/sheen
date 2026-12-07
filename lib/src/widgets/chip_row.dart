@@ -19,7 +19,9 @@ enum SheenChipLayout {
   wrap,
 
   /// Equal cells, [SheenChipRow.columns] across, from the start of the line: each chip's capsule fills its cell and
-  /// centres its label. The capsules sit [SheenChipRow.spacing] apart across and down. At the largest text sizes
+  /// centres its label, with no room at the capsule's sides and figures of one width ([SheenFigures.tabular]), so a
+  /// long label takes the whole capsule and times line up. The capsules sit [SheenChipRow.spacing] apart across and
+  /// down. At the largest text sizes
   /// ([SheenType.isLargeText]) the grid takes one column fewer. For a set of like choices, such as start times.
   grid,
 }

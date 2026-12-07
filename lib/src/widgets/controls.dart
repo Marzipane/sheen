@@ -47,8 +47,9 @@ const double _chipGlyphSide = 11;
 /// reader hears it as disabled.
 ///
 /// Put chips in a [SheenChipRow], which scrolls sideways or, with [SheenChipLayout.wrap], wraps onto more lines. In a
-/// [SheenChipLayout.grid] cell the capsule fills the cell's width and centres its label, and the chip's box reaches 4
-/// above and 4 below the capsule at either size, so the grid's rows keep its spacing between their capsules.
+/// [SheenChipLayout.grid] cell the capsule fills the cell's width and centres its label with no room at its sides and
+/// tabular figures ([SheenFigures.tabular]), and the chip's box reaches 4 above and 4 below the capsule at either size,
+/// so the grid's rows keep its spacing between their capsules.
 ///
 /// {@category Selection}
 class SheenChip extends StatelessWidget {
@@ -129,12 +130,20 @@ class SheenChip extends StatelessWidget {
       SheenChipSize.regular => (_chipHeight, _chipSide, _chipLabel),
       SheenChipSize.small => (_chipHeightSmall, _chipSideSmall, _chipLabelSmall),
     };
+    // a grid cell sets its content edge to edge, with no room at the sides, and its figures of one width, so a column
+    // of times lines up
     final content = _glyphOnly
         ? Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _chipGlyphSide),
+            padding: EdgeInsets.symmetric(horizontal: cell ? 0 : _chipGlyphSide),
             child: SheenIcon(icon!, size: _chipGlyph, stroke: 2, color: fg),
           )
-        : _labelled(t, fg, side: side, labelSize: labelSize);
+        : _labelled(
+            t,
+            fg,
+            side: cell ? 0 : side,
+            labelSize: labelSize,
+            figures: cell ? SheenFigures.tabular : SheenFigures.proportional,
+          );
     // inside a SheenSkeletonScope the capsule is a block of its size, undimmed, with no taps and nothing to read
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     // the chip says its label (and count) once: the visible words stay out of its node
@@ -169,8 +178,14 @@ class SheenChip extends StatelessWidget {
     return skeleton ? ExcludeSemantics(child: IgnorePointer(child: chip)) : chip;
   }
 
-  /// The label with its glyphs and count, [side] in from each end, the label at [labelSize].
-  Widget _labelled(SheenThemeData t, Color fg, {required double side, required double labelSize}) {
+  /// The label with its glyphs and count, [side] in from each end, the label at [labelSize] with [figures].
+  Widget _labelled(
+    SheenThemeData t,
+    Color fg, {
+    required double side,
+    required double labelSize,
+    required SheenFigures figures,
+  }) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: side),
       child: Row(
@@ -186,9 +201,9 @@ class SheenChip extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.type
-                  .sized(t.type.subhead, labelSize)
-                  .copyWith(fontWeight: FontWeight.w600, color: fg, height: 1),
+              style: figures.apply(
+                t.type.sized(t.type.subhead, labelSize).copyWith(fontWeight: FontWeight.w600, color: fg, height: 1),
+              ),
             ),
           ),
           if (count case final n?) ...[
