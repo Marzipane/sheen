@@ -8,10 +8,12 @@ import 'package:sheen/sheen.dart';
 ///
 /// When the labels do not fit (large text, narrow phones) only the current step keeps its label.
 ///
+/// That is [SheenStepsLook.dots], the default. [SheenStepsLook.bars] draws a bar per step with its label under it.
+///
 /// {@category Navigation}
 class SheenStepsLine extends StatelessWidget {
   /// A steps line over [steps].
-  const SheenStepsLine({super.key, required this.steps, required this.current});
+  const SheenStepsLine({super.key, required this.steps, required this.current, this.look = SheenStepsLook.dots});
 
   /// The step labels.
   final List<String> steps;
@@ -19,10 +21,80 @@ class SheenStepsLine extends StatelessWidget {
   /// The current step, from 0.
   final int current;
 
+  /// How the line draws its steps: numbered dots (the default) or bars.
+  final SheenStepsLook look;
+
   static const double _dot = 20, _dotGap = 6, _gap = 8, _minLine = 12;
 
+  /// The height of a [SheenStepsLook.bars] bar. Its ends stay square.
+  static const double _barHeight = 3;
+
+  /// The space between two bars.
+  static const double _barGap = 6;
+
+  /// The space from a bar down to its label.
+  static const double _barLabelGap = SheenSpace.m;
+
+  /// The size of a bar's label in points, the size a phone sets it at.
+  static const double _barLabelSize = 11.5;
+
+  /// The line height of a bar's label, as a multiple of its size.
+  static const double _barLabelLine = 1.5;
+
+  /// Step [i]'s state against [current]. Both looks read it from this one place.
+  _StepState _stateOf(int i) => i < current
+      ? _StepState.done
+      : i == current
+      ? _StepState.current
+      : _StepState.upcoming;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (look) {
+    SheenStepsLook.dots => _dots(context),
+    SheenStepsLook.bars => _bars(context),
+  };
+
+  Widget _bars(BuildContext context) {
+    final t = context.sheen;
+    final label = t.type
+        .sized(t.type.footnote, _barLabelSize)
+        .copyWith(fontWeight: SheenWeight.semibold, height: _barLabelLine);
+    Widget step(int i) {
+      final state = _stateOf(i);
+      final lit = state != _StepState.upcoming;
+      return Semantics(
+        container: true,
+        selected: state == _StepState.current,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(
+              color: lit ? t.colors.accentText : t.colors.track,
+              child: const SizedBox(height: _barHeight),
+            ),
+            const SizedBox(height: _barLabelGap),
+            Text(
+              steps[i],
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: label.copyWith(color: lit ? t.colors.text : t.colors.textTertiary),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < steps.length; i++) ...[if (i > 0) const SizedBox(width: _barGap), Expanded(child: step(i))],
+      ],
+    );
+  }
+
+  Widget _dots(BuildContext context) {
     final t = context.sheen;
     final label = t.type.footnote.copyWith(fontWeight: FontWeight.w600, height: 1.2);
     final scaler = MediaQuery.textScalerOf(context);
@@ -49,7 +121,8 @@ class SheenStepsLine extends StatelessWidget {
         final compact = all > box.maxWidth;
 
         Widget step(int i) {
-          final done = i < current, on = i == current;
+          final state = _stateOf(i);
+          final done = state == _StepState.done, on = state == _StepState.current;
           final circle = Container(
             width: _dot,
             height: _dot,
@@ -70,7 +143,7 @@ class SheenStepsLine extends StatelessWidget {
             steps[i],
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: label.copyWith(color: i <= current ? t.colors.text : t.colors.textSecondary),
+            style: label.copyWith(color: state != _StepState.upcoming ? t.colors.text : t.colors.textSecondary),
           );
           return Semantics(
             container: true,
@@ -101,7 +174,7 @@ class SheenStepsLine extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: _gap),
             // the line into the current step is lit too
             decoration: BoxDecoration(
-              color: i <= current ? t.colors.accentText : t.colors.track,
+              color: _stateOf(i) != _StepState.upcoming ? t.colors.accentText : t.colors.track,
               borderRadius: BorderRadius.circular(1),
             ),
           ),
@@ -115,4 +188,31 @@ class SheenStepsLine extends StatelessWidget {
       },
     );
   }
+}
+
+/// How a [SheenStepsLine] draws its steps.
+///
+/// {@category Navigation}
+enum SheenStepsLook {
+  /// Numbered 20-point dots joined by lines, a check on each done step. When the labels do not fit, only the current
+  /// step keeps its label.
+  dots,
+
+  /// One bar per step, all the same width, 3 high and 6 apart, with the step's label 12 under it in 11.5-point
+  /// semibold. Done steps and the current one draw the bar in the accent text colour and the label in the text colour;
+  /// the steps after them draw the bar on the track and the label in the tertiary text colour. Each label keeps one
+  /// line and ends in an ellipsis where it runs past its bar.
+  bars,
+}
+
+/// A step's state against the current one.
+enum _StepState {
+  /// Before the current step.
+  done,
+
+  /// The current step.
+  current,
+
+  /// After the current step.
+  upcoming,
 }
