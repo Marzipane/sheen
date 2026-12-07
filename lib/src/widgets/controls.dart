@@ -262,7 +262,48 @@ class SheenSegment {
   final String? count;
 }
 
+/// How a [SheenSegmentedControl] draws its track and the chosen segment.
+///
+/// {@category Selection}
+enum SheenSegmentedLook {
+  /// A glass track 36 high (48 with counts), the chosen segment on a glass lens and its label bold. Inside a sheet
+  /// ([SheenNested]) the track is [SheenColors.surfaceMuted] and the chosen segment sits on a raised thumb with a soft
+  /// shadow.
+  glass,
+
+  /// The flat tabs of sheen's web pages, the same on a page and in a sheet: a [SheenColors.fillTonalOnMuted] track 48
+  /// high with 4 on every side, segments 40 high and 2 apart, and the chosen segment on a [SheenColors.surface] pill,
+  /// with no ring and no shadow. Every label is 15-point semibold, in [SheenColors.text] when chosen and
+  /// [SheenColors.textSecondary] else. With counts the label is 13 points over a 14-point count.
+  tonal,
+}
+
+/// The space between a [SheenSegmentedLook.tonal] track's edge and its segments, on every side.
+const double _tonalInset = SheenSpace.xs;
+
+/// The height of a [SheenSegmentedLook.tonal] segment, and of the pill under the chosen one.
+const double _tonalSegment = 40;
+
+/// The space between [SheenSegmentedLook.tonal] segments.
+const double _tonalGap = 2;
+
+/// The room at each side of a [SheenSegmentedLook.tonal] segment's label.
+const double _tonalLabelInset = 18;
+
+/// The size of a [SheenSegmentedLook.tonal] label, alone and over a count.
+const double _tonalLabel = 15, _tonalCountLabel = 13;
+
+/// The size of a segment's count line, in both looks.
+const double _segmentCount = 14;
+
+/// The line heights of a segment's label and of its count line, in both looks.
+const double _segmentLabelLine = 1.1, _segmentCountLine = 1.15;
+
 /// A segmented control on glass: 2 to 4 segments, the selected one on a lens that slides on the snappy spring.
+///
+/// [look] [SheenSegmentedLook.tonal] draws the flat tabs of sheen's web pages instead: a tonal track with the chosen
+/// segment on a surface pill, which slides on the same spring.
+///
 /// ```dart
 /// SheenSegmentedControl(
 ///   segments: const [SheenSegment('Day'), SheenSegment('Week'), SheenSegment('Month')],
@@ -273,7 +314,13 @@ class SheenSegment {
 /// {@category Selection}
 class SheenSegmentedControl extends StatefulWidget {
   /// A control showing [segments].
-  const SheenSegmentedControl({super.key, required this.segments, required this.index, required this.onChanged});
+  const SheenSegmentedControl({
+    super.key,
+    required this.segments,
+    required this.index,
+    required this.onChanged,
+    this.look = SheenSegmentedLook.glass,
+  });
 
   /// The segments, 2 to 4.
   final List<SheenSegment> segments;
@@ -283,6 +330,10 @@ class SheenSegmentedControl extends StatefulWidget {
 
   /// Called with the tapped segment.
   final ValueChanged<int> onChanged;
+
+  /// How the track and the chosen segment are drawn: [SheenSegmentedLook.glass] (the default) or
+  /// [SheenSegmentedLook.tonal].
+  final SheenSegmentedLook look;
 
   @override
   State<SheenSegmentedControl> createState() => _SegmentedControlState();
@@ -318,10 +369,49 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
 
   // Its text stays at the system size, as UISegmentedControl's does under Dynamic Type.
   Widget _build(BuildContext context) {
-    final t = context.sheen;
     final counts = widget.segments.any((s) => s.count != null);
+    return switch (widget.look) {
+      SheenSegmentedLook.glass => _glass(context, counts),
+      SheenSegmentedLook.tonal => _tonal(context, counts),
+    };
+  }
+
+  Widget _tonal(BuildContext context, bool counts) {
+    final t = context.sheen;
+    return SizedBox(
+      height: _tonalSegment + 2 * _tonalInset,
+      child: DecoratedBox(
+        key: const ValueKey('sheen-segmented-track'),
+        decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonalOnMuted),
+        child: Padding(
+          padding: const EdgeInsets.all(_tonalInset),
+          child: _segments(
+            thumb: DecoratedBox(
+              key: const ValueKey('sheen-segmented-pill'),
+              decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.surface),
+            ),
+            top: 0,
+            height: _tonalSegment,
+            gap: _tonalGap,
+            label: (s, chosen) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _tonalLabelInset),
+              child: _label(
+                t,
+                s,
+                chosen: chosen,
+                size: counts ? _tonalCountLabel : _tonalLabel,
+                weight: SheenWeight.semibold,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _glass(BuildContext context, bool counts) {
+    final t = context.sheen;
     final h = counts ? 48.0 : 36.0;
-    final n = widget.segments.length;
     // inside a sheet: the iOS look on the nested surface (a grey track, a raised thumb), not glass on a white ground
     final nested = SheenNested.of(context);
     Widget track({required Widget child}) => nested
@@ -350,75 +440,105 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
       child: track(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final w = box.maxWidth / n;
-              return Stack(
-                children: [
-                  if (widget.index >= 0)
-                    AnimatedBuilder(
-                      animation: _lens,
-                      builder: (c, _) =>
-                          PositionedDirectional(start: w * _lens.value, top: 3, width: w, height: h - 6, child: thumb),
-                    ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < n; i++)
-                        Expanded(
-                          child: SheenPressable(
-                            minSize: 0,
-                            selected: i == widget.index,
-                            semanticLabel: widget.segments[i].count == null
-                                ? widget.segments[i].label
-                                : '${widget.segments[i].label}, ${widget.segments[i].count}',
-                            onTap: () {
-                              if (i != widget.index) HapticFeedback.selectionClick();
-                              widget.onChanged(i);
-                            },
-                            child: SizedBox(
-                              height: h - 6,
-                              child: Center(
-                                child: ExcludeSemantics(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        widget.segments[i].label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: t.type
-                                            .sized(t.type.footnote, counts ? 12 : 13)
-                                            .copyWith(
-                                              fontWeight: i == widget.index ? FontWeight.w700 : FontWeight.w600,
-                                              color: i == widget.index ? t.colors.text : t.colors.textSecondary,
-                                              height: 1.1,
-                                            ),
-                                      ),
-                                      if (widget.segments[i].count != null)
-                                        Text(
-                                          widget.segments[i].count!,
-                                          style: t.type
-                                              .sized(t.type.price, 14)
-                                              .copyWith(
-                                                color: i == widget.index ? t.colors.text : t.colors.textSecondary,
-                                                height: 1.15,
-                                              ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              );
-            },
+          child: _segments(
+            thumb: thumb,
+            top: 3,
+            height: h - 6,
+            gap: 0,
+            label: (s, chosen) => _label(
+              t,
+              s,
+              chosen: chosen,
+              size: counts ? 12 : 13,
+              weight: chosen ? FontWeight.w700 : FontWeight.w600,
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  // The segments in a row, [gap] apart and [height] high, over the [thumb]: it sits [top] under the row's top and
+  // slides to the chosen segment. The segments share the row equally and centre what [label] builds.
+  Widget _segments({
+    required Widget thumb,
+    required double top,
+    required double height,
+    required double gap,
+    required Widget Function(SheenSegment segment, bool chosen) label,
+  }) {
+    final n = widget.segments.length;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = (box.maxWidth - gap * (n - 1)) / n;
+        return Stack(
+          children: [
+            if (widget.index >= 0)
+              AnimatedBuilder(
+                animation: _lens,
+                builder: (c, _) => PositionedDirectional(
+                  start: (w + gap) * _lens.value,
+                  top: top,
+                  width: w,
+                  height: height,
+                  child: thumb,
+                ),
+              ),
+            Row(
+              spacing: gap,
+              children: [
+                for (var i = 0; i < n; i++)
+                  Expanded(
+                    child: SheenPressable(
+                      minSize: 0,
+                      selected: i == widget.index,
+                      semanticLabel: widget.segments[i].count == null
+                          ? widget.segments[i].label
+                          : '${widget.segments[i].label}, ${widget.segments[i].count}',
+                      onTap: () {
+                        if (i != widget.index) HapticFeedback.selectionClick();
+                        widget.onChanged(i);
+                      },
+                      child: SizedBox(
+                        height: height,
+                        child: Center(child: ExcludeSemantics(child: label(widget.segments[i], i == widget.index))),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // The label of [s] at [size] in [weight], over its count line when it has one; both in the text colour when [chosen].
+  Widget _label(
+    SheenThemeData t,
+    SheenSegment s, {
+    required bool chosen,
+    required double size,
+    required FontWeight weight,
+  }) {
+    final color = chosen ? t.colors.text : t.colors.textSecondary;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          s.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.type
+              .sized(t.type.footnote, size)
+              .copyWith(fontWeight: weight, color: color, height: _segmentLabelLine),
+        ),
+        if (s.count case final count?)
+          Text(
+            count,
+            style: t.type.sized(t.type.price, _segmentCount).copyWith(color: color, height: _segmentCountLine),
+          ),
+      ],
     );
   }
 }
