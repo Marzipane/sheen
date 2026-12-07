@@ -40,6 +40,7 @@ export 'src/widgets/controls.dart';
 export 'src/widgets/date_range_calendar.dart';
 export 'src/widgets/date_range_picker.dart';
 export 'src/widgets/date_sheet.dart';
+export 'src/widgets/day_calendar.dart';
 export 'src/widgets/document_sheet.dart';
 export 'src/widgets/form_sheet.dart';
 export 'src/widgets/icon_buttons.dart';
