@@ -82,8 +82,9 @@ enum SheenRowTrailingAlign {
   /// trailing widget and the chevron sit 12 apart, and the subtitle 2 under the title's line, at either density.
   ///
   /// In a [SheenListGroup] narrower than 18 times its text size (the largest text sizes, narrow phones) every row
-  /// with this alignment moves its value and trailing widget under its text, 5 below and at the start; the chevron
-  /// stays at the end. A row outside a group measures its own width.
+  /// with this alignment moves its value and trailing widget under its text, 5 below and at the start, side by side
+  /// while both fit or a line each, the trailing widget 5 under the value; the chevron stays at the end. A row outside
+  /// a group measures its own width.
   firstLine,
 }
 
@@ -458,8 +459,9 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
 ///
 /// When the group is narrower than 18 times its text size (the largest text sizes, narrow phones), its rows with
 /// [SheenRowTrailingAlign.firstLine] move their values and trailing widgets under their text, all of them together.
-/// There a trailing widget takes at most the text's width (a [SheenStatusPill] wider than that wraps its label), and
-/// a value before it ellipsizes in the room left.
+/// There a value and a trailing widget sit side by side while both fit the text's width; otherwise each takes a line,
+/// the trailing widget 5 under the value. Each takes at most the text's width: a longer value ellipsizes, and a
+/// [SheenStatusPill] wider than that wraps its label.
 ///
 /// A row wrapped in a [SheenDisabled] dims the hairline above it with it.
 ///
@@ -683,9 +685,10 @@ class SheenListRow extends StatelessWidget {
       if (skeleton) Visibility.maintain(visible: false, child: chevron) else chevron,
     ];
     final ends = value != null || trailing != null;
-    // a first-line row in a narrow list: the value and the trailing widget under the text, at the start. The trailing
-    // widget takes at most the text's width, so at the largest text sizes a pill wraps its label there instead of
-    // running past the row's end; the value ellipsizes in what is left beside it.
+    // a first-line row in a narrow list: the value and the trailing widget under the text, at the start, side by side
+    // while both fit the text's width. Otherwise each takes a line, the trailing widget 5 under the value, as sheen's
+    // web lists set them (`.o-xs`). Each takes at most the text's width, so at the largest text sizes a value wider
+    // than that ellipsizes and a pill wraps its label instead of running past the row's end.
     Widget stacked() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -693,19 +696,11 @@ class SheenListRow extends StatelessWidget {
         quiet(lines),
         if (ends) ...[
           const SizedBox(height: _belowGap),
-          LayoutBuilder(
-            builder: (context, column) => Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (value != null) Flexible(child: valueBlock(CrossAxisAlignment.start)),
-                if (value != null && trailing != null) SizedBox(width: gap),
-                if (trailing != null)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: math.max(0, column.maxWidth - (value != null ? gap : 0))),
-                    child: quiet(trailing!),
-                  ),
-              ],
-            ),
+          Wrap(
+            spacing: gap,
+            runSpacing: _belowGap,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [if (value != null) valueBlock(CrossAxisAlignment.start), if (trailing != null) quiet(trailing!)],
           ),
         ],
         if (below != null) ...[const SizedBox(height: _belowGap), below!],
