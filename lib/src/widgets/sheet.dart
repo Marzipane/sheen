@@ -11,7 +11,11 @@ import 'grabber.dart';
 
 /// Opens a sheet with a header: a grabber, a close button, the [title] and, when [doneLabel] is given, a prominent
 /// Done button. It has two heights (detents), [medium] and [large] (fractions of the screen), snaps between them
-/// and closes when dragged down or when the dim behind it is tapped.
+/// and closes when dragged down or when the dim behind it is tapped. Without a [title] the sheet has no header: the
+/// grabber, then the content ([SheenSheetBody.title]).
+///
+/// With [fit] [SheenSheetFit.content] the sheet is as tall as its content instead, at most [large]; see
+/// [SheenSheetFit.content].
 ///
 /// [builder] gets the sheet's scroll controller: give it to the sheet's list so that scrolling and dragging the sheet
 /// work together.
@@ -37,7 +41,7 @@ import 'grabber.dart';
 /// {@category Sheets}
 Future<T?> showSheenSheet<T>({
   required BuildContext context,
-  required String title,
+  String? title,
   required Widget Function(BuildContext context, ScrollController scroll) builder,
   String? cancelLabel,
   String? doneLabel,
@@ -49,12 +53,14 @@ Future<T?> showSheenSheet<T>({
   bool useRootNavigator = false,
   SheenSheetClose close = SheenSheetClose.button,
   SheenSheetTitleAlign titleAlign = SheenSheetTitleAlign.center,
+  SheenSheetFit fit = SheenSheetFit.detents,
 }) => showSheenCustomSheet<T>(
   context: context,
   medium: medium,
   large: large,
   startLarge: startLarge,
   useRootNavigator: useRootNavigator,
+  fit: fit,
   builder: (sheetContext, scroll) => SheenSheetBody(
     title: title,
     subtitle: subtitle,
@@ -74,8 +80,8 @@ Future<T?> showSheenSheet<T>({
 );
 
 /// Opens a sheet whose whole surface [builder] draws, usually a [SheenSheetBody] whose header it controls itself (for
-/// example a Done button that waits for a valid choice). The presentation is that of [showSheenSheet], and so is
-/// [useRootNavigator].
+/// example a Done button that waits for a valid choice). The presentation is that of [showSheenSheet], and so are
+/// [useRootNavigator] and [fit].
 ///
 /// {@category Sheets}
 Future<T?> showSheenCustomSheet<T>({
@@ -85,6 +91,7 @@ Future<T?> showSheenCustomSheet<T>({
   double large = .92,
   bool startLarge = true,
   bool useRootNavigator = false,
+  SheenSheetFit fit = SheenSheetFit.detents,
 }) {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   return navigator.push(
@@ -93,12 +100,36 @@ Future<T?> showSheenCustomSheet<T>({
       medium: medium,
       large: large,
       startLarge: startLarge,
+      fit: fit,
       reduceMotion: SheenMotion.reduced(context),
       barrierLabel: SheenStrings.of(context).close,
       themes: InheritedTheme.capture(from: context, to: navigator.context),
     ),
   );
 }
+
+/// How tall a sheet is: snapping between two heights, or as tall as its content.
+///
+/// {@category Sheets}
+enum SheenSheetFit {
+  /// Two heights (detents), the medium and the large fraction of the screen. The sheet opens at one of them, snaps
+  /// between them when dragged and closes when dragged far down. Its content fills it.
+  detents,
+
+  /// As tall as its content, at most the large fraction of the screen, such as a notice with a photo, a line and a
+  /// button. Give it content that sizes itself, such as a [Column]; content taller than the large fraction scrolls
+  /// when it is a [SingleChildScrollView] with the sheet's scroll controller. A [SheenSheetBody] in it gives its
+  /// content the sheet's width and keeps the screen's bottom inset (24 at least) under it. The sheet closes when
+  /// dragged down past half its height or flung down, and springs back from a shorter drag.
+  content,
+}
+
+/// How far down, as a part of its height, a [SheenSheetFit.content] sheet is dragged before it closes on release:
+/// half, as Flutter's bottom sheet.
+const double _contentCloseDrag = .5;
+
+/// How fast a downward fling closes a [SheenSheetFit.content] sheet, in points per second, as Flutter's bottom sheet.
+const double _contentCloseFling = 700;
 
 /// The route behind [showSheenSheet] and [showSheenCustomSheet], for apps that push routes themselves.
 ///
@@ -112,6 +143,7 @@ class SheenSheetRoute<T> extends PopupRoute<T> {
     this.medium = .55,
     this.large = .92,
     this.startLarge = true,
+    this.fit = SheenSheetFit.detents,
     this.reduceMotion = false,
     this.barrierLabel,
     this.themes,
@@ -121,14 +153,17 @@ class SheenSheetRoute<T> extends PopupRoute<T> {
   /// Builds the sheet's surface; give the scroll controller to its list.
   final Widget Function(BuildContext context, ScrollController scroll) builder;
 
-  /// The lower detent, as a fraction of the screen height.
+  /// The lower detent, as a fraction of the screen height. A [SheenSheetFit.content] sheet has none.
   final double medium;
 
-  /// The upper detent, as a fraction of the screen height.
+  /// The upper detent, as a fraction of the screen height: the most a [SheenSheetFit.content] sheet grows to.
   final double large;
 
-  /// Opens at [large] rather than [medium].
+  /// Opens at [large] rather than [medium]. A [SheenSheetFit.content] sheet opens at its content's height.
   final bool startLarge;
+
+  /// Snapping between [medium] and [large] (the default), or as tall as the content.
+  final SheenSheetFit fit;
 
   /// Cross-fades instead of sliding (pass `SheenMotion.reduced(context)`).
   final bool reduceMotion;
@@ -164,28 +199,39 @@ class SheenSheetRoute<T> extends PopupRoute<T> {
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
     final initial = startLarge ? large : medium;
-    final sheet = Align(
-      alignment: Alignment.bottomCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: SheenLayout.sheet),
-        child: SheenDetentHaptics(
-          detents: [medium, large],
-          initial: initial,
-          child: NotificationListener<DraggableScrollableNotification>(
-            onNotification: _closeAtBottom,
-            child: DraggableScrollableSheet(
-              snap: true,
-              initialChildSize: initial,
-              minChildSize: closeExtent,
-              maxChildSize: large,
-              snapSizes: [if (medium < large) medium],
-              builder: (c, scroll) =>
-                  Semantics(scopesRoute: true, namesRoute: true, explicitChildNodes: true, child: builder(c, scroll)),
+    Widget surface(BuildContext c, ScrollController scroll) =>
+        Semantics(scopesRoute: true, namesRoute: true, explicitChildNodes: true, child: builder(c, scroll));
+    final sheet = switch (fit) {
+      SheenSheetFit.detents => Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: SheenLayout.sheet),
+          child: SheenDetentHaptics(
+            detents: [medium, large],
+            initial: initial,
+            child: NotificationListener<DraggableScrollableNotification>(
+              onNotification: _closeAtBottom,
+              child: DraggableScrollableSheet(
+                snap: true,
+                initialChildSize: initial,
+                minChildSize: closeExtent,
+                maxChildSize: large,
+                snapSizes: [if (medium < large) medium],
+                builder: surface,
+              ),
             ),
           ),
         ),
       ),
-    );
+      SheenSheetFit.content => _ContentSheet(
+        large: large,
+        reduceMotion: reduceMotion,
+        onClose: () {
+          if (isCurrent) navigator?.pop();
+        },
+        builder: surface,
+      ),
+    };
     // the app's own Material widgets in the sheet (a TextField, a Slider) need a Material above them, as Flutter's
     // bottom sheet gives; it sits outside the opener's themes, so their text style still wins over Material's
     return SheenMaterialBridge(child: themes?.wrap(sheet) ?? sheet);
@@ -248,6 +294,87 @@ class _DetentHapticsState extends State<SheenDetentHaptics> {
       NotificationListener<DraggableScrollableNotification>(onNotification: _onExtent, child: widget.child);
 }
 
+/// Tells a [SheenSheetBody] which [SheenSheetFit] its route gave it.
+class _SheetFitScope extends InheritedWidget {
+  const _SheetFitScope({required this.fit, required super.child});
+
+  final SheenSheetFit fit;
+
+  /// The fit of the sheet around [context]; [SheenSheetFit.detents] outside a sheet route.
+  static SheenSheetFit of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SheetFitScope>()?.fit ?? SheenSheetFit.detents;
+
+  @override
+  bool updateShouldNotify(_SheetFitScope oldWidget) => fit != oldWidget.fit;
+}
+
+/// A [SheenSheetFit.content] sheet: at the bottom, as tall as what [builder] draws and at most [large] of the screen,
+/// following a downward drag and closing past half its height or on a fling.
+class _ContentSheet extends StatefulWidget {
+  const _ContentSheet({required this.large, required this.reduceMotion, required this.onClose, required this.builder});
+
+  final double large;
+  final bool reduceMotion;
+  final VoidCallback onClose;
+  final Widget Function(BuildContext context, ScrollController scroll) builder;
+
+  @override
+  State<_ContentSheet> createState() => _ContentSheetState();
+}
+
+class _ContentSheetState extends State<_ContentSheet> with SingleTickerProviderStateMixin {
+  final _scroll = ScrollController();
+  final _sheet = GlobalKey();
+
+  /// How far the sheet is dragged down, in points.
+  late final _drag = AnimationController.unbounded(vsync: this);
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    final height = _sheet.currentContext?.size?.height ?? 0;
+    if (details.velocity.pixelsPerSecond.dy >= _contentCloseFling || _drag.value > height * _contentCloseDrag) {
+      widget.onClose();
+    } else if (widget.reduceMotion) {
+      _drag.value = 0;
+    } else {
+      _drag.animateTo(0, duration: SheenMotion.snappySettle, curve: SheenMotion.easeOut);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: SheenLayout.sheet, maxHeight: box.maxHeight * widget.large),
+        child: AnimatedBuilder(
+          animation: _drag,
+          builder: (context, sheet) => Transform.translate(offset: Offset(0, _drag.value), child: sheet),
+          child: GestureDetector(
+            key: _sheet,
+            // a screen reader closes the sheet from its close button or its grabber, not by scrolling it
+            excludeFromSemantics: true,
+            onVerticalDragStart: (_) => _drag.stop(),
+            onVerticalDragUpdate: (d) => _drag.value = math.max(0, _drag.value + d.delta.dy),
+            onVerticalDragEnd: _onDragEnd,
+            child: SizedBox(
+              // the sheet spans the window up to its widest, as a detents sheet does
+              width: double.infinity,
+              child: _SheetFitScope(fit: SheenSheetFit.content, child: widget.builder(context, _scroll)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// Marks a subtree on a raised ground, such as a sheet: lists and fields inside it take
 /// [SheenColors.surfaceMuted] instead of [SheenColors.surface], so they stay apart from the ground.
 ///
@@ -270,6 +397,14 @@ const double _headerButton = 44;
 
 /// The space between the footer buttons of a [SheenSheetBody], and above them.
 const double _footerGap = 10, _footerTop = SheenSpace.m;
+
+/// The space under the content of a [SheenSheetBody] that runs to the sheet's foot (one without a title, or in a
+/// [SheenSheetFit.content] sheet) when the screen's bottom inset is smaller, as under its footer buttons.
+const double _footMin = SheenSpace.xxl;
+
+/// A [SheenSheetBody] without a title: the space above its grabber, and between the grabber and the content (the
+/// grabber's own 4 and the sheet's 12-point gap, as sheen's web sheet sets them).
+const double _plainGrabberTop = SheenSpace.m, _plainGrabberGap = SheenSpace.xs + SheenSpace.m;
 
 /// Whether a sheet's header has a close button.
 ///
@@ -298,12 +433,19 @@ enum SheenSheetTitleAlign {
 /// The surface of a sheet: the grabber, a header with a close button, the title and Done (or [trailing]), the
 /// content, marked [SheenNested], and optional [footerButtons]. For [showSheenCustomSheet].
 ///
+/// Without a [title] the sheet has no header, as sheen's web sheet: the grabber 12 from the top in
+/// [SheenColors.track], then 16 under it the content, as wide as the sheet less [SheenSpace.l] at each side, with the
+/// screen's bottom inset (24 at least) under it, or the footer buttons. A screen reader closes it from the grabber.
+///
+/// In a [SheenSheetFit.content] sheet the body is as tall as its header, its content and its foot; the content spans
+/// the sheet's width and keeps the screen's bottom inset (24 at least) under it when there are no footer buttons.
+///
 /// {@category Sheets}
 class SheenSheetBody extends StatelessWidget {
-  /// A sheet surface titled [title] around [child].
+  /// A sheet surface titled [title] around [child], or without a header when [title] is null.
   const SheenSheetBody({
     super.key,
-    required this.title,
+    this.title,
     this.cancelLabel,
     required this.onCancel,
     required this.child,
@@ -314,10 +456,13 @@ class SheenSheetBody extends StatelessWidget {
     this.close = SheenSheetClose.button,
     this.titleAlign = SheenSheetTitleAlign.center,
     this.footerButtons = const [],
-  });
+  }) : assert(
+         title != null || (subtitle == null && doneLabel == null && trailing == null),
+         'A subtitle, Done or trailing sits in the header, which only a title gives.',
+       );
 
-  /// The title in the header. Long text wraps.
-  final String title;
+  /// The title in the header. Long text wraps. When null the sheet has no header: the grabber, then the content.
+  final String? title;
 
   /// A line under the title, such as "172 results · 20–22 Oct". Long text wraps, like the title.
   final String? subtitle;
@@ -355,9 +500,19 @@ class SheenSheetBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final cancel = cancelLabel ?? SheenStrings.of(context).cancel;
-    final start = titleAlign == SheenSheetTitleAlign.start;
-    final textAlign = start ? TextAlign.start : TextAlign.center;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final heading = title;
+    final fitsContent = _SheetFitScope.of(context) == SheenSheetFit.content;
+    // a sheet without a header, or one as tall as its content, ends where the content ends: keep it clear of the home
+    // indicator, as the footer buttons are
+    final foot = footerButtons.isEmpty && (heading == null || fitsContent) ? math.max(bottomInset, _footMin) : 0.0;
+    final nested = SheenNested(child: child);
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(heading == null ? SheenSpace.l : 0, 0, heading == null ? SheenSpace.l : 0, foot),
+      // the new looks give their content the sheet's width, as sheen's web sheet does; a titled sheet between detents
+      // keeps its content as it always laid out
+      child: heading == null || fitsContent ? SizedBox(width: double.infinity, child: nested) : nested,
+    );
     const shape = RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(SheenRadius.sheet)));
     return DecoratedBox(
       decoration: ShapeDecoration(shape: shape, color: t.colors.sheet),
@@ -374,94 +529,38 @@ class SheenSheetBody extends StatelessWidget {
           clipper: const ShapeBorderClipper(shape: shape),
           child: LayoutBuilder(
             builder: (context, box) => Column(
+              // as tall as the content in a content sheet; the sheet's whole height between its detents
+              mainAxisSize: fitsContent ? MainAxisSize.min : MainAxisSize.max,
               children: [
-                const SizedBox(height: _grabberTop),
-                Semantics(
-                  label: cancel,
-                  // without a close button the grabber is how a screen reader closes the sheet
-                  button: close == SheenSheetClose.none ? true : null,
-                  onTap: close == SheenSheetClose.none ? onCancel : null,
-                  child: const SheenGrabber(),
-                ),
-                // Text can make the header tall on a short sheet: it takes half at most and only the text scrolls, so the body and
-                // the buttons stay.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(SheenSpace.m, _headerTop, SheenSpace.m, SheenSpace.s),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: box.maxHeight / 2),
-                    child: Row(
-                      children: [
-                        switch ((close, titleAlign)) {
-                          (SheenSheetClose.button, SheenSheetTitleAlign.center) => SheenIconButton(
-                            icon: SheenIcons.close,
-                            semanticLabel: cancel,
-                            stroke: 2.2,
-                            onTap: onCancel,
-                          ),
-                          (SheenSheetClose.button, SheenSheetTitleAlign.start) => Padding(
-                            padding: const EdgeInsetsDirectional.only(end: SheenSpace.s),
-                            child: SheenIconButton(
-                              icon: SheenIcons.close,
-                              semanticLabel: cancel,
-                              stroke: 2.2,
-                              onTap: onCancel,
-                            ),
-                          ),
-                          // the other side's button place, so the title stays centred
-                          (SheenSheetClose.none, SheenSheetTitleAlign.center) => const SizedBox(width: _headerButton),
-                          // 16 from the sheet's edge, with the header's own 12
-                          (SheenSheetClose.none, SheenSheetTitleAlign.start) => const SizedBox(width: SheenSpace.xs),
-                        },
-                        Expanded(
-                          child: SingleChildScrollView(
-                            primary: false,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: start ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text(
-                                    title,
-                                    textAlign: textAlign,
-                                    style: t.type.headline.copyWith(color: t.colors.text),
-                                  ),
-                                ),
-                                if (subtitle != null)
-                                  Text(
-                                    subtitle!,
-                                    textAlign: textAlign,
-                                    style: t.type.caption.copyWith(color: t.colors.textSecondary),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (trailing != null)
-                          ConstrainedBox(constraints: const BoxConstraints(minWidth: 44), child: trailing)
-                        else if (doneLabel != null)
-                          // without [onDone] Done waits for a valid choice: dimmed and inert (SheenIconButton's disabled state)
-                          SheenIconButton(
-                            icon: SheenIcons.check,
-                            semanticLabel: doneLabel!,
-                            stroke: 2.6,
-                            variant: SheenGlassVariant.prominent,
-                            onTap: onDone,
-                          )
-                        else
-                          const SizedBox(width: _headerButton),
-                      ],
-                    ),
+                if (heading == null) ...[
+                  const SizedBox(height: _plainGrabberTop),
+                  // no header and so no close button: the grabber is how a screen reader closes the sheet
+                  Semantics(
+                    label: cancel,
+                    button: true,
+                    onTap: onCancel,
+                    child: SheenGrabber(color: t.colors.track),
                   ),
-                ),
-                Expanded(child: SheenNested(child: child)),
+                  const SizedBox(height: _plainGrabberGap),
+                ] else ...[
+                  const SizedBox(height: _grabberTop),
+                  Semantics(
+                    label: cancel,
+                    // without a close button the grabber is how a screen reader closes the sheet
+                    button: close == SheenSheetClose.none ? true : null,
+                    onTap: close == SheenSheetClose.none ? onCancel : null,
+                    child: const SheenGrabber(),
+                  ),
+                  _header(context, heading, cancel, box.maxHeight),
+                ],
+                if (fitsContent) Flexible(child: content) else Expanded(child: content),
                 if (footerButtons.isNotEmpty)
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       SheenSpace.l,
                       _footerTop,
                       SheenSpace.l,
-                      math.max(bottomInset, SheenSpace.xxl),
+                      math.max(bottomInset, _footMin),
                     ),
                     child: SheenButtonRow(
                       widths: SheenButtonWidths.equal,
@@ -472,6 +571,78 @@ class SheenSheetBody extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// The header row: the close button, [heading] with the subtitle, and Done or [trailing]. Text can make it tall on a
+  /// short sheet: it takes half of [maxHeight] at most and only the text scrolls, so the body and the buttons stay.
+  Widget _header(BuildContext context, String heading, String cancel, double maxHeight) {
+    final t = context.sheen;
+    final start = titleAlign == SheenSheetTitleAlign.start;
+    final textAlign = start ? TextAlign.start : TextAlign.center;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(SheenSpace.m, _headerTop, SheenSpace.m, SheenSpace.s),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight / 2),
+        child: Row(
+          children: [
+            switch ((close, titleAlign)) {
+              (SheenSheetClose.button, SheenSheetTitleAlign.center) => SheenIconButton(
+                icon: SheenIcons.close,
+                semanticLabel: cancel,
+                stroke: 2.2,
+                onTap: onCancel,
+              ),
+              (SheenSheetClose.button, SheenSheetTitleAlign.start) => Padding(
+                padding: const EdgeInsetsDirectional.only(end: SheenSpace.s),
+                child: SheenIconButton(icon: SheenIcons.close, semanticLabel: cancel, stroke: 2.2, onTap: onCancel),
+              ),
+              // the other side's button place, so the title stays centred
+              (SheenSheetClose.none, SheenSheetTitleAlign.center) => const SizedBox(width: _headerButton),
+              // 16 from the sheet's edge, with the header's own 12
+              (SheenSheetClose.none, SheenSheetTitleAlign.start) => const SizedBox(width: SheenSpace.xs),
+            },
+            Expanded(
+              child: SingleChildScrollView(
+                primary: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: start ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        heading,
+                        textAlign: textAlign,
+                        style: t.type.headline.copyWith(color: t.colors.text),
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        textAlign: textAlign,
+                        style: t.type.caption.copyWith(color: t.colors.textSecondary),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            if (trailing != null)
+              ConstrainedBox(constraints: const BoxConstraints(minWidth: 44), child: trailing)
+            else if (doneLabel != null)
+              // without [onDone] Done waits for a valid choice: dimmed and inert (SheenIconButton's disabled state)
+              SheenIconButton(
+                icon: SheenIcons.check,
+                semanticLabel: doneLabel!,
+                stroke: 2.6,
+                variant: SheenGlassVariant.prominent,
+                onTap: onDone,
+              )
+            else
+              const SizedBox(width: _headerButton),
+          ],
         ),
       ),
     );
