@@ -453,6 +453,25 @@ enum SheenSegmentedLook {
   tonal,
 }
 
+/// What a [SheenSegmentedControl] does when a label does not fit its equal share of the track.
+///
+/// {@category Selection}
+enum SheenSegmentOverflow {
+  /// The segments share the track equally, and a label that does not fit its share ends in an ellipsis.
+  ellipsis,
+
+  /// The segments share the track equally while every label fits its share with 18 at each side, as sheen's web
+  /// tabs set them. Otherwise each segment takes its label's width and 18 at each side: when the segments fit the
+  /// track together they share what it leaves equally, and when they do not they scroll sideways inside it, with no
+  /// scrollbar, and the chosen one scrolls into view. The lens or pill moves with the chosen segment. For labels set
+  /// elsewhere, such as texts that can be long in another language.
+  scroll,
+}
+
+/// The room at each side of a segment's label when [SheenSegmentOverflow.scroll] sizes the segment by its label, as
+/// sheen's web tabs pad theirs.
+const double _segmentSide = 18;
+
 /// The space between a [SheenSegmentedLook.tonal] track's edge and its segments, on every side.
 const double _tonalInset = SheenSpace.xs;
 
@@ -495,6 +514,7 @@ class SheenSegmentedControl extends StatefulWidget {
     required this.index,
     required this.onChanged,
     this.look = SheenSegmentedLook.glass,
+    this.overflow = SheenSegmentOverflow.ellipsis,
   });
 
   /// The segments, 2 to 4.
@@ -510,6 +530,11 @@ class SheenSegmentedControl extends StatefulWidget {
   /// [SheenSegmentedLook.tonal].
   final SheenSegmentedLook look;
 
+  /// What happens when a label does not fit its equal share of the track: it ends in an ellipsis
+  /// ([SheenSegmentOverflow.ellipsis], the default), or the segments take their labels' widths and scroll sideways
+  /// when they need to ([SheenSegmentOverflow.scroll]).
+  final SheenSegmentOverflow overflow;
+
   @override
   State<SheenSegmentedControl> createState() => _SegmentedControlState();
 }
@@ -519,6 +544,13 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
   AnimationController? _lensController;
   AnimationController get _lens =>
       _lensController ??= AnimationController.unbounded(vsync: this, value: widget.index.clamp(0, 1 << 20).toDouble());
+
+  // made on first use: only segments that scroll need it
+  ScrollController? _scrollController;
+  ScrollController get _scroll => _scrollController ??= ScrollController();
+
+  // the segment last scrolled into view; null until the segments scroll
+  int? _revealed;
 
   @override
   void didUpdateWidget(SheenSegmentedControl old) {
@@ -536,6 +568,7 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
   @override
   void dispose() {
     _lensController?.dispose();
+    _scrollController?.dispose();
     super.dispose();
   }
 
@@ -560,21 +593,21 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
       child: DecoratedBox(
         key: const ValueKey('sheen-segmented-track'),
         decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonalOnMuted),
-        child: Padding(
+        child: _segments(
           padding: const EdgeInsets.all(_tonalInset),
-          child: _segments(
-            thumb: DecoratedBox(
-              key: const ValueKey('sheen-segmented-pill'),
-              decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.surface),
-            ),
-            top: 0,
-            height: _tonalSegment,
-            gap: _tonalGap,
-            label: (i) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: _tonalLabelInset),
-              child: _label(t, i, size: _counts ? _tonalCountLabel : _tonalLabel, weight: SheenWeight.semibold),
-            ),
+          thumb: DecoratedBox(
+            key: const ValueKey('sheen-segmented-pill'),
+            decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.surface),
           ),
+          top: 0,
+          height: _tonalSegment,
+          gap: _tonalGap,
+          label: (i) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _tonalLabelInset),
+            child: _label(t, i, size: _counts ? _tonalCountLabel : _tonalLabel, weight: SheenWeight.semibold),
+          ),
+          labelWidth: (c, i) =>
+              _labelWidth(c, t, i, size: _counts ? _tonalCountLabel : _tonalLabel, weight: SheenWeight.semibold),
         ),
       ),
     );
@@ -609,74 +642,190 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
     return SizedBox(
       height: h,
       child: track(
-        child: Padding(
+        child: _segments(
           padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: _segments(
-            thumb: thumb,
-            top: 3,
-            height: h - 6,
-            gap: 0,
-            label: (i) =>
-                _label(t, i, size: _counts ? 12 : 13, weight: i == widget.index ? FontWeight.w700 : FontWeight.w600),
-          ),
+          thumb: thumb,
+          top: 3,
+          height: h - 6,
+          gap: 0,
+          label: (i) =>
+              _label(t, i, size: _counts ? 12 : 13, weight: i == widget.index ? FontWeight.w700 : FontWeight.w600),
+          // measured bold, as the chosen label is drawn, so the segments keep their widths when the choice moves
+          labelWidth: (c, i) => _labelWidth(c, t, i, size: _counts ? 12 : 13, weight: FontWeight.w700),
         ),
       ),
     );
   }
 
-  // The segments in a row, [gap] apart and [height] high, over the [thumb]: it sits [top] under the row's top and
-  // slides to the chosen segment. The segments share the row equally and centre what [label] builds.
+  // The segments in a row inside [padding], [gap] apart and [height] high, over the [thumb]: it sits [top] under the
+  // row's top and slides to the chosen segment. The segments share the row equally and centre what [label] builds.
+  // With [SheenSegmentOverflow.scroll], a label wider than its share ([labelWidth] and [_segmentSide] at each side)
+  // gives each segment its label's width: the segments share what the row leaves, or scroll when they overflow it.
   Widget _segments({
+    required EdgeInsets padding,
     required Widget thumb,
     required double top,
     required double height,
     required double gap,
     required Widget Function(int index) label,
+    required double Function(BuildContext context, int index) labelWidth,
   }) {
     final n = widget.segments.length;
+    // The thumb under the chosen segment and the segments over it, at [starts] and [widths]; [equal] segments share
+    // the row as they always have.
+    Widget row(List<double> starts, List<double> widths, {required bool equal}) => Stack(
+      children: [
+        if (widget.index >= 0)
+          AnimatedBuilder(
+            animation: _lens,
+            builder: (c, _) {
+              final (start, width) = _thumbAt(_lens.value, starts, widths);
+              return PositionedDirectional(start: start, top: top, width: width, height: height, child: thumb);
+            },
+          ),
+        Row(
+          spacing: gap,
+          children: [
+            for (var i = 0; i < n; i++)
+              if (equal)
+                Expanded(child: _segment(i, height, label))
+              else
+                SizedBox(width: widths[i], child: _segment(i, height, label)),
+          ],
+        ),
+      ],
+    );
+    List<double> startsOf(List<double> widths) => [for (var i = 0, x = 0.0; i < n; x += widths[i] + gap, i++) x];
+    if (widget.overflow == SheenSegmentOverflow.ellipsis) {
+      return Padding(
+        padding: padding,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final widths = List.filled(n, (box.maxWidth - gap * (n - 1)) / n);
+            return row(startsOf(widths), widths, equal: true);
+          },
+        ),
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) {
-        final w = (box.maxWidth - gap * (n - 1)) / n;
-        return Stack(
-          children: [
-            if (widget.index >= 0)
-              AnimatedBuilder(
-                animation: _lens,
-                builder: (c, _) => PositionedDirectional(
-                  start: (w + gap) * _lens.value,
-                  top: top,
-                  width: w,
-                  height: height,
-                  child: thumb,
-                ),
-              ),
-            Row(
-              spacing: gap,
-              children: [
-                for (var i = 0; i < n; i++)
-                  Expanded(
-                    child: SheenPressable(
-                      minSize: 0,
-                      selected: i == widget.index,
-                      semanticLabel: widget.segments[i].count == null
-                          ? widget.segments[i].label
-                          : '${widget.segments[i].label}, ${widget.segments[i].count}',
-                      onTap: () {
-                        if (i != widget.index) HapticFeedback.selectionClick();
-                        widget.onChanged(i);
-                      },
-                      child: SizedBox(
-                        height: height,
-                        child: Center(child: ExcludeSemantics(child: label(i))),
-                      ),
-                    ),
-                  ),
-              ],
+        final room = box.maxWidth - padding.horizontal;
+        final share = (room - gap * (n - 1)) / n;
+        final own = [for (var i = 0; i < n; i++) labelWidth(context, i) + 2 * _segmentSide];
+        final total = own.fold(0.0, (sum, w) => sum + w) + gap * (n - 1);
+        if (own.every((w) => w <= share) || total <= room) {
+          _revealed = null;
+          final equal = own.every((w) => w <= share);
+          // as sheen's web tabs grow: each its label's width and an equal share of what the row leaves
+          final widths = equal ? List.filled(n, share) : [for (final w in own) w + (room - total) / n];
+          return Padding(
+            padding: padding,
+            child: row(startsOf(widths), widths, equal: equal),
+          );
+        }
+        final starts = startsOf(own);
+        _reveal(starts, own, padding, box.maxWidth);
+        return ClipPath(
+          // the segments scroll under the track's rounded ends
+          clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              controller: _scroll,
+              scrollDirection: Axis.horizontal,
+              padding: padding,
+              child: SizedBox(width: total, child: row(starts, own, equal: false)),
             ),
-          ],
+          ),
         );
       },
     );
+  }
+
+  // Segment [i], [height] high, with what [label] builds centred in it.
+  Widget _segment(int i, double height, Widget Function(int index) label) => SheenPressable(
+    minSize: 0,
+    selected: i == widget.index,
+    semanticLabel: widget.segments[i].count == null
+        ? widget.segments[i].label
+        : '${widget.segments[i].label}, ${widget.segments[i].count}',
+    onTap: () {
+      if (i != widget.index) HapticFeedback.selectionClick();
+      widget.onChanged(i);
+    },
+    child: SizedBox(
+      height: height,
+      child: Center(child: ExcludeSemantics(child: label(i))),
+    ),
+  );
+
+  /// The start and width of the thumb at the lens's [value], between the segments at [starts] of [widths]; past the
+  /// first or last segment, as the spring overshoots, it carries on at the same rate.
+  static (double, double) _thumbAt(double value, List<double> starts, List<double> widths) {
+    if (starts.length < 2) return (starts.first, widths.first);
+    final i = value.floor().clamp(0, starts.length - 2);
+    final f = value - i;
+    return (starts[i] * (1 - f) + starts[i + 1] * f, widths[i] * (1 - f) + widths[i + 1] * f);
+  }
+
+  /// After this frame, scrolls the segments at [starts] of [widths], inside [padding], so the chosen one shows whole
+  /// in a [viewport] that wide: at once the first time, then on the lens's spring, at once under reduced motion.
+  void _reveal(List<double> starts, List<double> widths, EdgeInsets padding, double viewport) {
+    final i = widget.index;
+    if (i < 0 || i == _revealed) return;
+    final first = _revealed == null;
+    _revealed = i;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients || i != widget.index) return;
+      final position = _scroll.position;
+      final start = starts[i], end = starts[i] + widths[i] + padding.horizontal;
+      var to = position.pixels;
+      if (start < to) {
+        to = start;
+      } else if (end > to + viewport) {
+        to = end - viewport;
+      }
+      to = to.clamp(position.minScrollExtent, position.maxScrollExtent);
+      if (to == position.pixels) return;
+      if (first || SheenMotion.reduced(context)) {
+        position.jumpTo(to);
+      } else {
+        position.animateTo(to, duration: SheenMotion.snappySettle, curve: SheenMotion.curveOf(SheenMotion.snappy));
+      }
+    });
+  }
+
+  /// The width segment [i]'s label at [size] in [weight], and its count line, take on one line, rounded up to a point.
+  double _labelWidth(
+    BuildContext context,
+    SheenThemeData t,
+    int i, {
+    required double size,
+    required FontWeight weight,
+  }) {
+    final s = widget.segments[i];
+    final base = DefaultTextStyle.of(context).style;
+    double width(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    final label = width(
+      s.label,
+      t.type.sized(t.type.footnote, size).copyWith(fontWeight: weight, height: _segmentLabelLine),
+    );
+    final count = switch (s.count) {
+      final count? => width(count, t.type.sized(t.type.price, _segmentCount).copyWith(height: _segmentCountLine)),
+      null => 0.0,
+    };
+    return math.max(label, count).ceilToDouble();
   }
 
   // The label of segment [i] at [size] in [weight], over its count line when it has one; both in the text colour
