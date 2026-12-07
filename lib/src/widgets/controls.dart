@@ -472,6 +472,15 @@ enum SheenSegmentOverflow {
 /// sheen's web tabs pad theirs.
 const double _segmentSide = 18;
 
+/// How a [SheenSegmentedControl] lays its segments out along the row.
+enum _SegmentWidths {
+  /// The segments share the row equally, as they always have.
+  shared,
+
+  /// Each segment takes the width it is given.
+  given,
+}
+
 /// The space between a [SheenSegmentedLook.tonal] track's edge and its segments, on every side.
 const double _tonalInset = SheenSpace.xs;
 
@@ -671,9 +680,8 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
     required double Function(BuildContext context, int index) labelWidth,
   }) {
     final n = widget.segments.length;
-    // The thumb under the chosen segment and the segments over it, at [starts] and [widths]; [equal] segments share
-    // the row as they always have.
-    Widget row(List<double> starts, List<double> widths, {required bool equal}) => Stack(
+    // The thumb under the chosen segment and the segments over it, at [starts] and [widths], laid out as [sizing] says.
+    Widget row(List<double> starts, List<double> widths, _SegmentWidths sizing) => Stack(
       children: [
         if (widget.index >= 0)
           AnimatedBuilder(
@@ -687,10 +695,10 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
           spacing: gap,
           children: [
             for (var i = 0; i < n; i++)
-              if (equal)
-                Expanded(child: _segment(i, height, label))
-              else
-                SizedBox(width: widths[i], child: _segment(i, height, label)),
+              switch (sizing) {
+                _SegmentWidths.shared => Expanded(child: _segment(i, height, label)),
+                _SegmentWidths.given => SizedBox(width: widths[i], child: _segment(i, height, label)),
+              },
           ],
         ),
       ],
@@ -702,7 +710,7 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
         child: LayoutBuilder(
           builder: (context, box) {
             final widths = List.filled(n, (box.maxWidth - gap * (n - 1)) / n);
-            return row(startsOf(widths), widths, equal: true);
+            return row(startsOf(widths), widths, _SegmentWidths.shared);
           },
         ),
       );
@@ -720,7 +728,7 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
           final widths = equal ? List.filled(n, share) : [for (final w in own) w + (room - total) / n];
           return Padding(
             padding: padding,
-            child: row(startsOf(widths), widths, equal: equal),
+            child: row(startsOf(widths), widths, equal ? _SegmentWidths.shared : _SegmentWidths.given),
           );
         }
         final starts = startsOf(own);
@@ -734,7 +742,7 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
               controller: _scroll,
               scrollDirection: Axis.horizontal,
               padding: padding,
-              child: SizedBox(width: total, child: row(starts, own, equal: false)),
+              child: SizedBox(width: total, child: row(starts, own, _SegmentWidths.given)),
             ),
           ),
         );
