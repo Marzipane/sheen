@@ -5,7 +5,7 @@ import 'package:sheen/sheen.dart';
 import '../helpers.dart';
 
 void main() {
-  /// The border width of each box: 2 for the box that is ringed, 1 for the rest.
+  /// The border width of each box: 2 for the box that is ringed, 1.5 for the rest.
   List<double> rings(WidgetTester t, int n) => [
     for (var i = 0; i < n; i++)
       ((t.widget<Container>(find.byKey(ValueKey('sheen-code-box-$i'))).decoration! as BoxDecoration).border! as Border)
@@ -24,15 +24,15 @@ void main() {
     addTearDown(node.dispose);
     addTearDown(c.dispose);
     await t.pumpWidget(host(field(c, node)));
-    expect(rings(t, 4), [1, 1, 1, 1]);
+    expect(rings(t, 4), [1.5, 1.5, 1.5, 1.5]);
     node.requestFocus();
     await t.pumpAndSettle();
     expect(node.hasFocus, isTrue);
-    expect(rings(t, 4), [1, 1, 2, 1]);
+    expect(rings(t, 4), [1.5, 1.5, 2, 1.5]);
     expect(t.testTextInput.isVisible, isTrue);
     node.unfocus();
     await t.pumpAndSettle();
-    expect(rings(t, 4), [1, 1, 1, 1]);
+    expect(rings(t, 4), [1.5, 1.5, 1.5, 1.5]);
   });
 
   testWidgets('the field leaves a given node undisposed, and takes a new one in its place', (t) async {
@@ -46,11 +46,11 @@ void main() {
     await t.pumpWidget(host(field(c, b)));
     b.requestFocus();
     await t.pumpAndSettle();
-    expect(rings(t, 4), [2, 1, 1, 1]);
+    expect(rings(t, 4), [2, 1.5, 1.5, 1.5]);
     expect(a.hasFocus, isFalse);
     b.unfocus();
     await t.pumpAndSettle();
-    expect(rings(t, 4), [1, 1, 1, 1]);
+    expect(rings(t, 4), [1.5, 1.5, 1.5, 1.5]);
     await t.pumpWidget(host(const SizedBox()));
     // still usable: a disposed node would throw here
     expect(() => b.addListener(() {}), returnsNormally);
@@ -68,6 +68,6 @@ void main() {
       ),
     );
     await t.pump();
-    expect(rings(t, 4), [2, 1, 1, 1]);
+    expect(rings(t, 4), [2, 1.5, 1.5, 1.5]);
   });
 }
