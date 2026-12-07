@@ -53,6 +53,9 @@ const double _chipGlyphGap = 6;
 /// The room at each side of a [SheenChip.iconOnly] chip's glyph, at either size.
 const double _chipGlyphSide = 11;
 
+/// The width of a [SheenChip.iconOnly] chip's capsule: its glyph and the room at each side.
+const double _glyphChipWidth = _chipGlyphSide + _chipGlyph + _chipGlyphSide;
+
 /// A filter or sort chip: a 36-point capsule. Selected, it is inverted (text-coloured fill); unselected, it is glass,
 /// or with [look] [SheenChipLook.tonal] flat on the tonal fill. It can lead with a glyph, end with one
 /// ([trailingIcon]) and show a menu chevron ([menu]). [size] [SheenChipSize.small] makes it 34 high.
@@ -86,8 +89,9 @@ class SheenChip extends StatelessWidget {
   /// A chip that shows [icon] alone, 16 points with 11 at each side, such as a Filters button; a screen reader hears
   /// [semanticLabel]. Selected, it inverts as a labelled chip does.
   ///
-  /// By default ([SheenTapTargetSize.shrinkWrap]) it lays out at the size it draws, as [SheenIconButton] does, 38 wide
-  /// and as high as its [size], and takes taps only there, so a [SheenBadge] around it sits at its corner:
+  /// By default ([SheenTapTargetSize.padded]) it lays out in a [SheenSpace.hit] square with its 38-point capsule in
+  /// the middle, as a labelled chip takes a 44-point box, and the whole square takes taps. A [SheenBadge] around it
+  /// still sits at the capsule's corner:
   ///
   /// ```dart
   /// SheenBadge(
@@ -97,7 +101,8 @@ class SheenChip extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// With [tapTargetSize] [SheenTapTargetSize.padded] it takes taps in a [SheenSpace.hit] square around what it draws.
+  /// With [tapTargetSize] [SheenTapTargetSize.shrinkWrap] it lays out at the size it draws, as [SheenIconButton] does,
+  /// 38 wide and as high as its [size], and takes taps only there.
   const SheenChip.iconOnly({
     super.key,
     required String this.icon,
@@ -106,7 +111,7 @@ class SheenChip extends StatelessWidget {
     required this.onTap,
     this.size = SheenChipSize.regular,
     this.look = SheenChipLook.glass,
-    this.tapTargetSize = SheenTapTargetSize.shrinkWrap,
+    this.tapTargetSize = SheenTapTargetSize.padded,
   }) : label = semanticLabel,
        menu = false,
        trailingIcon = null,
@@ -134,17 +139,36 @@ class SheenChip extends StatelessWidget {
 
   /// The chip's tap area, which never changes what it draws.
   ///
-  /// [SheenTapTargetSize.padded], a labelled chip's default, gives it a box at least [SheenSpace.hit] high and wide
-  /// with the capsule in its middle, and the whole box takes taps. [SheenTapTargetSize.shrinkWrap], the default of a
-  /// [SheenChip.iconOnly] chip, keeps the box and the tap area to the capsule.
+  /// [SheenTapTargetSize.padded], the default, gives it a box at least [SheenSpace.hit] high and wide with the capsule
+  /// in its middle, and the whole box takes taps. [SheenTapTargetSize.shrinkWrap] keeps the box and the tap area to the
+  /// capsule.
   ///
   /// A padded [SheenChip.iconOnly] chip takes taps 3 past each side of its 38-point capsule and 4 above and below it
-  /// (5 for a [SheenChipSize.small] one). A [SheenBadge] around it sits at the corner of that 44-point box, not of the
-  /// capsule: a count 3 further out and 4 (or 5) higher than on a shrink-wrapped chip.
+  /// (5 for a [SheenChipSize.small] one). A [SheenBadge] around it sits at the capsule's corner at either size
+  /// ([capsuleOutset]).
   ///
   /// In a [SheenChipLayout.grid] cell the cell sets the box, 4 above and below the capsule and the cell wide, and this
   /// has no effect.
   final SheenTapTargetSize tapTargetSize;
+
+  /// How far a [SheenChip.iconOnly] chip's box reaches past the capsule it draws, outside a grid cell: 3 at the sides
+  /// and 4 above and below when [SheenTapTargetSize.padded] (5 for a [SheenChipSize.small] one), none when
+  /// [SheenTapTargetSize.shrinkWrap]. A [SheenBadge] around the chip moves in by it, so the badge sits at the capsule's
+  /// corner. Null for a labelled chip, whose width follows its label: a badge around one sits at its box's corner.
+  EdgeInsets? get capsuleOutset {
+    if (!_glyphOnly) return null;
+    final height = switch (size) {
+      SheenChipSize.regular => _chipHeight,
+      SheenChipSize.small => _chipHeightSmall,
+    };
+    return switch (tapTargetSize) {
+      SheenTapTargetSize.shrinkWrap => EdgeInsets.zero,
+      SheenTapTargetSize.padded => EdgeInsets.symmetric(
+        horizontal: (SheenSpace.hit - _glyphChipWidth) / 2,
+        vertical: (SheenSpace.hit - height) / 2,
+      ),
+    };
+  }
 
   /// Whether the chip shows its [icon] alone ([SheenChip.iconOnly]).
   final bool _glyphOnly;
@@ -192,9 +216,9 @@ class SheenChip extends StatelessWidget {
         onTap: onTap,
         selected: selected,
         semanticLabel: [label, ?count].join(', '),
-        // shrink-wrapped, the chip lays out at the size it draws, as an icon button does, so a badge sits at its corner;
-        // in a grid cell every chip's box reaches the same room past its capsule, so the rows' capsules sit the grid's
-        // spacing apart whatever their size
+        // shrink-wrapped, the chip lays out at the size it draws, as an icon button does; in a grid cell every chip's
+        // box reaches the same room past its capsule, so the rows' capsules sit the grid's spacing apart whatever their
+        // size
         minSize: cell
             ? height + SheenChipCellScope.room
             : switch (tapTargetSize) {
@@ -298,8 +322,8 @@ const double _tagGap = 2;
 /// The text size of a [SheenFilterTag].
 const double _tagText = 13.5;
 
-/// How big a small control's tap area is, such as the remove button of a [SheenFilterTag] or a [SheenChip.iconOnly]
-/// chip, in the manner of Flutter's `MaterialTapTargetSize`.
+/// How big a small control's tap area is, such as the remove button of a [SheenFilterTag], a [SheenChip.iconOnly] chip
+/// or a [SheenCheckBox], in the manner of Flutter's `MaterialTapTargetSize`.
 ///
 /// {@category Selection}
 enum SheenTapTargetSize {

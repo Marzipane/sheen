@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import 'chip_cell.dart';
+
 /// Where a [SheenBadge] dot sits on its child.
 ///
 /// {@category Feedback}
@@ -46,7 +48,9 @@ const BorderSide _infoCountRing = BorderSide.none;
 /// badge does, or the accent with [SheenColors.onAccent] figures ([SheenTone.info]), such as a count of filters on.
 /// A ring of [SheenColors.surface] keeps it apart from what it overlaps; an info count has no ring and sits nearer the
 /// corner. A dot takes a [placement]:
-/// [SheenBadgePlacement.inset] sets it inside a round button instead of over its corner.
+/// [SheenBadgePlacement.inset] sets it inside a round button instead of over its corner. Around a
+/// [SheenChip.iconOnly] chip the badge sits at the corner of the capsule the chip draws, inside its 44-point tap box
+/// ([SheenChip.capsuleOutset]).
 ///
 /// ```dart
 /// SheenBadge(count: unread, child: SheenIconButton(icon: SheenIcons.bell, semanticLabel: 'Notifications', onTap: open))
@@ -174,6 +178,12 @@ class SheenBadge extends StatelessWidget {
         : dot
         ? (-_cornerDotOut, -_cornerDotOut)
         : (-countOutTop, -countOutEnd);
+    // A padded icon-only chip lays out in a box larger than its capsule; the badge belongs on the capsule. A grid cell
+    // sets the chip's box itself, so there the badge keeps to the box.
+    final out = switch (child) {
+      SheenChip(:final capsuleOutset?) when !SheenChipCellScope.of(context) => capsuleOutset,
+      _ => EdgeInsets.zero,
+    };
     return Semantics(
       value: semanticLabel ?? (dot ? null : text),
       child: Stack(
@@ -181,8 +191,9 @@ class SheenBadge extends StatelessWidget {
         children: [
           child,
           PositionedDirectional(
-            top: top,
-            end: end,
+            top: top + out.top,
+            // the outset is the same at both sides
+            end: end + out.right,
             child: ExcludeSemantics(child: badge),
           ),
         ],
