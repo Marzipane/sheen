@@ -310,13 +310,15 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
             opacity: curve,
             child: SlideTransition(
               position: Tween(begin: reduced ? Offset.zero : const Offset(0, -.4), end: Offset.zero).animate(curve),
-              // with an action, the message stays one node and the action is a button of its own
+              // with an action, the message stays one node and the action is a button of its own; without one, the
+              // node excludes the GestureDetector, so it takes the tap itself and a screen reader hides the toast too
               child: Semantics(
                 container: true,
                 button: true,
                 label: widget.message,
                 excludeSemantics: !hasAction,
                 explicitChildNodes: hasAction,
+                onTap: hasAction ? null : widget.onTap,
                 child: GestureDetector(
                   onTap: widget.onTap,
                   child: ConstrainedBox(
