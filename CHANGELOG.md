@@ -1,8 +1,9 @@
 ## 0.6.20
 
 Every new option below defaults to the look a widget had before. Changed lists one change to an existing widget, the
-full empty state, and Fixed the action bar finding of 0.6.19's review, a page end hidden under a tall bar, a status pill
-that screen readers missed in list rows, a glass tint under Reduce Transparency and the skeleton docs.
+full empty state, and Fixed the action bar finding of 0.6.19's review and a grey figure on the bar, a page end hidden
+under a tall bar, a large title that split its words, two screen-reader gaps (a status pill in list rows, a filter
+tag), a glass tint under Reduce Transparency and the skeleton docs.
 
 - `SheenPage.onRefresh`: pull to refresh. Pull the page down past its top and a `SheenSpinner` in the secondary
   text colour shows under the bar, centred in the gap the pull opens, its arc growing with the pull up to the quarter
@@ -86,17 +87,36 @@ that screen readers missed in list rows, a glass tint under Reduce Transparency 
   a line of its own, 8 under the figure and at the bar's end, at its own width with its label on one line; a label
   wider than that whole line wraps to two in it. 0.6.19 kept the button beside the figure and wrapped its label in
   the room left after the figure's 119.
+- `SheenActionBar` draws its figure, caption and button over its glass, above the glass's specular highlight and edge
+  lines, which `SheenGlass` paints over its own child. A two-line bar whose button moved under the figure set the
+  figure under the highlight, so in the light theme it drew grey (#3E4044 where the text colour is #101318), and a
+  one-line bar's figure was a little lighter too. The glass, its blur, fill, highlight and shadow draw as before, and
+  the content is clipped to the bar's shape as before. It moves the goldens that show an action bar: `surfaces_light`,
+  `surfaces_dark` and `surfaces_rtl`.
 - `SheenPage` measures its `bottom` widget and sets its end space and bottom fade by that height: the last content
   ends 24 above the bar's top at the end of the scroll, and the fade starts 12 above it. A bar taller than 72, such as
   a `SheenActionBar` whose label takes two lines, hid the page's last rows behind it even at the end of the scroll,
   since the page kept the room of a 72-high bar. Bars up to 72 keep the end space of 112 and the fade of 100. The
   `SheenBottomBarSpace` the page gives its fields follows the same height; `SheenBottomBarSpace.bar` stays 100. A bar
   that changes height later, such as one whose label wraps, moves the numbers a frame after it.
+- `SheenPage.title` broke a word wider than its line at any letter, as Flutter breaks such a word: at text scale 3.1
+  on a 375-point phone, "Notifications" and the one Arabic word "الحجوزات" each split across two lines. The large
+  title breaks lines between words. A title with a word wider than the line takes the largest size at which that word
+  fits, down to `SheenType.title`'s size (22 points) at the default text size; a word too wide even there ends the
+  title's single line in "…". sheen's web title (`.t-large`) sets no ellipsis, clamp or word break for such a word,
+  so the title shrinks first and cuts at that floor. A screen reader hears the whole title as a header. A title whose
+  words all fit keeps its size and look at every text scale.
 - A tappable `SheenListRow` with a `SheenStatusPill` as `trailing` says the pill's label. The row keeps its trailing
   widget out of its node and built its words from the title, subtitle, value and struck value alone, so "On the way"
   at the end of a row's first line was never heard, nor a pill centred at the row's end. The pill's label now follows
   the value, joined by ", ", wherever the pill sits, right to left too. A `semanticLabel` of the row's own still wins,
   other trailing widgets add nothing, and a static row's pill speaks for itself as before.
+- `SheenFilterTag` had no semantics node of its own, so its label joined the nearest node above it: in a
+  `SheenTextField`'s trailing slot the field's ("Search\nToday"), under a search field the node of the block around
+  both. A screen reader never stopped on the tag. The tag is now a node that holds its label, with the remove button
+  as the one node inside it, so a screen reader hears the label, then the button as `removeLabel`, in either
+  direction. Without `onRemove` the button stays disabled and offers no tap. A `MergeSemantics` above the tag still
+  takes in both, as it takes in every node under it. The tag draws and lays out as before.
 - A `SheenGlass` of the prominent variant with a `style` of its own keeps that style's tint under Reduce Transparency
   or high contrast, where it drew the theme's accent. Only the red primary button passes one with another tint, so no
   other glass changes.
