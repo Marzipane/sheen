@@ -44,7 +44,8 @@ enum SheenSkeletonFit {
 /// and corners and waits to take its focus. A [SheenEmptyState] of either form draws its circle, or a bare glyph's
 /// room, as a round block and its title, message and action as blocks of their own size. A [SheenTextField] or a
 /// [SheenPasswordField] with its label inside the box ([SheenFieldLook.inset]) keeps its box, fill and ring, and draws
-/// its label, value and hint as blocks as wide as the box's text column.
+/// its label, value and hint as blocks as wide as the box's text column. In a [SheenPage]'s bar, which otherwise stays
+/// as it is, an empty [SheenPage.barTitle] or [SheenPage.barDetail] is a block at its line's height.
 ///
 /// The blocks pulse down to 55 % opacity and back every [SheenMotion.pulse] (1.4 seconds), and hold still with Reduce
 /// Motion.
