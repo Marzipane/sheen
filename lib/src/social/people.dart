@@ -84,13 +84,24 @@ class SheenPresenceAvatar extends StatelessWidget {
   }
 }
 
+/// The ring around each circle of a [SheenAvatarStack].
+const double _ring = 2;
+
+/// The ring around each circle of a stack of [SheenAvatarSize.xs] faces.
+const double _xsRing = 1.5;
+
+/// The count of a stack of [SheenAvatarSize.xs] faces: 8 points, where other sizes take 0.35 of theirs.
+const double _xsCount = 8;
+
 /// Two to four avatars overlapping, for a group chat or the people listening together.
 ///
 /// With [moreLabel], a stack of more than [max] people ends in a circle that counts the rest: six people with `max: 3`
 /// show two faces and "+4".
 ///
 /// A 2-point ring in the colour of the ground sets each circle apart from the one it covers: the fill of the
-/// [SheenCard] or [SheenListGroup] the stack sits in ([SheenGround]), else the page's background.
+/// [SheenCard] or [SheenListGroup] the stack sits in ([SheenGround]), else the page's background. A stack of
+/// [SheenAvatarSize.xs] faces, such as the people before a list row's second line, draws a 1.5-point ring and sets its
+/// count at 8 points.
 ///
 /// Inside a [SheenSkeletonScope] each face and the count are circles in the track colour, still ringed, and a screen
 /// reader hears nothing of the stack.
@@ -117,8 +128,8 @@ class SheenAvatarStack extends StatelessWidget {
   final double size;
 
   /// How far each circle covers the one before it, in points, at least 0 and less than [size]; 0.32 × [size] when
-  /// null. [SheenAvatarSize.smallOverlap] goes with [SheenAvatarSize.small]. Each later circle is drawn on top of the
-  /// one before.
+  /// null. [SheenAvatarSize.smallOverlap] goes with [SheenAvatarSize.small], and [SheenAvatarSize.xsOverlap] with
+  /// [SheenAvatarSize.xs]. Each later circle is drawn on top of the one before.
   final double? overlap;
 
   /// How many circles at most, the count included.
@@ -137,11 +148,12 @@ class SheenAvatarStack extends StatelessWidget {
     final shown = names.take(counts ? room - 1 : room).toList();
     final circles = shown.length + (counts ? 1 : 0);
     final step = overlap == null ? size * .68 : size - overlap!;
-    final fontSize = size * .35;
+    final xs = size == SheenAvatarSize.xs;
+    final fontSize = xs ? _xsCount : size * .35;
     Widget ringed(Widget child) => DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: SheenGround.of(context), width: 2),
+        border: Border.all(color: SheenGround.of(context), width: xs ? _xsRing : _ring),
       ),
       child: child,
     );

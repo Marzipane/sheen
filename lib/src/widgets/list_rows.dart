@@ -328,8 +328,8 @@ class SheenListRow extends StatelessWidget {
   final String? subtitle;
 
   /// A small widget at the start of the [subtitle]'s line, [SheenSpace.xs] before its text and centred on it, such
-  /// as the faces of the people the row names (a `SheenAvatarStack` of 18-point avatars). The subtitle then keeps to
-  /// one line and ends in an ellipsis. Screen readers skip it; say what it shows in the [subtitle] or the
+  /// as the faces of the people the row names (a `SheenAvatarStack` of [SheenAvatarSize.xs] faces). The subtitle then
+  /// keeps to one line and ends in an ellipsis. Screen readers skip it; say what it shows in the [subtitle] or the
   /// [semanticLabel].
   final Widget? subtitleLeading;
 

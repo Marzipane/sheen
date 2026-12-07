@@ -11,12 +11,23 @@ import 'package:sheen/sheen.dart';
 ///
 /// {@category Content}
 abstract final class SheenAvatarSize {
+  /// 18 pt: the smallest faces, such as one or two people before a list row's second line
+  /// ([SheenListRow.subtitleLeading]). An xs face sets its initials at 9 points, and an xs stack draws a 1.5-point
+  /// ring and an 8-point count.
+  static const double xs = 18;
+
+  /// 7 pt: how far each [xs] face covers the one before it in a stack.
+  static const double xsOverlap = 7;
+
   /// 30 pt: small faces, such as a stack of people in a card's row.
   static const double small = 30;
 
   /// 8 pt: how far each [small] face covers the one before it in a stack.
   static const double smallOverlap = 8;
 }
+
+/// The initials on a [SheenAvatarSize.xs] face: 9 points, half its height, where other sizes take 0.38 of theirs.
+const double _xsInitials = 9;
 
 /// A person's picture in a circle: the [image] when it loads, else their initials on a tint chosen by their [name]
 /// (always the same tint for the same name), else a person glyph.
@@ -70,7 +81,7 @@ class SheenAvatar extends StatelessWidget {
                 child: Text(
                   initials,
                   style: context.sheen.type.headline.copyWith(
-                    fontSize: size * .38,
+                    fontSize: size == SheenAvatarSize.xs ? _xsInitials : size * .38,
                     height: 1,
                     letterSpacing: 0,
                     color: const Color(0xFFFFFFFF),
