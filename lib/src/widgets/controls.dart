@@ -67,6 +67,7 @@ class SheenChip extends StatelessWidget {
   /// ```dart
   /// SheenBadge(
   ///   count: applied,
+  ///   tone: SheenTone.info,
   ///   child: SheenChip.iconOnly(icon: SheenIcons.sliders, semanticLabel: 'Filters', selected: false, onTap: open),
   /// )
   /// ```
