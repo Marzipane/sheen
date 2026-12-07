@@ -316,8 +316,11 @@ enum SheenTapTargetSize {
 /// points, and a 22-point round remove button at the end.
 ///
 /// Only the remove button acts. A screen reader hears the label, then the button as [removeLabel], such as "Remove
-/// this filter". [tapTargetSize] sets the button's tap area: by default it covers the button, the 2 points before it
-/// and the 4 after it, the tag's full height, so the tag lays out 30 high and a row of tags keeps its height.
+/// this filter": the tag is a semantics node of its own that holds the label, with the button as the one node inside
+/// it, so neither joins a search field, a text or a row beside or around the tag. A [MergeSemantics] above the tag
+/// still takes in both, as it takes in every node under it. [tapTargetSize] sets the button's tap area: by default it
+/// covers the button, the 2 points before it and the 4 after it, the tag's full height, so the tag lays out 30 high
+/// and a row of tags keeps its height.
 ///
 /// ```dart
 /// SheenFilterTag(label: 'Maria', removeLabel: 'Remove this filter', onRemove: () => drop(maria))
@@ -399,37 +402,42 @@ class SheenFilterTag extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: area.height),
-        child: Stack(
-          alignment: AlignmentDirectional.centerStart,
-          children: [
-            tag,
-            PositionedDirectional(
-              top: 0,
-              bottom: 0,
-              end: 0,
-              child: Opacity(
-                opacity: onRemove == null ? SheenOpacity.disabled : 1,
-                child: SheenPressable(
-                  key: const ValueKey('sheen-filter-tag-remove'),
-                  onTap: onRemove,
-                  semanticLabel: removeLabel,
-                  minSize: 0,
-                  child: SizedBox.fromSize(
-                    size: area,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(end: SheenSpace.xs),
-                        child: SizedBox.square(
-                          dimension: _tagRemove,
-                          child: Center(
-                            child: SheenIcon(
-                              SheenIcons.close,
-                              size: _tagGlyph,
-                              stroke: 2.4,
-                              color: t.colors.textSecondary,
+      // a node of its own, labelled by the label's text, with the button inside it: without it the label joins the
+      // nearest node above, such as a search field's, and a screen reader never stops on the tag
+      child: Semantics(
+        container: true,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: area.height),
+          child: Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [
+              tag,
+              PositionedDirectional(
+                top: 0,
+                bottom: 0,
+                end: 0,
+                child: Opacity(
+                  opacity: onRemove == null ? SheenOpacity.disabled : 1,
+                  child: SheenPressable(
+                    key: const ValueKey('sheen-filter-tag-remove'),
+                    onTap: onRemove,
+                    semanticLabel: removeLabel,
+                    minSize: 0,
+                    child: SizedBox.fromSize(
+                      size: area,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(end: SheenSpace.xs),
+                          child: SizedBox.square(
+                            dimension: _tagRemove,
+                            child: Center(
+                              child: SheenIcon(
+                                SheenIcons.close,
+                                size: _tagGlyph,
+                                stroke: 2.4,
+                                color: t.colors.textSecondary,
+                              ),
                             ),
                           ),
                         ),
@@ -438,8 +446,8 @@ class SheenFilterTag extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
