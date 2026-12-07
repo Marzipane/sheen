@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
@@ -7,6 +8,27 @@ import 'package:sheen/sheen.dart';
 /// The space between a bar title capsule that fills the bar ([SheenBarTitleFit.fill], [SheenBarTitleFit.fillToEnd])
 /// and the button places beside it.
 const double _barGap = 10;
+
+/// How far a [SheenPage] is pulled down past its top before it refreshes ([SheenPage.onRefresh]): the distance
+/// Flutter's Cupertino refresh control takes after iOS.
+const double _refreshPull = 100;
+
+/// The room a refreshing [SheenPage] holds open under its bar for the spinner: [SheenSpace.hit], with [SheenSpace.s]
+/// above and below.
+const double _refreshRoom = SheenSpace.hit + 2 * SheenSpace.s;
+
+/// The space between a [SheenPage]'s bottom bar and the bottom of the safe area.
+const double _barMargin = SheenSpace.l;
+
+/// The height a [SheenPage] keeps room for under its bottom bar at least: a [SheenActionBar]'s 72. A taller bar takes
+/// its own height.
+const double _barMinHeight = 72;
+
+/// The space between the end of a [SheenPage]'s content, scrolled to the end, and the top of its bottom bar.
+const double _barClear = SheenSpace.xxl;
+
+/// How far above its bottom bar a [SheenPage]'s bottom fade, and the bar space it gives its fields, reach.
+const double _barFade = SheenSpace.m;
 
 /// How a [SheenPage] sizes the capsule of its [SheenPage.barTitle].
 ///
@@ -69,6 +91,7 @@ class SheenPage extends StatefulWidget {
     this.onBack,
     this.backLabel,
     this.controller,
+    this.onRefresh,
   });
 
   /// The large title; without one the content starts at the top and no small title fades into the bar.
@@ -121,6 +144,20 @@ class SheenPage extends StatefulWidget {
   /// The scroll controller of the content.
   final ScrollController? controller;
 
+  /// Reloads what the page shows when a person pulls the page down past its top, as on iOS. Null, the default, offers
+  /// no pull.
+  ///
+  /// While the page is pulled, a [SheenSpinner] in the secondary text colour shows under the bar, in the gap the pull
+  /// opens, its arc growing with the pull. Pulled 100 points, the page calls [onRefresh] once and holds a room of 60
+  /// open under the bar, where the spinner turns until the future completes; then the spinner fades and the room
+  /// springs closed. With Reduce Motion the spinner still turns, and once it has faded the room closes in one step.
+  ///
+  /// The page pulls on every platform, and a short page or one with a [centered] block pulls too. A screen reader
+  /// gets a [SheenStrings.refresh] action that does the same, and hears [SheenStrings.refreshing] while the page
+  /// refreshes. Inside a [SheenSkeletonScope] the page does not refresh. An error the future throws is reported to
+  /// [FlutterError.onError]; handle it in the callback, such as with a [SheenToast].
+  final Future<void> Function()? onRefresh;
+
   /// How far below the top of the safe area the page's bar starts: its buttons and its title.
   static const double barTop = 7;
 
@@ -140,8 +177,14 @@ class _SheenPageState extends State<SheenPage> {
   /// The block above the large title ([SheenPage.aboveTitle]), measured to find where the large title starts.
   final GlobalKey _above = GlobalKey();
 
+  /// The pull to refresh, with [SheenPage.onRefresh].
+  final GlobalKey<_PullToRefreshState> _refresh = GlobalKey();
+
   ScrollController? _own;
   bool _collapsed = false;
+
+  /// The bottom bar's height as last laid out; null before its first layout.
+  double? _barHeight;
 
   ScrollController get _controller => widget.controller ?? (_own ??= ScrollController());
 
@@ -174,11 +217,22 @@ class _SheenPageState extends State<SheenPage> {
 
   void _onScroll() {
     final c = _controller;
-    // the large title starts under the block above it, if any
+    // the large title starts under the room a refresh holds open and the block above it, if any
+    final room = _refresh.currentState?._room ?? 0;
     final above = (_above.currentContext?.findRenderObject() as RenderBox?)?.size.height ?? 0;
-    final collapsed = c.hasClients && c.offset > above + _collapseAt;
+    final collapsed = c.hasClients && c.offset > room + above + _collapseAt;
     if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
   }
+
+  // the refresh room opened or closed without a scroll: place the small title again after layout
+  // the bottom bar laid out at a new height: the end space and the fade follow it
+  void _barLaidOut(double height) {
+    if (mounted && height != _barHeight) setState(() => _barHeight = height);
+  }
+
+  void _roomChanged() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _onScroll();
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +272,9 @@ class _SheenPageState extends State<SheenPage> {
     // bar, 52 around a centred one; fillToEnd gives the end's room back when no trailing control takes it
     final double room = fills ? SheenSpace.hit + _barGap : 52;
     final double endRoom = fills && w.barTitleFit == SheenBarTitleFit.fillToEnd && w.trailing == null ? 0 : room;
-    final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : 112);
+    // the bottom bar and the margin under it, 72 high at least, so that a taller bar keeps the last rows clear of it
+    final bar = _barMargin + math.max(_barMinHeight, _barHeight ?? 0);
+    final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : bar + _barClear);
     final items = <Widget>[
       if (w.aboveTitle case final above?)
         KeyedSubtree(
@@ -258,27 +314,50 @@ class _SheenPageState extends State<SheenPage> {
         ),
       ...w.children,
     ];
-    final list = switch (w.centered) {
-      null => ListView(controller: _controller, padding: EdgeInsets.fromLTRB(inset, top, inset, end), children: items),
-      // the block takes what the children leave of the viewport, at least its own height, and centres itself in it;
-      // the page's end space sits inside that room, so a short page does not scroll
-      final Widget block => CustomScrollView(
+    // the block takes what the children leave of the viewport, at least its own height, and centres itself in it;
+    // the page's end space sits inside that room, so a short page does not scroll
+    Widget fill(Widget block) => SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: inset),
+      sliver: SliverFillRemaining(
+        hasScrollBody: false,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: end),
+          child: Center(child: block),
+        ),
+      ),
+    );
+    final list = switch ((w.centered, w.onRefresh)) {
+      // a skeleton has nothing to refresh
+      (_, final refresh?) when SheenSkeletonScope.pulseOf(context) == null => Semantics(
+        container: true,
+        customSemanticsActions: {CustomSemanticsAction(label: strings.refresh): () => _refresh.currentState?._begin()},
+        child: CustomScrollView(
+          controller: _controller,
+          // a short page, the centered block and Android pull too
+          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          slivers: [
+            _PullToRefresh(key: _refresh, top: top, onRefresh: refresh, onRoom: _roomChanged),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(inset, 0, inset, w.centered == null ? end : 0),
+              sliver: SliverList(delegate: SliverChildListDelegate(items)),
+            ),
+            if (w.centered case final block?) fill(block),
+          ],
+        ),
+      ),
+      (null, _) => ListView(
+        controller: _controller,
+        padding: EdgeInsets.fromLTRB(inset, top, inset, end),
+        children: items,
+      ),
+      (final Widget block, _) => CustomScrollView(
         controller: _controller,
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(inset, top, inset, 0),
             sliver: SliverList(delegate: SliverChildListDelegate(items)),
           ),
-          SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: inset),
-            sliver: SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: end),
-                child: Center(child: block),
-              ),
-            ),
-          ),
+          fill(block),
         ],
       ),
     };
@@ -289,7 +368,7 @@ class _SheenPageState extends State<SheenPage> {
       child: Stack(
         children: [
           // the bottom bar floats over the list: a focused field scrolls clear of it
-          SheenBottomBarSpace(height: w.bottom == null ? 0 : SheenBottomBarSpace.bar, child: list),
+          SheenBottomBarSpace(height: w.bottom == null ? 0 : bar + _barFade, child: list),
           SheenScrollEdge.top(height: pad.top + 72),
           PositionedDirectional(
             top: pad.top + SheenPage.barTop,
@@ -350,12 +429,282 @@ class _SheenPageState extends State<SheenPage> {
           if (w.trailing != null)
             PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: keep(w.trailing!)),
           if (w.bottom != null) ...[
-            SheenScrollEdge.bottom(height: pad.bottom + 100),
-            PositionedDirectional(start: inset, end: inset, bottom: pad.bottom + 16, child: keep(w.bottom!)),
+            SheenScrollEdge.bottom(height: pad.bottom + bar + _barFade),
+            PositionedDirectional(
+              start: inset,
+              end: inset,
+              bottom: pad.bottom + _barMargin,
+              child: keep(_LaidOutHeight(onHeight: _barLaidOut, child: w.bottom!)),
+            ),
           ],
         ],
       ),
     );
+  }
+}
+
+/// Where a [SheenPage]'s pull to refresh stands.
+enum _Pull {
+  /// At rest, or pulled short of [_refreshPull].
+  idle,
+
+  /// [SheenPage.onRefresh] runs; the spinner turns in the room held open under the bar.
+  refreshing,
+
+  /// The future has completed: the spinner fades and the room closes, until the page is back at rest.
+  ending,
+}
+
+/// How a refreshing [SheenPage]'s room closes: in the scroll's spring, or in one step with Reduce Motion.
+enum _Close { spring, step }
+
+/// The top of a [SheenPage] that refreshes: the room under the bar, then the room a refresh holds open and the gap a
+/// pull opens, with the spinner in them.
+class _PullToRefresh extends StatefulWidget {
+  const _PullToRefresh({super.key, required this.top, required this.onRefresh, required this.onRoom});
+
+  /// The room under the bar, above the content.
+  final double top;
+
+  /// [SheenPage.onRefresh].
+  final Future<void> Function() onRefresh;
+
+  /// Called when the held room opens or closes.
+  final VoidCallback onRoom;
+
+  @override
+  State<_PullToRefresh> createState() => _PullToRefreshState();
+}
+
+class _PullToRefreshState extends State<_PullToRefresh> {
+  _Pull _pull = _Pull.idle;
+
+  /// The room held open under the bar: [_refreshRoom] while the page refreshes (and, with Reduce Motion, while its
+  /// spinner fades), 0 otherwise.
+  double _room = 0;
+
+  /// Starts a refresh without a pull: a screen reader's action.
+  void _begin() {
+    if (_pull != _Pull.idle) return;
+    setState(() {
+      _pull = _Pull.refreshing;
+      _room = _refreshRoom;
+    });
+    widget.onRoom();
+    _run();
+  }
+
+  /// Starts a refresh from a pull, while the page lays out: the room opens and the callback runs after this frame.
+  void _pulled() {
+    _pull = _Pull.refreshing;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _room = _refreshRoom);
+      widget.onRoom();
+      _run();
+    });
+  }
+
+  Future<void> _run() async {
+    try {
+      await widget.onRefresh();
+    } catch (error, stack) {
+      // the app handles its errors in the callback; one that comes through is reported, not swallowed
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'sheen',
+          context: ErrorDescription('while a SheenPage refreshed'),
+        ),
+      );
+    }
+    if (!mounted) return;
+    // the spinner fades; the room springs closed at once, or with Reduce Motion once the spinner has faded
+    final spring = !SheenMotion.reduced(context);
+    setState(() {
+      _pull = _Pull.ending;
+      if (spring) _room = 0;
+    });
+    if (spring) widget.onRoom();
+  }
+
+  /// The spinner has faded: with Reduce Motion, the room closes now.
+  void _faded() {
+    if (_pull != _Pull.ending || _room == 0) return;
+    setState(() => _room = 0);
+    widget.onRoom();
+  }
+
+  @override
+  Widget build(BuildContext context) => _RefreshSliver(
+    top: widget.top,
+    room: _room,
+    close: SheenMotion.reduced(context) ? _Close.step : _Close.spring,
+    child: LayoutBuilder(builder: _gap),
+  );
+
+  // the gap under the bar: the held room and the pull past it
+  Widget _gap(BuildContext context, BoxConstraints box) {
+    final gap = box.maxHeight;
+    final pulled = math.max(0.0, gap - _room);
+    if (_pull == _Pull.idle && pulled >= _refreshPull) {
+      _pulled();
+    } else if (_pull == _Pull.ending && _room == 0 && pulled == 0) {
+      _pull = _Pull.idle;
+    }
+    if (gap <= 0) return const SizedBox.shrink();
+    final t = context.sheen;
+    final progress = math.min(1.0, pulled / _refreshPull);
+    final ring = switch (_pull) {
+      // the arc grows with the pull up to the arc that turns; a pull is not announced
+      _Pull.idle => ExcludeSemantics(
+        child: Opacity(
+          opacity: progress,
+          child: SheenSpinner(value: progress * SheenSpinner.arc, color: t.colors.textSecondary),
+        ),
+      ),
+      _Pull.refreshing || _Pull.ending => AnimatedOpacity(
+        opacity: _pull == _Pull.ending ? 0 : 1,
+        duration: SheenMotion.reduced(context) ? SheenMotion.reducedFade : SheenMotion.fadeOut,
+        onEnd: _faded,
+        child: ExcludeSemantics(
+          excluding: _pull == _Pull.ending,
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            label: SheenStrings.of(context).refreshing,
+            child: SheenSpinner(color: t.colors.textSecondary),
+          ),
+        ),
+      ),
+    };
+    // the spinner in the middle of the gap while the gap is shorter than the room, then in the middle of the room,
+    // under the bar; it never draws over the content
+    return ClipRect(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          height: math.min(gap, _refreshRoom),
+          child: Center(child: ring),
+        ),
+      ),
+    );
+  }
+}
+
+class _RefreshSliver extends SingleChildRenderObjectWidget {
+  const _RefreshSliver({required this.top, required this.room, required this.close, required super.child});
+
+  final double top;
+  final double room;
+  final _Close close;
+
+  @override
+  _RenderRefreshSliver createRenderObject(BuildContext context) => _RenderRefreshSliver(top, room, close);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderRefreshSliver renderObject) => renderObject
+    ..top = top
+    ..room = room
+    ..close = close;
+}
+
+/// The first sliver of a [SheenPage] that refreshes. It takes the room under the bar and the room a refresh holds,
+/// and lays its child out in the gap under the bar: the held room and the distance the page is pulled past its top.
+class _RenderRefreshSliver extends RenderSliverSingleBoxAdapter {
+  _RenderRefreshSliver(this._top, this._room, this.close);
+
+  double _top;
+  set top(double value) {
+    if (value == _top) return;
+    _top = value;
+    markNeedsLayout();
+  }
+
+  double _room;
+  set room(double value) {
+    if (value == _room) return;
+    _room = value;
+    markNeedsLayout();
+  }
+
+  _Close close;
+
+  /// The room already taken into the scroll offset.
+  double _applied = 0;
+
+  @override
+  void performLayout() {
+    final c = constraints;
+    // pulled past the top: the overscroll before this first sliver
+    final pulled = math.max(0.0, -c.overlap);
+    if (_room != _applied) {
+      final change = _room - _applied;
+      _applied = _room;
+      final correction = change > 0
+          // opening: the content stays under the finger, or where it was scrolled; at rest at the top it moves down
+          // to show the spinner
+          ? (c.scrollOffset == 0 && pulled == 0 ? 0.0 : change)
+          : switch (close) {
+              // the content stays where it is, past the top, and the scroll springs it back
+              _Close.spring => change,
+              // the content moves up at once; when scrolled it stays where it is
+              _Close.step => -math.min(c.scrollOffset, -change),
+            };
+      if (correction != 0) {
+        geometry = SliverGeometry(scrollOffsetCorrection: correction);
+        return;
+      }
+    }
+    final extent = _top + _room;
+    child!.layout(BoxConstraints.tightFor(width: c.crossAxisExtent, height: _room + pulled), parentUsesSize: true);
+    final paintExtent = (extent + pulled - c.scrollOffset).clamp(0.0, c.remainingPaintExtent);
+    geometry = SliverGeometry(
+      scrollExtent: extent,
+      // from the top of the viewport, over the gap the pull opens
+      paintOrigin: -pulled,
+      paintExtent: paintExtent,
+      maxPaintExtent: extent + pulled,
+      layoutExtent: (extent - c.scrollOffset).clamp(0.0, paintExtent),
+    );
+    (child!.parentData! as SliverPhysicalParentData).paintOffset = Offset(0, childMainAxisPosition(child!));
+  }
+
+  @override
+  double childMainAxisPosition(RenderBox child) => _top - constraints.scrollOffset;
+}
+
+/// Tells [onHeight] its child's height after a frame in which the child laid out at a new height: a [SheenPage]'s
+/// bottom bar, which may grow at any time, such as when its label takes a second line.
+class _LaidOutHeight extends SingleChildRenderObjectWidget {
+  const _LaidOutHeight({required this.onHeight, required super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  _RenderLaidOutHeight createRenderObject(BuildContext context) => _RenderLaidOutHeight(onHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderLaidOutHeight renderObject) => renderObject.onHeight = onHeight;
+}
+
+class _RenderLaidOutHeight extends RenderProxyBox {
+  _RenderLaidOutHeight(this.onHeight);
+
+  ValueChanged<double> onHeight;
+
+  /// The height last told.
+  double? _told;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _told) return;
+    _told = height;
+    // a layout can't rebuild what it sits in: the page takes the height after this frame
+    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(height));
   }
 }
 
@@ -369,8 +718,9 @@ class SheenBottomBarSpace extends InheritedWidget {
   /// Says that a bar [height] points tall floats over the bottom of [child].
   const SheenBottomBarSpace({super.key, required this.height, required super.child});
 
-  /// The height a [SheenPage] bottom bar takes with its margin: a primary button and the space under it.
-  static const double bar = 100;
+  /// The height a [SheenPage] bottom bar up to 72 points high takes with its margins: 16 under it and 12 over it. A
+  /// page gives a taller bar its own height with the same margins.
+  static const double bar = _barMargin + _barMinHeight + _barFade;
 
   /// The covered height, from the bottom of the scroll view.
   final double height;
@@ -473,7 +823,7 @@ class SheenSectionNote extends StatelessWidget {
     final t = context.sheen;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 0),
-      // inside a SheenSkeletonScope, a block as wide as the note and as tall as its lines
+      // inside a SheenSkeletonScope, a block as wide as its column and as tall as its lines
       child: SheenSkeletonBlock(
         fit: SheenSkeletonFit.width,
         child: Text(text, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
