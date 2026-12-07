@@ -12,7 +12,7 @@ const _hold = Duration(seconds: 2);
 /// A step shorter than any hold, to stop just before one ends.
 const _tick = Duration(milliseconds: 1);
 
-/// The deal fill of sheen's web pages (`--sheen-deal-fill`), which `.o-danger-btn` fills with.
+/// The deal fill of sheen's web pages (`--sheen-deal-fill`) in light: the fill of a danger button.
 const _dealLight = Color(0xFFC62828);
 
 const _white = Color(0xFFFFFFFF);
