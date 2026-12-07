@@ -247,6 +247,8 @@ class SheenTileRow extends StatelessWidget {
 /// When the group is narrower than 18 times its text size (the largest text sizes, narrow phones), its rows with
 /// [SheenRowTrailingAlign.firstLine] move their values and trailing widgets under their text, all of them together.
 ///
+/// A row wrapped in a [SheenDisabled] dims the hairline above it with it.
+///
 /// ```dart
 /// SheenListGroup(children: [
 ///   SheenListRow(title: 'Notifications', icon: SheenIcons.bell, iconColor: SheenTint.red, onTap: openNotifications),
@@ -267,6 +269,7 @@ class SheenListGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sep = context.sheen.colors.separator;
+    final hairline = SizedBox(height: .5, child: ColoredBox(color: sep));
     // SheenCard picks the level's surface (the surface on the page, the muted surface flat inside a sheet)
     final card = SheenCard(
       color: color,
@@ -277,7 +280,9 @@ class SheenListGroup extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) SizedBox(height: .5, child: ColoredBox(color: sep)),
+            // a SheenDisabled row dims the hairline above it, its top border on sheen's web pages
+            if (i > 0)
+              children[i] is SheenDisabled ? Opacity(opacity: SheenOpacity.disabled, child: hairline) : hairline,
             children[i],
           ],
         ],

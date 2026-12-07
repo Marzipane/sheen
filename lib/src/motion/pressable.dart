@@ -3,13 +3,14 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/motion.dart';
 import '../foundation/space.dart';
+import '../widgets/disabled.dart';
 
 /// Press feedback for anything tappable: 120 ms down to 0.97, then back on the press spring, so a tap answers within
 /// the 100 ms people perceive as instant.
 ///
 /// With Reduce Motion it dims instead of scaling. The hit area is at least 44 × 44 pt (Apple's Human Interface
 /// Guidelines) even around a small glyph. It does not dim when disabled ([onTap] null): each widget draws its own
-/// disabled look.
+/// disabled look. Inside a [SheenDisabled] it is disabled whatever [onTap] says.
 ///
 /// ```dart
 /// SheenPressable(onTap: open, semanticLabel: 'Open', child: const SheenIcon(SheenIcons.chev))
@@ -63,13 +64,15 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
   bool _down = false;
   bool _reduced = false;
   bool _live = true;
+  bool _inDisabled = false;
 
-  bool get _enabled => widget.onTap != null || widget.onLongPress != null;
+  bool get _enabled => !_inDisabled && (widget.onTap != null || widget.onLongPress != null);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduced = SheenMotion.reduced(context);
+    _inDisabled = SheenDisabled.within(context);
   }
 
   // The recognizer cancels its tap while this subtree is being torn down; no lookups or setState after deactivate.
@@ -120,8 +123,8 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
         onTapDown: (_) => _press(true),
         onTapUp: (_) => _press(false),
         onTapCancel: () => _press(false),
-        onTap: widget.onTap,
-        onLongPress: widget.onLongPress,
+        onTap: _enabled ? widget.onTap : null,
+        onLongPress: _enabled ? widget.onLongPress : null,
         child: ConstrainedBox(
           constraints: BoxConstraints(minWidth: widget.minSize, minHeight: widget.minSize),
           child: Center(
