@@ -6,8 +6,40 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+/// How big a [SheenChip] is.
+///
+/// {@category Selection}
+enum SheenChipSize {
+  /// 36 high, 14 at the sides, a 14-point label.
+  regular,
+
+  /// 34 high (a capsule of radius 17), 13 at the sides, a 13.5-point label, as sheen's web small chips: for a row of
+  /// quick choices under a field or in a sheet.
+  small,
+}
+
+/// The height of a [SheenChipSize.regular] and of a [SheenChipSize.small] chip.
+const double _chipHeight = 36, _chipHeightSmall = 34;
+
+/// The room at each side of a regular and of a small chip's content.
+const double _chipSide = 14, _chipSideSmall = 13;
+
+/// The label size of a regular and of a small chip.
+const double _chipLabel = 14, _chipLabelSmall = 13.5;
+
+/// The size of a chip's leading glyph, and of the glyph of a [SheenChip.iconOnly] chip.
+const double _chipGlyph = 16;
+
+/// The room at each side of a [SheenChip.iconOnly] chip's glyph, at either size.
+const double _chipGlyphSide = 11;
+
 /// A filter or sort chip: a 36-point capsule. Selected, it is inverted (text-coloured fill); unselected, it is glass.
-/// It can lead with a glyph, end with one ([trailingIcon]) and show a menu chevron ([menu]).
+/// It can lead with a glyph, end with one ([trailingIcon]) and show a menu chevron ([menu]). [size]
+/// [SheenChipSize.small] makes it 34 high. [SheenChip.iconOnly] shows a glyph alone, such as a Filters button at the
+/// start of a row of chips.
+///
+/// With [onTap] null the chip is disabled: dimmed to [SheenOpacity.disabled], as [SheenPrimaryButton] is, and a screen
+/// reader hears it as disabled.
 ///
 /// Put chips in a [SheenChipRow], which scrolls sideways or, with [SheenChipLayout.wrap], wraps onto more lines.
 ///
@@ -23,19 +55,51 @@ class SheenChip extends StatelessWidget {
     this.menu = false,
     this.trailingIcon,
     this.count,
-  });
+    this.size = SheenChipSize.regular,
+  }) : _glyphOnly = false;
 
-  /// The label.
+  /// A chip that shows [icon] alone, 16 points with 11 at each side, such as a Filters button; a screen reader hears
+  /// [semanticLabel]. Selected, it inverts as a labelled chip does.
+  ///
+  /// It lays out at the size it draws, as [SheenIconButton] does, 38 wide and as high as its [size], so a [SheenBadge]
+  /// around it sits at its corner:
+  ///
+  /// ```dart
+  /// SheenBadge(
+  ///   count: applied,
+  ///   child: SheenChip.iconOnly(icon: SheenIcons.sliders, semanticLabel: 'Filters', selected: false, onTap: open),
+  /// )
+  /// ```
+  const SheenChip.iconOnly({
+    super.key,
+    required String this.icon,
+    required String semanticLabel,
+    required this.selected,
+    required this.onTap,
+    this.size = SheenChipSize.regular,
+  }) : label = semanticLabel,
+       menu = false,
+       trailingIcon = null,
+       count = null,
+       _glyphOnly = true;
+
+  /// The label. A [SheenChip.iconOnly] chip does not show it: it is what a screen reader says.
   final String label;
 
   /// Whether the chip is on.
   final bool selected;
 
-  /// Called on a tap.
+  /// Called on a tap; null disables the chip.
   final VoidCallback? onTap;
 
-  /// A glyph before the label ([SheenIcons]).
+  /// A glyph before the label ([SheenIcons]); the only content of a [SheenChip.iconOnly] chip.
   final String? icon;
+
+  /// [SheenChipSize.regular], the default, or [SheenChipSize.small].
+  final SheenChipSize size;
+
+  /// Whether the chip shows its [icon] alone ([SheenChip.iconOnly]).
+  final bool _glyphOnly;
 
   /// Ends with a chevron, for a chip that opens a menu.
   final bool menu;
@@ -52,19 +116,58 @@ class SheenChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final fg = selected ? t.colors.background : t.colors.text;
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+    final (height, side, labelSize) = switch (size) {
+      SheenChipSize.regular => (_chipHeight, _chipSide, _chipLabel),
+      SheenChipSize.small => (_chipHeightSmall, _chipSideSmall, _chipLabelSmall),
+    };
+    final content = _glyphOnly
+        ? Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _chipGlyphSide),
+            child: SheenIcon(icon!, size: _chipGlyph, stroke: 2, color: fg),
+          )
+        : _labelled(t, fg, side: side, labelSize: labelSize);
+    // the chip says its label (and count) once: the visible words stay out of its node
+    return Opacity(
+      opacity: onTap == null ? SheenOpacity.disabled : 1,
+      child: SheenPressable(
+        onTap: onTap,
+        selected: selected,
+        semanticLabel: [label, ?count].join(', '),
+        // a glyph alone lays out at the size it draws, as an icon button does, so a badge sits at its corner
+        minSize: _glyphOnly ? 0 : SheenSpace.hit,
+        child: ExcludeSemantics(
+          child: SizedBox(
+            key: const ValueKey('sheen-chip-face'),
+            height: height,
+            child: selected
+                ? DecoratedBox(
+                    decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
+                    child: Center(widthFactor: 1, child: content),
+                  )
+                : SheenGlass(child: Center(widthFactor: 1, child: content)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The label with its glyphs and count, [side] in from each end, the label at [labelSize].
+  Widget _labelled(SheenThemeData t, Color fg, {required double side, required double labelSize}) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: side),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[SheenIcon(icon!, size: 16, stroke: 2, color: fg), const SizedBox(width: 6)],
+          if (icon != null) ...[SheenIcon(icon!, size: _chipGlyph, stroke: 2, color: fg), const SizedBox(width: 6)],
           // a long label (a long translation, a narrow phone) ends in an ellipsis rather than overflowing the chip
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.type.sized(t.type.subhead, 14).copyWith(fontWeight: FontWeight.w600, color: fg, height: 1),
+              style: t.type
+                  .sized(t.type.subhead, labelSize)
+                  .copyWith(fontWeight: FontWeight.w600, color: fg, height: 1),
             ),
           ),
           if (count case final n?) ...[
@@ -87,23 +190,6 @@ class SheenChip extends StatelessWidget {
           ],
           if (menu) ...[const SizedBox(width: 6), SheenIcon(SheenIcons.chevronDown, size: 14, stroke: 2.4, color: fg)],
         ],
-      ),
-    );
-    // the chip says its label (and count) once: the visible words stay out of its node
-    return SheenPressable(
-      onTap: onTap,
-      selected: selected,
-      semanticLabel: [label, ?count].join(', '),
-      child: ExcludeSemantics(
-        child: SizedBox(
-          height: 36,
-          child: selected
-              ? DecoratedBox(
-                  decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
-                  child: Center(widthFactor: 1, child: content),
-                )
-              : SheenGlass(child: Center(widthFactor: 1, child: content)),
-        ),
       ),
     );
   }

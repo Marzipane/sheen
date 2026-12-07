@@ -78,7 +78,13 @@ class _SheenChipRowState extends State<SheenChipRow> {
     if (widget.layout == SheenChipLayout.wrap) {
       return Padding(
         padding: widget.padding,
-        child: Wrap(spacing: widget.spacing, runSpacing: widget.spacing, children: widget.children),
+        // centred on each line, so a chip that lays out at its drawn size (a glyph alone) lines up with the others
+        child: Wrap(
+          spacing: widget.spacing,
+          runSpacing: widget.spacing,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: widget.children,
+        ),
       );
     }
     // the scroll view reports its extents once laid out, then on every scroll
