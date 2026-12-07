@@ -62,7 +62,7 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 
 ## Buttons
 
-`SheenPrimaryButton` for the one main action, `SheenSecondaryButton` beside it, `SheenFloatingButton` over content, `SheenTextLink` for light actions, `SheenIconButton` and `SheenButtonGroup` on bars, `SheenButtonRow` for buttons side by side under a card. Icon-only buttons require a label for screen readers. `SheenDisabled` dims an action that can't be used for now, such as a list row while the app is offline, and takes its taps and focus away.
+`SheenPrimaryButton` for the one main action, `SheenSecondaryButton` beside it, `SheenFloatingButton` over content, `SheenTextLink` for light actions, `SheenIconButton` and `SheenButtonGroup` on bars, `SheenButtonRow` for buttons side by side under a card. Icon-only buttons require a label for screen readers. `SheenDisabled` dims an action that can't be used for now, such as a list row while the app is offline, and takes its taps and focus away. `SheenPrimaryButton.hold` acts only after the finger stays down for its `holdDuration`, for an action a stray tap must not start; `SheenPressable.holdDuration` gives any pressable the same wait before `onLongPress`.
 
 - [SheenButtonGroup](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroup-class.html): Related toolbar buttons sharing one glass capsule, such as Share and Save (Apple's guidelines: group related items).
 - [SheenButtonGroupItem](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroupItem-class.html): One button of a SheenButtonGroup.
@@ -138,7 +138,7 @@ Chips in a `SheenChipRow`, a `SheenSegmentedControl`, a `SheenDateRangePicker` (
 - [SheenSegmentOverflow](https://pub.dev/documentation/sheen/latest/sheen/SheenSegmentOverflow.html): What a SheenSegmentedControl does when a label does not fit its equal share of the track.
 - [SheenSegmentedControl](https://pub.dev/documentation/sheen/latest/sheen/SheenSegmentedControl-class.html): A segmented control on glass: 2 to 4 segments, the selected one on a lens that slides on the snappy spring.
 - [SheenSegmentedLook](https://pub.dev/documentation/sheen/latest/sheen/SheenSegmentedLook.html): How a SheenSegmentedControl draws its track and the chosen segment.
-- [SheenTapTargetSize](https://pub.dev/documentation/sheen/latest/sheen/SheenTapTargetSize.html): How big a small control's tap area is, such as the remove button of a SheenFilterTag or a SheenChip.iconOnly chip, in the manner of Flutter's MaterialTapTargetSize.
+- [SheenTapTargetSize](https://pub.dev/documentation/sheen/latest/sheen/SheenTapTargetSize.html): How big a small control's tap area is, such as the remove button of a SheenFilterTag, a SheenChip.iconOnly chip or a SheenCheckBox, in the manner of Flutter's MaterialTapTargetSize.
 - [showSheenChoiceSheet](https://pub.dev/documentation/sheen/latest/sheen/showSheenChoiceSheet.html): Opens a sheet with a SheenChoiceList and returns the picked value, or null when the sheet is closed.
 - [showSheenMenu](https://pub.dev/documentation/sheen/latest/sheen/showSheenMenu.html): Opens a glass pull-down menu next to an anchor and returns the chosen item's value, or null when it is dismissed (a tap outside, Escape, the back gesture).
 

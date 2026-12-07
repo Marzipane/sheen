@@ -1,3 +1,79 @@
+## 0.6.21
+
+Every new option below defaults to the look a widget had before. Changed lists five widgets that draw the shapes of
+their content inside a `SheenSkeletonScope`, where they drew their content or one slab: a loading page doesn't know
+its steps, code, words or title yet. Fixed lists the icon-only chip's tap box, a trailing pill that ran past a narrow
+row at the largest text, and docs that named page classes.
+
+- `SheenPrimaryButton.hold`: a primary button that calls `onHeld` only after the finger stays down on it for
+  `holdDuration`, for an action a stray tap must not start, such as an alarm. `holdDuration` is required and has no
+  default: the app passes its own time, longer than zero. `onHeld` fires once per hold. A release before the time, a
+  drag past the touch slop or a scroll that takes the pointer fires nothing, and a tap does nothing. While the finger
+  is down the button darkens under `SheenColors.pressedOverlay` and scales to 0.97 (with Reduce Motion it dims
+  instead), and it springs back when the hold fires. It draws no ring and no countdown. Every look of the default
+  constructor applies: both variants, both sizes, both label lines, `icon`, `subLabel` and `SheenTone.danger`'s deal
+  red. `onHeld` null dims the button to `SheenOpacity.disabled`, and `loading` ignores the hold. A screen reader gets
+  a long-press action that calls `onHeld` at once, with no tap action. The default constructor stays as it was, with
+  `onHeld` and `holdDuration` null.
+- `SheenPressable.holdDuration`: how long the finger must stay down before `onLongPress` is called. A screen reader
+  then gets the long-press action, and a tap action only with `onTap`. Null, the default, keeps Flutter's 500 ms
+  long press. `SheenPressable.longPressHint` names what the long press does: TalkBack reads it with its long-press
+  action ("Double-tap and hold to confirm"), and VoiceOver and the web, which have no long-press action, read it as
+  the hint after the label. Null, the default, keeps the platform's words.
+- `SheenStrings.holdHint` ("confirm"): what holding a `SheenPrimaryButton.hold` does, in words that follow
+  "Double-tap and hold to". Apps pass their own texts, Arabic included.
+- `SheenChip.capsuleOutset`: how far a `SheenChip.iconOnly` chip's box reaches past the capsule it draws (3 at the
+  sides and 4 above and below when padded, 5 for a small chip; none when shrink-wrapped; null for a labelled chip).
+  `SheenBadge` moves in by it.
+- The docs of `SheenActionBanner`'s capsule action and flat glyph point to `SheenBannerAlign.top`, which keeps the
+  glyph level with the title's first line and the capsule under the text. The centred glyph stays the default.
+
+### Changed
+
+- `SheenStepsLine` inside a `SheenSkeletonScope` draws the shape of its steps. In `SheenStepsLook.bars` each 3-high
+  bar is a square-ended block in the track colour, done and current bars too, and each label a block as wide as its
+  bar at the label's line height (11.5 points at a 1.5 line height, 12 under the bar), an empty label too. In
+  `SheenStepsLook.dots` each 20-point dot is a circle block with its check or number hidden, each joining line a
+  2-high block with 1-point ends, and each label a block of its own size. The line says nothing to a screen reader.
+  It drew its lit bars, checks and words before, and a page that wrapped it in one `SheenSkeletonBlock` got a slab.
+  `SheenSkeletonKeep` keeps the line as it is.
+- `SheenCodeField` inside a `SheenSkeletonScope` draws each box as a block in the track colour at the box's size and
+  place, with its 16-point corners and the 12 between boxes, its digit hidden. The field takes no focus, no taps and
+  no keyboard, says nothing, and its `autofocus` waits until the scope is gone. It drew its boxes, digits and focus
+  ring before and took the focus, and a block wrapped around it hid the boxes in one slab.
+- `SheenEmptyState` inside a `SheenSkeletonScope`, in either form: the circle (72, or 52 compact) or a bare glyph's
+  28-point room is a round block, and the title, the message and the action are blocks of their own size with 7-point
+  corners, the message one block over all its lines, as `SheenStatusHeader` draws its skeleton. It drew its circle
+  and words before. `SheenStatusHeader` and `SheenStatusScreen` stay as they are.
+- `SheenTextField` and `SheenPasswordField` with `SheenFieldLook.inset`, inside a `SheenSkeletonScope`, keep the box,
+  its fill and its 1-point ring. The label, the value and a `hint` are blocks as wide as the box's text column at
+  their lines' height (the 12.5-point label and the 17-point value at their 1.5 line height), a `leading` piece is a
+  block of its size, and a `trailing` button stays hidden in its room. The field takes no focus, no taps and says
+  nothing. The whole box was one block before. `SheenFieldLook.above` keeps its skeleton.
+- `SheenPage` inside a `SheenSkeletonScope`: an empty `barTitle` or `barDetail`, for a page that doesn't know them
+  yet, is a block in the bar's capsule, centred, as tall as the line it stands for (the 15-point semibold title and the
+  12-point detail at a 1.2 line height, or the 17-point title alone) and 9 widths of its figure zero wide for the
+  title, 6 for the detail. A line with words stays, and so does the rest of the bar. `SheenToolbarTitle` draws an
+  empty line so anywhere inside a scope. The capsule stayed empty before.
+
+No golden scene draws a `SheenSkeletonScope`, so none of these moves a golden.
+
+### Fixed
+
+- A `SheenListRow` with `SheenRowTrailingAlign.firstLine` in a narrow list overflowed its row when its trailing
+  widget was wider than the text column under the title, such as a medium `SheenStatusPill` at the largest text size
+  on a 375-point phone (a 265-point column). The trailing widget now takes at most the column's width, and a value
+  before it ellipsizes in the room left. A `SheenStatusPill` given less width than its label wraps the label over more
+  lines and grows taller, as the web pill's label wraps in a narrow column. Rows and pills that fit keep their look.
+- `SheenChip.iconOnly` lays out in a 44-point box (`SheenSpace.hit`) by default, as a labelled chip in the same row
+  does, and the whole box takes taps: 3 past each side of the capsule and 4 above and below it (5 for a small chip).
+  0.6.20 laid it out and took taps at the 38 x 36 it draws (38 x 34 small), under the 44 points the other chips take.
+  The drawn capsule stays 38 x 36, a chip row beside labelled chips keeps its height, and a `SheenBadge` around the
+  chip stays at the capsule's corner. `tapTargetSize: SheenTapTargetSize.shrinkWrap` keeps the drawn size as the box.
+- The docs of `SheenEmptyState`, `SheenStateGlyph.bare` and a toast's link action describe the look in sizes and
+  colours. They named the classes of one app's pages as sheen's web classes, and sheen's web components have none of
+  them. Nothing draws differently.
+
 ## 0.6.20
 
 Every new option below defaults to the look a widget had before. Changed lists one change to an existing widget, the
