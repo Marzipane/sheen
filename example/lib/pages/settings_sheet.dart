@@ -97,6 +97,7 @@ class _Settings extends StatelessWidget {
               ),
           ],
         ),
+        const SizedBox(height: SheenSpace.s),
         const SheenSectionNote('One accent recolours prominent glass, buttons, selection, switches and links.'),
       ],
     );

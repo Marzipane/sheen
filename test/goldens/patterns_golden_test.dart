@@ -55,6 +55,7 @@ void main() {
             actionLabel: 'Show',
             onAction: () {},
           ),
+          const SizedBox(height: SheenSpace.s),
           const SheenSectionNote('We hold the price for 15 minutes.'),
           const SizedBox(height: 12),
           const Wrap(

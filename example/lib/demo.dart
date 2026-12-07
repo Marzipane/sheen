@@ -14,7 +14,11 @@ class Demo extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [SheenSectionLabel(title), child, if (note != null) SheenSectionNote(note!)],
+      children: [
+        SheenSectionLabel(title),
+        child,
+        if (note != null) ...[const SizedBox(height: SheenSpace.s), SheenSectionNote(note!)],
+      ],
     ),
   );
 }
