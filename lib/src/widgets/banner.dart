@@ -320,6 +320,9 @@ const double _pillTint = .16;
 
 /// A small capsule that names a state, such as "Confirmed" or "Pending", in the colour of its [tone].
 ///
+/// The pill takes its label's width. Given less than that, such as under a list row's text at the largest text sizes,
+/// it wraps the label over more lines and grows taller.
+///
 /// {@category Feedback}
 class SheenStatusPill extends StatelessWidget {
   /// A pill showing [label].
@@ -355,11 +358,15 @@ class SheenStatusPill extends StatelessWidget {
           SheenIcon(icon!, size: 13, stroke: 2.4, color: color),
           const SizedBox(width: _pillGlyphGap),
         ],
-        Text(
-          label,
-          style: medium
-              ? t.type.footnote.copyWith(color: color, fontWeight: SheenWeight.bold, height: 1)
-              : t.type.caption.copyWith(color: color, fontWeight: FontWeight.w600),
+        // a pill given less width than its label, such as under a list row's text at the largest text sizes, wraps
+        // the label over more lines and grows taller, as the label of sheen's web pill wraps in a narrow column
+        Flexible(
+          child: Text(
+            label,
+            style: medium
+                ? t.type.footnote.copyWith(color: color, fontWeight: SheenWeight.bold, height: 1)
+                : t.type.caption.copyWith(color: color, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );
