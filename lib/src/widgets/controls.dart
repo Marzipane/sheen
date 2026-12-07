@@ -20,6 +20,21 @@ enum SheenChipSize {
   small,
 }
 
+/// How a [SheenChip] draws its capsule while it is off. On, a chip is inverted in either look: a [SheenColors.text]
+/// fill under a label in [SheenColors.background].
+///
+/// {@category Selection}
+enum SheenChipLook {
+  /// Glass with its soft shadow, for chips over the page, a map or a photo.
+  glass,
+
+  /// Flat on the tonal fill of sheen's web chips ([SheenColors.fillTonalOnMuted]: the text colour at 5 % in light,
+  /// white at 8 % in dark), with no glass and no shadow, the label in [SheenColors.text]. The fill is see-through, so
+  /// the chip shows the same on the page, on a card and in a sheet. For quick choices under a field or the options of
+  /// a filter.
+  tonal,
+}
+
 /// The height of a [SheenChipSize.regular] and of a [SheenChipSize.small] chip.
 const double _chipHeight = SheenControlSize.chip, _chipHeightSmall = SheenControlSize.chipSmall;
 
@@ -38,10 +53,10 @@ const double _chipGlyphGap = 6;
 /// The room at each side of a [SheenChip.iconOnly] chip's glyph, at either size.
 const double _chipGlyphSide = 11;
 
-/// A filter or sort chip: a 36-point capsule. Selected, it is inverted (text-coloured fill); unselected, it is glass.
-/// It can lead with a glyph, end with one ([trailingIcon]) and show a menu chevron ([menu]). [size]
-/// [SheenChipSize.small] makes it 34 high. [SheenChip.iconOnly] shows a glyph alone, such as a Filters button at the
-/// start of a row of chips.
+/// A filter or sort chip: a 36-point capsule. Selected, it is inverted (text-coloured fill); unselected, it is glass,
+/// or with [look] [SheenChipLook.tonal] flat on the tonal fill. It can lead with a glyph, end with one
+/// ([trailingIcon]) and show a menu chevron ([menu]). [size] [SheenChipSize.small] makes it 34 high.
+/// [SheenChip.iconOnly] shows a glyph alone, such as a Filters button at the start of a row of chips.
 ///
 /// With [onTap] null the chip is disabled: dimmed to [SheenOpacity.disabled], as [SheenPrimaryButton] is, and a screen
 /// reader hears it as disabled.
@@ -64,6 +79,7 @@ class SheenChip extends StatelessWidget {
     this.trailingIcon,
     this.count,
     this.size = SheenChipSize.regular,
+    this.look = SheenChipLook.glass,
     this.tapTargetSize = SheenTapTargetSize.padded,
   }) : _glyphOnly = false;
 
@@ -89,6 +105,7 @@ class SheenChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.size = SheenChipSize.regular,
+    this.look = SheenChipLook.glass,
     this.tapTargetSize = SheenTapTargetSize.shrinkWrap,
   }) : label = semanticLabel,
        menu = false,
@@ -110,6 +127,10 @@ class SheenChip extends StatelessWidget {
 
   /// [SheenChipSize.regular], the default, or [SheenChipSize.small].
   final SheenChipSize size;
+
+  /// How the capsule draws while the chip is off: [SheenChipLook.glass], the default, or flat on the tonal fill with
+  /// [SheenChipLook.tonal]. It never changes the chip's size or its selected look.
+  final SheenChipLook look;
 
   /// The chip's tap area, which never changes what it draws.
   ///
@@ -187,12 +208,17 @@ class SheenChip extends StatelessWidget {
               // in a grid cell the capsule takes the cell's width and centres its content
               width: cell ? double.infinity : null,
               height: height,
-              child: selected
-                  ? DecoratedBox(
-                      decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
-                      child: Center(widthFactor: 1, child: content),
-                    )
-                  : SheenGlass(child: Center(widthFactor: 1, child: content)),
+              child: switch ((selected, look)) {
+                (true, _) => DecoratedBox(
+                  decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
+                  child: Center(widthFactor: 1, child: content),
+                ),
+                (false, SheenChipLook.glass) => SheenGlass(child: Center(widthFactor: 1, child: content)),
+                (false, SheenChipLook.tonal) => DecoratedBox(
+                  decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonalOnMuted),
+                  child: Center(widthFactor: 1, child: content),
+                ),
+              },
             ),
           ),
         ),
@@ -290,8 +316,11 @@ enum SheenTapTargetSize {
 /// points, and a 22-point round remove button at the end.
 ///
 /// Only the remove button acts. A screen reader hears the label, then the button as [removeLabel], such as "Remove
-/// this filter". [tapTargetSize] sets the button's tap area: by default it covers the button, the 2 points before it
-/// and the 4 after it, the tag's full height, so the tag lays out 30 high and a row of tags keeps its height.
+/// this filter": the tag is a semantics node of its own that holds the label, with the button as the one node inside
+/// it, so neither joins a search field, a text or a row beside or around the tag. A [MergeSemantics] above the tag
+/// still takes in both, as it takes in every node under it. [tapTargetSize] sets the button's tap area: by default it
+/// covers the button, the 2 points before it and the 4 after it, the tag's full height, so the tag lays out 30 high
+/// and a row of tags keeps its height.
 ///
 /// ```dart
 /// SheenFilterTag(label: 'Maria', removeLabel: 'Remove this filter', onRemove: () => drop(maria))
@@ -373,37 +402,42 @@ class SheenFilterTag extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: area.height),
-        child: Stack(
-          alignment: AlignmentDirectional.centerStart,
-          children: [
-            tag,
-            PositionedDirectional(
-              top: 0,
-              bottom: 0,
-              end: 0,
-              child: Opacity(
-                opacity: onRemove == null ? SheenOpacity.disabled : 1,
-                child: SheenPressable(
-                  key: const ValueKey('sheen-filter-tag-remove'),
-                  onTap: onRemove,
-                  semanticLabel: removeLabel,
-                  minSize: 0,
-                  child: SizedBox.fromSize(
-                    size: area,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(end: SheenSpace.xs),
-                        child: SizedBox.square(
-                          dimension: _tagRemove,
-                          child: Center(
-                            child: SheenIcon(
-                              SheenIcons.close,
-                              size: _tagGlyph,
-                              stroke: 2.4,
-                              color: t.colors.textSecondary,
+      // a node of its own, labelled by the label's text, with the button inside it: without it the label joins the
+      // nearest node above, such as a search field's, and a screen reader never stops on the tag
+      child: Semantics(
+        container: true,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: area.height),
+          child: Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [
+              tag,
+              PositionedDirectional(
+                top: 0,
+                bottom: 0,
+                end: 0,
+                child: Opacity(
+                  opacity: onRemove == null ? SheenOpacity.disabled : 1,
+                  child: SheenPressable(
+                    key: const ValueKey('sheen-filter-tag-remove'),
+                    onTap: onRemove,
+                    semanticLabel: removeLabel,
+                    minSize: 0,
+                    child: SizedBox.fromSize(
+                      size: area,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(end: SheenSpace.xs),
+                          child: SizedBox.square(
+                            dimension: _tagRemove,
+                            child: Center(
+                              child: SheenIcon(
+                                SheenIcons.close,
+                                size: _tagGlyph,
+                                stroke: 2.4,
+                                color: t.colors.textSecondary,
+                              ),
                             ),
                           ),
                         ),
@@ -412,8 +446,8 @@ class SheenFilterTag extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

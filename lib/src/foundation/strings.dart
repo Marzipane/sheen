@@ -37,6 +37,8 @@ class SheenStrings with Diagnosticable {
     this.stepCurrent = 'current',
     this.stepUpcoming = 'upcoming',
     this.stepFailed = 'failed',
+    this.refresh = 'Refresh',
+    this.refreshing = 'Refreshing',
   });
 
   /// The button that dismisses a sheet or dialog without a change.
@@ -90,6 +92,12 @@ class SheenStrings with Diagnosticable {
   /// What a screen reader says after the label of a failed step of a [SheenTimeline].
   final String stepFailed;
 
+  /// The screen-reader action that refreshes a page a person can pull to refresh ([SheenPage.onRefresh]).
+  final String refresh;
+
+  /// What a screen reader hears while such a page refreshes.
+  final String refreshing;
+
   /// The nearest strings set on a [SheenScope], or the English defaults.
   static SheenStrings of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SheenStringsScope>()?.strings ?? const SheenStrings();
@@ -113,6 +121,8 @@ class SheenStrings with Diagnosticable {
     String? stepCurrent,
     String? stepUpcoming,
     String? stepFailed,
+    String? refresh,
+    String? refreshing,
   }) => SheenStrings(
     cancel: cancel ?? this.cancel,
     done: done ?? this.done,
@@ -131,6 +141,8 @@ class SheenStrings with Diagnosticable {
     stepCurrent: stepCurrent ?? this.stepCurrent,
     stepUpcoming: stepUpcoming ?? this.stepUpcoming,
     stepFailed: stepFailed ?? this.stepFailed,
+    refresh: refresh ?? this.refresh,
+    refreshing: refreshing ?? this.refreshing,
   );
 
   List<String> get _all => [
@@ -151,6 +163,8 @@ class SheenStrings with Diagnosticable {
     stepCurrent,
     stepUpcoming,
     stepFailed,
+    refresh,
+    refreshing,
   ];
 
   @override

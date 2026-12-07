@@ -26,7 +26,7 @@ enum SheenSkeletonFit {
 /// a [SheenPage]'s large title and subtitle becomes a block in the track colour as wide as its column and as tall as
 /// its line, with 7-point corners. So do a [SheenTextField]'s label over its box and its error, a [SheenStatRow]'s
 /// figures and a [SheenDayCalendar]'s weekday heads. A [SheenSectionNote] and a [SheenActionBanner]'s message become
-/// one block as wide as their text and as tall as all their lines.
+/// one block as wide as their column and as tall as all their lines.
 ///
 /// A [SheenStatusPill], a [SheenPrimaryButton], a [SheenSecondaryButton], a [SheenChip] of either size or with a glyph
 /// alone, the box of a [SheenTextField] or a [SheenPasswordField] of either look (an inset label inside it), each

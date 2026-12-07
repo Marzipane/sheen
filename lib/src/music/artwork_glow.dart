@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 import 'package:sheen/src/glass/color_matrix.dart';
+import 'package:sheen/src/glass/opaque.dart';
 
 /// The ground of a player or an album page: the cover, blurred and saturated into a soft glow, fading into the page's
 /// background, so the glass above takes the song's colours.
@@ -35,7 +36,7 @@ class SheenArtworkGlow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final dark = t.brightness == Brightness.dark;
-    final flat = t.reduceTransparency || (MediaQuery.maybeHighContrastOf(context) ?? false);
+    final flat = sheenGlassOpaque(context);
     final bg = t.colors.background;
     final Widget glow;
     if (image == null) {

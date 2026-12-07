@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
+
+import '../glass/opaque.dart';
 
 /// The bar's height when it shows a figure, or a [SheenPrimaryVariant.satin] action alone.
 const double _barHeight = 72;
@@ -13,6 +16,10 @@ const double _barStart = 22;
 /// The width a figure keeps beside a [SheenLabelLines.two] action: 7em of the 17-point text of the web's bar, whose
 /// text column keeps that much before its button moves to a line of its own.
 const double _figureMinWidth = 7 * 17;
+
+/// The space between the figure and a [SheenLabelLines.two] action that moved to a line of its own: the web bar's
+/// row gap.
+const double _wrapGap = SheenSpace.s;
 
 /// A bottom bar on glass with a figure and one prominent action: a total and Book, a count and Continue.
 ///
@@ -68,8 +75,12 @@ class SheenActionBar extends StatelessWidget {
 
   /// How many lines the action's label may take. [SheenLabelLines.one], the default, keeps it on one line.
   /// [SheenLabelLines.two] lets a long label, such as one set elsewhere, wrap to a second line: the button grows, and
-  /// the bar grows past its 72 with 10 above and below the button. Beside a figure the button leaves the figure at
-  /// least 119 (7em of the web bar's 17-point text) and its label wraps in what is left.
+  /// the bar grows past its 72 with 10 above and below the button.
+  ///
+  /// Beside a figure (or [leading]) the button stays on the figure's line while, with its label on one line, it
+  /// leaves the figure at least 119 (7em of the web bar's 17-point text). Otherwise it moves to a line of its own, 8
+  /// under the figure and at the bar's end, at its own width with its label on one line; a label wider than that
+  /// whole line wraps to two in it. The bar grows with the second line, as the web's bar wraps.
   final SheenLabelLines labelLines;
 
   @override
@@ -94,7 +105,7 @@ class SheenActionBar extends StatelessWidget {
         variant: variant,
         labelLines: labelLines,
       );
-      return SheenGlass(
+      return _OnGlass(
         shape: shape,
         child: switch (variant) {
           SheenPrimaryVariant.glass => Padding(
@@ -124,51 +135,49 @@ class SheenActionBar extends StatelessWidget {
       variant: variant,
       labelLines: labelLines,
     );
-    // the figure, or what [leading] puts in its place, and [action] at the end
-    Widget row(Widget action) => Row(
-      children: [
-        Expanded(
-          child:
-              leading ??
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // a new value rolls its digits; a long one scales down rather than lose its last digits
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: SheenRollingDigits(
-                      figure ?? '',
-                      style: t.type.sized(t.type.price, 18).copyWith(color: t.colors.text, height: 1.25),
-                    ),
-                  ),
-                  if (caption != null)
-                    Text(
-                      caption!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.25),
-                    ),
-                ],
+    // the figure, or what [leading] puts in its place
+    final text =
+        leading ??
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // a new value rolls its digits; a long one scales down rather than lose its last digits
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: SheenRollingDigits(
+                figure ?? '',
+                style: t.type.sized(t.type.price, 18).copyWith(color: t.colors.text, height: 1.25),
               ),
-        ),
-        const SizedBox(width: SheenControlSize.actionBarInset),
-        action,
-      ],
-    );
-    return SheenGlass(
+            ),
+            if (caption != null)
+              Text(
+                caption!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.25),
+              ),
+          ],
+        );
+    return _OnGlass(
       shape: shape,
       child: switch (labelLines) {
         SheenLabelLines.one => SizedBox(
           height: _barHeight,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(start: _barStart, end: SheenControlSize.actionBarInset),
-            child: row(button),
+            child: Row(
+              children: [
+                Expanded(child: text),
+                const SizedBox(width: SheenControlSize.actionBarInset),
+                button,
+              ],
+            ),
           ),
         ),
-        // the bar grows with a second line, 10 above and below the button as on the web; the button leaves the figure
-        // its 7em and wraps its label in the rest
+        // the bar grows with a second line, 10 above and below the button as on the web; the button keeps the
+        // figure's line while it leaves the figure its 7em, else it takes a line of its own under it
         SheenLabelLines.two => ConstrainedBox(
           constraints: const BoxConstraints(minHeight: _barHeight),
           child: Padding(
@@ -178,23 +187,117 @@ class SheenActionBar extends StatelessWidget {
               SheenControlSize.actionBarInset,
               SheenControlSize.actionBarInset,
             ),
-            child: LayoutBuilder(
-              // the row as high as its content, the figure and the button centred in it
-              builder: (context, box) => UnconstrainedBox(
-                constrainedAxis: Axis.horizontal,
-                child: row(
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: math.max(0, box.maxWidth - SheenControlSize.actionBarInset - _figureMinWidth),
-                    ),
-                    child: button,
-                  ),
-                ),
-              ),
-            ),
+            child: _TextAndAction(direction: Directionality.of(context), text: text, action: button),
           ),
         ),
       },
     );
   }
+}
+
+/// The bar's glass with its content drawn over it. [SheenGlass] paints its highlight and edge lines over its own
+/// child, and a bar that grows sets its figure under the highlight, which greys it; over the glass, the figure, the
+/// caption and the button keep their colours. The glass takes the content's size and draws as before, and the
+/// content is clipped to the bar's shape wherever the glass would clip it.
+class _OnGlass extends StatelessWidget {
+  const _OnGlass({required this.shape, required this.child});
+
+  final ShapeBorder shape;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    // the glass's shadow and, on opaque glass, the button's reach past the bar
+    clipBehavior: Clip.none,
+    children: [
+      Positioned.fill(
+        child: SheenGlass(shape: shape, child: const SizedBox.expand()),
+      ),
+      if (sheenGlassOpaque(context))
+        child
+      else
+        ClipPath(
+          clipper: ShapeBorderClipper(shape: shape, textDirection: Directionality.maybeOf(context)),
+          child: child,
+        ),
+    ],
+  );
+}
+
+/// A [SheenLabelLines.two] bar's figure and action, laid out as the web bar's flex wrap: on one line while the
+/// action, its label on one line, leaves the figure [_figureMinWidth]; else the action on a line of its own, 8 under
+/// the figure and at the end. Either way the content sits in the middle of the height it is given.
+class _TextAndAction extends MultiChildRenderObjectWidget {
+  _TextAndAction({required this.direction, required Widget text, required Widget action})
+    : super(children: [text, action]);
+
+  final TextDirection direction;
+
+  @override
+  _RenderTextAndAction createRenderObject(BuildContext context) => _RenderTextAndAction(direction);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTextAndAction renderObject) =>
+      renderObject.direction = direction;
+}
+
+class _TextAndActionData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderTextAndAction extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _TextAndActionData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _TextAndActionData> {
+  _RenderTextAndAction(this._direction);
+
+  TextDirection _direction;
+  set direction(TextDirection value) {
+    if (value == _direction) return;
+    _direction = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _TextAndActionData) child.parentData = _TextAndActionData();
+  }
+
+  @override
+  void performLayout() {
+    final text = firstChild!, action = lastChild!;
+    final width = constraints.maxWidth;
+    // the action at its own width: its label on one line while that fits the whole line
+    action.layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
+    final actionSize = action.size;
+    final beside = actionSize.width + SheenControlSize.actionBarInset + _figureMinWidth <= width;
+    text.layout(
+      BoxConstraints.tightFor(width: beside ? width - SheenControlSize.actionBarInset - actionSize.width : width),
+      parentUsesSize: true,
+    );
+    final textSize = text.size;
+    final content = beside
+        ? math.max(textSize.height, actionSize.height)
+        : textSize.height + _wrapGap + actionSize.height;
+    size = constraints.constrain(Size(width, content));
+    final top = (size.height - content) / 2;
+    // x of a child of [childWidth] at the start, or at the end, of the line
+    final ltr = _direction == TextDirection.ltr;
+    double startX(double childWidth) => ltr ? 0 : size.width - childWidth;
+    double endX(double childWidth) => ltr ? size.width - childWidth : 0;
+    (text.parentData! as _TextAndActionData).offset = Offset(
+      startX(textSize.width),
+      beside ? top + (content - textSize.height) / 2 : top,
+    );
+    (action.parentData! as _TextAndActionData).offset = Offset(
+      endX(actionSize.width),
+      beside ? top + (content - actionSize.height) / 2 : top + textSize.height + _wrapGap,
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

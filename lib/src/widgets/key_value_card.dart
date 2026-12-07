@@ -4,13 +4,29 @@ import 'package:sheen/sheen.dart';
 
 import '../travel/deal.dart';
 
+/// What a row of a [SheenKeyValueCard] is within the card, such as a line of a price breakdown or its total.
+///
+/// {@category Content}
+enum SheenKeyValueKind {
+  /// A row at the card's own size: the label in the secondary text colour, the value in the text colour.
+  regular,
+
+  /// The row that sums up the card, such as a receipt's total: the label and the value at 17 points, bold, both in
+  /// [SheenColors.text], in any [SheenKeyValueLook].
+  total,
+
+  /// A line that details the row above it, such as one of the extras a price includes: the label and the value at 13
+  /// points in [SheenColors.textSecondary], the label 14 in from the start. The value keeps the look's weight.
+  sub,
+}
+
 /// One row of a [SheenKeyValueCard].
 ///
 /// {@category Content}
 @immutable
 class SheenKeyValue {
   /// A row naming [label] with [value].
-  const SheenKeyValue(this.label, this.value, {this.onTap, this.was});
+  const SheenKeyValue(this.label, this.value, {this.onTap, this.was, this.kind = SheenKeyValueKind.regular, this.tone});
 
   /// What the row is, such as "Check-in".
   final String label;
@@ -23,6 +39,14 @@ class SheenKeyValue {
 
   /// On a deal, the usual value struck through under it, as a hotel room shows it ("AED 3,214.22").
   final String? was;
+
+  /// A regular row (the default), the card's [SheenKeyValueKind.total] or a [SheenKeyValueKind.sub] line under the
+  /// row above it.
+  final SheenKeyValueKind kind;
+
+  /// The value's colour, such as [SheenTone.success] for a discount ("−AED 20.00"). It wins over the colour of the
+  /// row's [kind] and of a link. Null, the default, keeps those colours. The label keeps its own colour.
+  final SheenTone? tone;
 }
 
 /// How a [SheenKeyValueCard] sets its rows.
@@ -36,12 +60,27 @@ enum SheenKeyValueLook {
   /// above and below), [SheenType.subhead]'s 15-point text with the values semibold, rows 11 above and below, and
   /// 1-point lines. For a short summary, such as the totals of a receipt.
   tight,
+
+  /// The price breakdown of sheen's web pages: the [tight] card with denser rows, 7 above and below their text at
+  /// 14.5 points. A row without `onTap` lays out at that height, under [SheenSpace.hit]; a row with one keeps a tap
+  /// area [SheenSpace.hit] high. With a [SheenKeyValueKind.total] row at the end, for the lines and the total of a
+  /// payment.
+  price,
 }
 
 /// The space above and below a [SheenKeyValueLook.tight] row's text.
 const double _tightRow = 11;
 
-/// The width of the line between [SheenKeyValueLook.tight] rows.
+/// The space above and below a [SheenKeyValueLook.price] row's text, and its text size.
+const double _priceRow = 7, _priceText = 14.5;
+
+/// The text size of a [SheenKeyValueKind.total] row.
+const double _totalText = 17;
+
+/// The text size of a [SheenKeyValueKind.sub] row, and how far in from the start its label sits.
+const double _subText = 13, _subIndent = SheenSpace.ml;
+
+/// The width of the line between [SheenKeyValueLook.tight] and [SheenKeyValueLook.price] rows.
 const double _tightLine = 1;
 
 /// The inset of a [SheenKeyValueLook.standard] card's rows: 16 at the sides, 4 above the first row's 10 and 6 under
@@ -60,7 +99,7 @@ const double _tightFooterGap = SheenSpace.s;
 ///
 /// An optional [header] (a photo, a title) sits on top, and an optional [footer] (a "See all" button) ends the card
 /// under the rows. Each row reads as "label, value". [look] [SheenKeyValueLook.tight] sets the rows as sheen's web
-/// pages do, with the values in bold.
+/// pages do, with the values in bold, and [SheenKeyValueLook.price] sets them as a price breakdown.
 ///
 /// ```dart
 /// SheenKeyValueCard(
@@ -69,6 +108,21 @@ const double _tightFooterGap = SheenSpace.s;
 ///     SheenKeyValue('Check-in', 'Mon 20 Oct, from 15:00'),
 ///   ],
 ///   footer: SheenSecondaryButton(label: 'See all', onPressed: showAll, expand: true),
+/// )
+/// ```
+///
+/// A price breakdown details a line with [SheenKeyValueKind.sub] rows, colours a discount with
+/// [SheenKeyValue.tone] and ends with a [SheenKeyValueKind.total]:
+///
+/// ```dart
+/// SheenKeyValueCard(
+///   look: SheenKeyValueLook.price,
+///   rows: const [
+///     SheenKeyValue('Extras', '40.00'),
+///     SheenKeyValue('Inside the oven', '25.00', kind: SheenKeyValueKind.sub),
+///     SheenKeyValue('Discount', '−20.00', tone: SheenTone.success),
+///     SheenKeyValue('Total', '230.00', kind: SheenKeyValueKind.total),
+///   ],
 /// )
 /// ```
 ///
@@ -91,34 +145,77 @@ class SheenKeyValueCard extends StatelessWidget {
 
   /// A widget that ends the card under the rows, inside the card's side insets, such as a [SheenSecondaryButton] with
   /// `expand` that opens the whole list. It sits 12 under the last row with 16 under it, or 8 under the last row with
-  /// 12 under it in a [SheenKeyValueLook.tight] card. It keeps its own width at the start of the line; a full-width
-  /// button fills the line. Null, the default, ends the card with its rows.
+  /// 12 under it in a [SheenKeyValueLook.tight] or [SheenKeyValueLook.price] card. It keeps its own width at the start
+  /// of the line; a full-width button fills the line. Null, the default, ends the card with its rows.
   final Widget? footer;
 
-  /// How the rows are set: [SheenKeyValueLook.standard] (the default) or [SheenKeyValueLook.tight].
+  /// How the rows are set: [SheenKeyValueLook.standard] (the default), [SheenKeyValueLook.tight] or
+  /// [SheenKeyValueLook.price].
   final SheenKeyValueLook look;
 
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    final tight = look == SheenKeyValueLook.tight;
+    // the price look is the tight card with denser rows
+    final tight = look != SheenKeyValueLook.standard;
     final inset = tight ? SheenCardInset.tight : _standardInset;
     final (footerGap, footerBottom) = tight ? (_tightFooterGap, inset.bottom) : (_footerGap, _footerBottom);
-    final style = tight ? t.type.subhead : t.type.sized(t.type.subhead, 14);
+    final (style, rowPad) = switch (look) {
+      SheenKeyValueLook.standard => (t.type.sized(t.type.subhead, 14), 10.0),
+      SheenKeyValueLook.tight => (t.type.subhead, _tightRow),
+      SheenKeyValueLook.price => (t.type.sized(t.type.subhead, _priceText), _priceRow),
+    };
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // inside a SheenSkeletonScope each label and value is a block of its own size, the value at the row's end; the
     // card then takes no taps and says nothing
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    // the size and weight of a row's label and value
+    TextStyle styleOf(SheenKeyValueKind kind) => switch (kind) {
+      SheenKeyValueKind.regular => style,
+      SheenKeyValueKind.total => t.type.sized(style, _totalText).copyWith(fontWeight: SheenWeight.bold),
+      SheenKeyValueKind.sub => t.type.sized(style, _subText),
+    };
+    Color labelColor(SheenKeyValueKind kind) => switch (kind) {
+      SheenKeyValueKind.total => t.colors.text,
+      SheenKeyValueKind.regular || SheenKeyValueKind.sub => t.colors.textSecondary,
+    };
+    // the tone wins, then a link's accent, then the colour of the row's kind
+    Color valueColor(SheenKeyValue r) =>
+        r.tone?.color(t.colors) ??
+        (r.onTap != null
+            ? t.colors.accentText
+            : switch (r.kind) {
+                SheenKeyValueKind.regular || SheenKeyValueKind.total => t.colors.text,
+                SheenKeyValueKind.sub => t.colors.textSecondary,
+              });
     Widget value(SheenKeyValue r) => Text(
       r.value,
       textDirection: sheenTextDirectionOf(r.value),
       textAlign: rtl ? TextAlign.left : TextAlign.right,
-      style: style.copyWith(
-        color: r.onTap == null ? t.colors.text : t.colors.accentText,
-        fontWeight: tight ? SheenWeight.semibold : null,
+      style: styleOf(r.kind).copyWith(
+        color: valueColor(r),
+        // a total keeps its bold
+        fontWeight: tight && r.kind != SheenKeyValueKind.total ? SheenWeight.semibold : null,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
+    Widget label(SheenKeyValue r) {
+      final block = SheenSkeletonBlock(
+        child: Text(
+          r.label,
+          textDirection: sheenTextDirectionOf(r.label),
+          style: styleOf(r.kind).copyWith(color: labelColor(r.kind)),
+        ),
+      );
+      return switch (r.kind) {
+        SheenKeyValueKind.sub => Padding(
+          padding: const EdgeInsetsDirectional.only(start: _subIndent),
+          child: block,
+        ),
+        SheenKeyValueKind.regular || SheenKeyValueKind.total => block,
+      };
+    }
+
     final card = SheenCard(
       radius: tight ? SheenRadius.card : 26,
       child: Column(
@@ -142,18 +239,14 @@ class SheenKeyValueCard extends StatelessWidget {
                       onTap: r.onTap,
                       pressedScale: 1,
                       semanticLabel: [r.label, r.value, ?r.was].join(', '),
+                      // a price row lays out at its text and room; a link keeps its tap area
+                      minSize: look == SheenKeyValueLook.price && r.onTap == null ? 0 : SheenSpace.hit,
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: tight ? _tightRow : 10),
+                        padding: EdgeInsets.symmetric(vertical: rowPad),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SheenSkeletonBlock(
-                              child: Text(
-                                r.label,
-                                textDirection: sheenTextDirectionOf(r.label),
-                                style: style.copyWith(color: t.colors.textSecondary),
-                              ),
-                            ),
+                            label(r),
                             const SizedBox(width: 12),
                             // a value reads in its own direction ("965 ft" in an Arabic app) and keeps to the far side
                             Expanded(

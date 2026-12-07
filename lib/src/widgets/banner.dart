@@ -55,16 +55,18 @@ enum SheenBannerAlign {
   center,
 }
 
-/// How a [SheenActionBanner] offers its action.
+/// How a [SheenActionBanner] or a [SheenToast] offers its action.
 ///
 /// {@category Feedback}
 enum SheenBannerAction {
-  /// A text link at the end of the banner: centred with a circled glyph, at the top with a flat one.
+  /// A text link at the end of the banner: centred with a circled glyph, at the top with a flat one. In a toast
+  /// ([SheenToast.show]'s `action`), a [SheenTextLink] with no fill in the accent text colour, where the capsule sits.
   link,
 
   /// A small tonal capsule under the text, at the start, [SheenSpace.s] below it: 40 high in a tap area of at least
   /// [SheenSpace.hit], as a toast's action. The glyph then centres on the text and the capsule, flat or circled. On a
   /// muted ground ([SheenBannerFill.muted], or a card in a sheet) the capsule takes [SheenColors.fillTonalOnMuted].
+  /// A toast's default.
   button,
 }
 
@@ -171,9 +173,9 @@ class SheenActionBanner extends StatelessWidget {
     final t = context.sheen;
     final color = tone.color(t.colors);
     // Inside a SheenSkeletonScope the banner keeps its card or note, as sheen's web loading pages do: the title is a
-    // block of its own size, the message one as wide as the text, the circle keeps its shape in the track colour, a
-    // flat glyph is hidden in its room, and the capsule action is a block of its size. The text link stays drawn. The
-    // banner takes no taps and says nothing.
+    // block of its own size, the message one as wide as its column, the circle keeps its shape in the track colour,
+    // a flat glyph is hidden in its room, and the capsule action is a block of its size. The text link stays drawn.
+    // The banner takes no taps and says nothing.
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     final glyph = switch (iconStyle) {
       SheenBannerIcon.circle => SheenSkeletonBlock(

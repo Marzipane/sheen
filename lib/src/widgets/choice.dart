@@ -46,6 +46,9 @@ Widget _check(SheenThemeData t) => SheenIcon(SheenIcons.check, size: 18, stroke:
 /// Unlike [SheenChoiceList] it neither scrolls nor filters: it is as tall as its rows, so a page's scroll holds it
 /// with the rest of the page. A screen reader hears a radio group: each row checked or not, one of a group.
 ///
+/// [color] sets the card's ground, such as [SheenColors.sheet] for a sort list that sits on a sheet's own ground with
+/// hairlines between its rows, as sheen's web filter sheets draw it.
+///
 /// ```dart
 /// SheenChoiceGroup<String>(
 ///   current: method,
@@ -60,7 +63,7 @@ Widget _check(SheenThemeData t) => SheenIcon(SheenIcons.check, size: 18, stroke:
 /// {@category Selection}
 class SheenChoiceGroup<T> extends StatelessWidget {
   /// A group of [choices] with [current] checked.
-  const SheenChoiceGroup({super.key, required this.choices, required this.onPick, this.current});
+  const SheenChoiceGroup({super.key, required this.choices, required this.onPick, this.current, this.color});
 
   /// The choices, in the order to show them.
   final List<SheenChoice<T>> choices;
@@ -70,6 +73,10 @@ class SheenChoiceGroup<T> extends StatelessWidget {
 
   /// Called with the tapped choice's value.
   final ValueChanged<T> onPick;
+
+  /// The group's ground, handed to its [SheenListGroup.color]. When null, the default, the group keeps the card's own:
+  /// [SheenColors.surface] on a page and [SheenColors.surfaceMuted] inside a sheet ([SheenNested]).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +90,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
         explicitChildNodes: true,
         role: SemanticsRole.radioGroup,
         child: SheenListGroup(
+          color: color,
           children: [
             for (final c in choices)
               // one node per row: its label, its tap and its radio state

@@ -73,7 +73,7 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 - [SheenFloatingButton](https://pub.dev/documentation/sheen/latest/sheen/SheenFloatingButton-class.html): A glass capsule that floats over content, such as a Map button over a list.
 - [SheenIconButton](https://pub.dev/documentation/sheen/latest/sheen/SheenIconButton-class.html): A 44-point glass circle with one glyph.
 - [SheenLabelLines](https://pub.dev/documentation/sheen/latest/sheen/SheenLabelLines.html): How many lines the label of a SheenPrimaryButton or SheenSecondaryButton may take.
-- [SheenPrimaryButton](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryButton-class.html): The one prominent action of a view: a capsule of accent-tinted glass with a SheenColors.onAccent label.
+- [SheenPrimaryButton](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryButton-class.html): The one prominent action of a view: a capsule of accent-tinted glass with a SheenColors.onAccent label. With tone SheenTone.danger it is red, for an action that can't be undone.
 - [SheenPrimaryVariant](https://pub.dev/documentation/sheen/latest/sheen/SheenPrimaryVariant.html): The two looks of a SheenPrimaryButton, and of SheenActionBar's button.
 - [SheenSecondaryButton](https://pub.dev/documentation/sheen/latest/sheen/SheenSecondaryButton-class.html): A second choice next to a primary action: a tonal capsule (SheenColors.surfaceMuted in light, white 8 % in dark), 48 points high, taller at large text sizes.
 - [SheenTextLink](https://pub.dev/documentation/sheen/latest/sheen/SheenTextLink-class.html): Accent-coloured text for a light action, such as "See all 9".
@@ -118,8 +118,9 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 
 Chips in a `SheenChipRow`, a `SheenSegmentedControl`, a `SheenDateRangePicker` (any first day of the week), a `SheenRangeHistogram`, choice lists and sheets, a `SheenPullDownLink` and a glass menu (`showSheenMenu`).
 
-- [SheenChip](https://pub.dev/documentation/sheen/latest/sheen/SheenChip-class.html): A filter or sort chip: a 36-point capsule. Selected, it is inverted (text-coloured fill); unselected, it is glass. It can lead with a glyph, end with one (trailingIcon) and show a menu chevron (menu). size SheenChipSize.small makes it 34 high. SheenChip.iconOnly shows a glyph alone, such as a Filters button at the start of a row of chips.
+- [SheenChip](https://pub.dev/documentation/sheen/latest/sheen/SheenChip-class.html): A filter or sort chip: a 36-point capsule. Selected, it is inverted (text-coloured fill); unselected, it is glass, or with look SheenChipLook.tonal flat on the tonal fill. It can lead with a glyph, end with one (trailingIcon) and show a menu chevron (menu). size SheenChipSize.small makes it 34 high. SheenChip.iconOnly shows a glyph alone, such as a Filters button at the start of a row of chips.
 - [SheenChipLayout](https://pub.dev/documentation/sheen/latest/sheen/SheenChipLayout.html): How a SheenChipRow lays out chips that do not fit its width.
+- [SheenChipLook](https://pub.dev/documentation/sheen/latest/sheen/SheenChipLook.html): How a SheenChip draws its capsule while it is off. On, a chip is inverted in either look: a SheenColors.text fill under a label in SheenColors.background.
 - [SheenChipRow](https://pub.dev/documentation/sheen/latest/sheen/SheenChipRow-class.html): A row of chips that scrolls sideways and never wraps, its edges fading into the page only where more chips wait; with layout SheenChipLayout.wrap the chips wrap onto more lines instead, and with SheenChipLayout.grid they fill a grid of equal cells.
 - [SheenChipSize](https://pub.dev/documentation/sheen/latest/sheen/SheenChipSize.html): How big a SheenChip is.
 - [SheenChoice](https://pub.dev/documentation/sheen/latest/sheen/SheenChoice-class.html): One choice of a SheenChoiceList or a SheenChoiceGroup: its value, how it reads, a short tag before it (a currency's code) and an icon.
@@ -171,7 +172,7 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenAlert](https://pub.dev/documentation/sheen/latest/sheen/SheenAlert-class.html): The alert that showSheenAlert shows, for apps that present it themselves.
 - [SheenBadge](https://pub.dev/documentation/sheen/latest/sheen/SheenBadge-class.html): A count or a dot at the top-end corner of child: unread messages, items in a cart, filters that are on.
 - [SheenBadgePlacement](https://pub.dev/documentation/sheen/latest/sheen/SheenBadgePlacement.html): Where a SheenBadge dot sits on its child.
-- [SheenBannerAction](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerAction.html): How a SheenActionBanner offers its action.
+- [SheenBannerAction](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerAction.html): How a SheenActionBanner or a SheenToast offers its action.
 - [SheenBannerAlign](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerAlign.html): How a SheenActionBanner lines its glyph and its action link up with the text.
 - [SheenBannerFill](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerFill.html): How a SheenActionBanner fills its card.
 - [SheenBannerIcon](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerIcon.html): How a SheenActionBanner draws its glyph.
@@ -188,6 +189,7 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenSkeletonKeep](https://pub.dev/documentation/sheen/latest/sheen/SheenSkeletonKeep-class.html): Keeps its child as it is inside a SheenSkeletonScope, such as the tabs over a list that loads.
 - [SheenSkeletonScope](https://pub.dev/documentation/sheen/latest/sheen/SheenSkeletonScope-class.html): Turns the sheen widgets under it into a skeleton of themselves while their content loads: build the page you will show, with placeholder content, inside the scope.
 - [SheenSpinner](https://pub.dev/documentation/sheen/latest/sheen/SheenSpinner-class.html): A ring spinner: a faint track with a bright quarter that turns. Like the system spinner it keeps turning with Reduce Motion, since the turning is the message.
+- [SheenStateGlyph](https://pub.dev/documentation/sheen/latest/sheen/SheenStateGlyph.html): How a SheenEmptyState draws its glyph.
 - [SheenStatusHeader](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusHeader-class.html): The glyph, title and message that explain a state, as a block in the flow of a page: a request sent, a job finished, an account closed.
 - [SheenStatusHero](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusHero.html): How a SheenStatusScreen or a SheenStatusHeader draws its glyph, and spaces the title and message under it.
 - [SheenStatusNotice](https://pub.dev/documentation/sheen/latest/sheen/SheenStatusNotice-class.html): A notice in a glass row with a glyph, such as "Payments are temporarily unavailable", with an optional action.
@@ -204,7 +206,7 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 
 ## Content
 
-Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a card swiper, a photo pager, avatars, star ratings and score bars.
+Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a card swiper, a photo pager, a photo grid, avatars, star ratings and score bars.
 
 - [SheenAccordion](https://pub.dev/documentation/sheen/latest/sheen/SheenAccordion-class.html): A question that opens to its answer: a card with the title and a chevron; a tap reveals child below.
 - [SheenAvatar](https://pub.dev/documentation/sheen/latest/sheen/SheenAvatar-class.html): A person's picture in a circle: the image when it loads, else their initials on a tint chosen by their name (always the same tint for the same name), else a person glyph.
@@ -215,12 +217,16 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenImagePlaceholder](https://pub.dev/documentation/sheen/latest/sheen/SheenImagePlaceholder-class.html): A stand-in for a missing photo: a soft gradient with a glyph and an optional label.
 - [SheenKeyValue](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValue-class.html): One row of a SheenKeyValueCard.
 - [SheenKeyValueCard](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueCard-class.html): A card of label and value rows with hairlines between them, such as a booking's details or a receipt.
+- [SheenKeyValueKind](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueKind.html): What a row of a SheenKeyValueCard is within the card, such as a line of a price breakdown or its total.
 - [SheenKeyValueLook](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueLook.html): How a SheenKeyValueCard sets its rows.
 - [SheenListGroup](https://pub.dev/documentation/sheen/latest/sheen/SheenListGroup-class.html): Inset grouped rows, as in iOS Settings: one rounded group with hairline separators between the rows.
 - [SheenListRow](https://pub.dev/documentation/sheen/latest/sheen/SheenListRow-class.html): One row of a SheenListGroup: an optional 30-point glyph tile in iconColor or a leading widget in its place, the title with an optional subtitle and an optional below widget under it, an optional value, then trailing (a switch) or, for a tappable row, a chevron that mirrors in right-to-left text. At least 50 points high, or 52 with density SheenRowDensity.medium or SheenRowDensity.comfortable, which gives the parts the room of sheen's web list rows. With trailingAlign SheenRowTrailingAlign.firstLine the value or trailing widget ends the title's line instead.
 - [SheenPagerDots](https://pub.dev/documentation/sheen/latest/sheen/SheenPagerDots-class.html): Page dots over a photo: 6-point dots at half white, the current one a 16-point white pill. At most five dots show; with more pages the window follows the current page.
+- [SheenPhotoAddThumbnail](https://pub.dev/documentation/sheen/latest/sheen/SheenPhotoAddThumbnail-class.html): The tile that adds a photo to a SheenPhotoGrid: the tonal fill (SheenColors.fillTonalOnMuted) with 14-point corners and a 25-point icon in SheenColors.accentText in its middle. It fills the box it is given.
 - [SheenPhotoCard](https://pub.dev/documentation/sheen/latest/sheen/SheenPhotoCard-class.html): A photo with a caption at its foot, such as a room or a service at the top of a detail page.
+- [SheenPhotoGrid](https://pub.dev/documentation/sheen/latest/sheen/SheenPhotoGrid-class.html): Photos in three equal square columns, 8 apart across and down, such as the photos taken before a job with a tile that adds one at the end. Give it SheenPhotoThumbnails and an optional SheenPhotoAddThumbnail; each fills its square cell, from the start of the line, the right in right-to-left text. The grid takes the width it is given and is as tall as its rows; a page's scroll holds it.
 - [SheenPhotoPager](https://pub.dev/documentation/sheen/latest/sheen/SheenPhotoPager-class.html): Swipeable photos with page dots at the bottom (dots only when there is more than one photo).
+- [SheenPhotoThumbnail](https://pub.dev/documentation/sheen/latest/sheen/SheenPhotoThumbnail-class.html): A photo in a SheenPhotoGrid: image covers the tile, clipped to 14-point corners, with an optional caption chip 6 in from its start and its foot, 10.5-point bold white text on black at 45 %, 2 above and below it and 6 at its sides. A long caption ends in an ellipsis.
 - [SheenRowDensity](https://pub.dev/documentation/sheen/latest/sheen/SheenRowDensity.html): How much room a SheenListRow gives its parts.
 - [SheenRowTrailingAlign](https://pub.dev/documentation/sheen/latest/sheen/SheenRowTrailingAlign.html): Where a SheenListRow puts its SheenListRow.value and SheenListRow.trailing widget.
 - [SheenSaveButton](https://pub.dev/documentation/sheen/latest/sheen/SheenSaveButton-class.html): A save (heart) button for photos: a clear glass circle with a white heart, filled once saved; size points across with a 44-point hit area. Off a photo (onPhoto false) the heart takes the text colour.

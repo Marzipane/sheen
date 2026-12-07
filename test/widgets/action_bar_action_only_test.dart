@@ -20,7 +20,14 @@ void main() {
     final bar = t.getRect(find.byType(SheenActionBar));
     final button = t.getRect(find.byType(SheenPrimaryButton));
     expect(button.width, greaterThan(bar.width * .9));
-    expect(find.ancestor(of: find.byType(SheenPrimaryButton), matching: find.byType(SheenGlass)), findsOneWidget);
+    // the action sits on the bar's one glass, which spans the bar (the button draws over it, above its highlight)
+    final glass = find.descendant(
+      of: find.byType(SheenActionBar),
+      matching: find.byWidgetPredicate((w) => w is SheenGlass && w.variant == SheenGlassVariant.regular),
+    );
+    expect(glass, findsOneWidget);
+    expect(t.getRect(glass), bar);
+    expect(t.getRect(glass).contains(button.center), isTrue);
 
     await t.tap(find.text('Continue'));
     expect(taps, 1);

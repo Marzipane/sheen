@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../foundation/glass_style.dart';
 import '../foundation/theme.dart';
 import 'color_matrix.dart';
+import 'opaque.dart';
 import 'painters.dart';
 
 /// A frosted-glass surface, drawn in Flutter with no platform views and no shaders.
@@ -60,12 +61,13 @@ class SheenGlass extends StatelessWidget {
     final theme = context.sheen;
     final dir = Directionality.maybeOf(context);
     final g = style ?? theme.glass.of(variant);
-    final opaque = theme.reduceTransparency || (MediaQuery.maybeHighContrastOf(context) ?? false);
+    final opaque = sheenGlassOpaque(context);
     final content = padding == null ? child : Padding(padding: padding!, child: child);
 
     if (opaque) {
       final solid = switch (variant) {
-        SheenGlassVariant.prominent => theme.colors.accent,
+        // a recipe of its own keeps its tint, such as a red primary button's
+        SheenGlassVariant.prominent => style?.tint ?? theme.colors.accent,
         _ => theme.isDark ? theme.colors.surfaceMuted : theme.colors.surface,
       };
       final s = shape;

@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import 'zero_advance.dart';
+
 /// The side of a [SheenStatusHero.tile].
 const double _tileSize = 96;
 
@@ -200,7 +202,7 @@ class SheenStatusHeader extends StatelessWidget {
           if (message case final message?) ...[
             SizedBox(height: toMessage),
             ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: _messageMaxZeros * _zeroAdvance(context, messageStyle)),
+              constraints: BoxConstraints(maxWidth: _messageMaxZeros * sheenZeroAdvance(context, messageStyle)),
               child: SheenSkeletonBlock(
                 child: Text(message, textAlign: TextAlign.center, style: messageStyle),
               ),
@@ -210,18 +212,6 @@ class SheenStatusHeader extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The advance of the figure zero in [style] as a [Text] here sets it, at the ambient text size: CSS's `ch` unit.
-double _zeroAdvance(BuildContext context, TextStyle style) {
-  final painter = TextPainter(
-    text: TextSpan(text: '0', style: DefaultTextStyle.of(context).style.merge(style).copyWith(letterSpacing: 0)),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final advance = painter.width;
-  painter.dispose();
-  return advance;
 }
 
 /// The space between a [SheenStatusScreen]'s message and its details, unless [SheenStatusScreen.detailsGap] says.

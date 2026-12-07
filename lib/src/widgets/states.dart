@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import 'zero_advance.dart';
+
 /// A placeholder block for content that is loading, swept by a soft highlight every 1.2 seconds; still with Reduce
 /// Motion. Without a [width] it fills the width it is given.
 ///
@@ -90,12 +92,51 @@ const double _actionWidth = 280;
 /// How much of its tone a toned empty state's circle lays down: 14 % for success and danger, 16 % for warning.
 const double _discTint = .14, _discTintWarning = .16;
 
+/// The side of an empty state's circle, in the full form and the compact one.
+const double _circle = 72, _circleCompact = 52;
+
+/// The size of the glyph in an empty state's circle: the large glyph of the web state block (`.lg`) in the full form.
+const double _glyph = 25, _glyphCompact = 24;
+
+/// The space between an empty state's circle and its title: the web state block's gap and the circle's margin.
+const double _toTitle = SheenSpace.l, _toTitleCompact = 6;
+
+/// The space between an empty state's title and its message: the web state block's gap in the full form.
+const double _toMessage = 10, _toMessageCompact = 6;
+
+/// The widest the message of a full empty state sets, in advances of its figure zero: the web state block's `34ch`.
+const int _messageMaxZeros = 34;
+
+/// The size of a [SheenStateGlyph.bare] glyph: the glyph of sheen's web filter messages (`.k-fmsg`).
+const double _bareGlyph = 28;
+
+/// The space between a [SheenStateGlyph.bare] glyph and the title: the web filter message's gap.
+const double _bareToTitle = SheenSpace.s;
+
+/// How a [SheenEmptyState] draws its glyph.
+///
+/// {@category Feedback}
+enum SheenStateGlyph {
+  /// In a circle, glass or flat in the state's tone: 72 points across in the full form, 52 in the compact one.
+  disc,
+
+  /// The glyph alone, 28 points, with no circle, as sheen's web filter messages draw it (`.k-fmsg`), such as a
+  /// message in a card in place of a list: in the tone's colour, or the tertiary text colour with no tone, and 8
+  /// above the title in either form.
+  bare,
+}
+
 /// An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional [action].
 /// [compact] is the small form for sheets and side panes.
 ///
+/// The full form is the state block of sheen's web pages (`.o-state`): a 25-point glyph in a 72-point circle, the title
+/// in [SheenType.title] 16 under it, and the message in [SheenType.subhead] 10 under the title, at most 34 widths of
+/// its figure zero across (CSS's `34ch`), so the cap follows the font and the text size.
+///
 /// With a [tone] the circle is flat instead of glass, and the glyph takes the tone's colour: [SheenTone.info] and
 /// [SheenTone.neutral] on the tonal fill ([SheenColors.fillTonalOnMuted]), the other tones on their own colour at
-/// 14 % (16 % for [SheenTone.warning]), such as a load error in [SheenTone.danger].
+/// 14 % (16 % for [SheenTone.warning]), such as a load error in [SheenTone.danger]. [SheenStateGlyph.bare] draws the
+/// glyph with no circle at all.
 /// ```dart
 /// const SheenEmptyState(icon: SheenIcons.search, title: 'No results', message: 'Try fewer filters.')
 /// ```
@@ -110,6 +151,7 @@ class SheenEmptyState extends StatelessWidget {
     this.compact = false,
     this.action,
     this.tone,
+    this.glyph = SheenStateGlyph.disc,
   });
 
   /// The glyph ([SheenIcons]).
@@ -129,27 +171,35 @@ class SheenEmptyState extends StatelessWidget {
   final Widget? action;
 
   /// What the state means, which draws its circle flat and colours the glyph: the accent for [SheenTone.info], red
-  /// for [SheenTone.danger]. Null keeps the glass circle and the secondary text colour.
+  /// for [SheenTone.danger]. Null keeps the glass circle and the secondary text colour, or the tertiary text colour
+  /// of a [SheenStateGlyph.bare] glyph.
   final SheenTone? tone;
+
+  /// How the glyph is drawn: in a circle ([SheenStateGlyph.disc], the default) or alone ([SheenStateGlyph.bare]).
+  final SheenStateGlyph glyph;
 
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    final circle = compact ? 52.0 : 72.0;
+    final circle = compact ? _circleCompact : _circle;
     final tone = this.tone;
-    Widget glyph(Color color) => SizedBox.square(
+    Widget inCircle(Color color) => SizedBox.square(
       dimension: circle,
       child: Center(
-        child: SheenIcon(icon, size: compact ? 24 : 32, stroke: 2, color: color),
+        child: SheenIcon(icon, size: compact ? _glyphCompact : _glyph, stroke: 2, color: color),
       ),
     );
+    final messageStyle = (compact ? t.type.footnote : t.type.subhead).copyWith(color: t.colors.textSecondary);
+    final message = this.message;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (tone == null)
-          SheenGlass(shape: const CircleBorder(), child: glyph(t.colors.textSecondary))
-        else
-          DecoratedBox(
+        switch ((glyph, tone)) {
+          (SheenStateGlyph.disc, null) => SheenGlass(
+            shape: const CircleBorder(),
+            child: inCircle(t.colors.textSecondary),
+          ),
+          (SheenStateGlyph.disc, final SheenTone tone) => DecoratedBox(
             key: const ValueKey('sheen-empty-disc'),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -158,26 +208,38 @@ class SheenEmptyState extends StatelessWidget {
                 _ => tone.color(t.colors).withValues(alpha: tone == SheenTone.warning ? _discTintWarning : _discTint),
               },
             ),
-            child: glyph(tone.color(t.colors)),
+            child: inCircle(tone.color(t.colors)),
           ),
-        SizedBox(height: compact ? 6 : 16),
+          (SheenStateGlyph.bare, _) => SheenIcon(
+            icon,
+            size: _bareGlyph,
+            stroke: 2,
+            color: tone?.color(t.colors) ?? t.colors.textTertiary,
+          ),
+        },
+        SizedBox(
+          height: switch (glyph) {
+            SheenStateGlyph.disc => compact ? _toTitleCompact : _toTitle,
+            SheenStateGlyph.bare => _bareToTitle,
+          },
+        ),
         Semantics(
           header: true,
           child: Text(
             title,
             textAlign: TextAlign.center,
-            style: (compact ? t.type.subhead.copyWith(fontWeight: FontWeight.w700) : t.type.sized(t.type.title, 24))
-                .copyWith(color: t.colors.text),
+            style: (compact ? t.type.subhead.copyWith(fontWeight: FontWeight.w700) : t.type.title).copyWith(
+              color: t.colors.text,
+            ),
           ),
         ),
         if (message != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            message!,
-            textAlign: TextAlign.center,
-            style: (compact ? t.type.footnote : t.type.subhead.copyWith(height: 1.45)).copyWith(
-              color: t.colors.textSecondary,
+          SizedBox(height: compact ? _toMessageCompact : _toMessage),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: compact ? double.infinity : _messageMaxZeros * sheenZeroAdvance(context, messageStyle),
             ),
+            child: Text(message, textAlign: TextAlign.center, style: messageStyle),
           ),
         ],
         if (action != null) ...[

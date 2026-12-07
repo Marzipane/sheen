@@ -1,3 +1,130 @@
+## 0.6.20
+
+Every new option below defaults to the look a widget had before. Changed lists one change to an existing widget, the
+full empty state, and Fixed the action bar finding of 0.6.19's review and a grey figure on the bar, a page end hidden
+under a tall bar, a large title that split its words, two screen-reader gaps (a status pill in list rows, a filter
+tag), a glass tint under Reduce Transparency and the skeleton docs.
+
+- `SheenPage.onRefresh`: pull to refresh. Pull the page down past its top and a `SheenSpinner` in the secondary
+  text colour shows under the bar, centred in the gap the pull opens, its arc growing with the pull up to the quarter
+  that turns. Pulled 100 points (the trigger distance of Flutter's Cupertino refresh control), the page calls
+  `onRefresh` once and holds a room of 60 (`SheenSpace.hit` with `SheenSpace.s` above and below) open under the bar,
+  where the spinner turns until the future completes. Then the spinner fades and the room springs closed. With Reduce
+  Motion the spinner still turns, fades over `SheenMotion.reducedFade`, and the room closes in one step. The page pulls
+  on every platform, a short page and a `centered` block included. A screen reader gets a "Refresh" action and hears
+  "Refreshing" as a live region. Inside a `SheenSkeletonScope` the page offers no pull, and an error from the future
+  goes to `FlutterError.onError`. Null, the default, leaves the page's list and its physics as they were.
+- `SheenSpinner.value`: a value from 0 to 1 draws that share of the ring, clockwise from the top, and holds still: a
+  progress ring. `SheenSpinner.arc` (.25) is the share the turning arc covers. Null, the default, keeps the turning
+  quarter.
+- `SheenStrings.refresh` ("Refresh") and `SheenStrings.refreshing` ("Refreshing"): the screen-reader words of a page
+  that refreshes. Apps pass their own texts, Arabic included.
+- `SheenEmptyState.glyph`: `SheenStateGlyph.bare` draws the glyph alone at 28 points, with no circle, as sheen's web
+  filter messages do (`.k-fmsg`): in the tertiary text colour, or the tone's colour with a `tone` (red for
+  `SheenTone.danger`), and 8 above the title in either form. `SheenStateGlyph.disc`, the circle, stays the default.
+- `SheenChip.look`: `SheenChipLook.tonal` draws an unselected chip flat on the tonal fill of sheen's web chips
+  (`SheenColors.fillTonalOnMuted`, the text colour at 5 % in light and white at 8 % in dark, `--sheen-tonal`), with
+  no glass and no shadow and the label in the text colour. The fill is see-through, so the chip shows the same on a
+  page, a card or a sheet. A selected chip stays inverted (a text-coloured fill under a label in the background
+  colour), as the web chip draws it. Both sizes, `SheenChip.iconOnly` and every `SheenChipRow` layout take it, and
+  the sizes stay as they are. `SheenChipLook.glass` stays the default.
+- `SheenChoiceGroup.color`: the group hands it to its `SheenListGroup`, which fills its card with it, such as
+  `SheenColors.sheet` for a sort list on a sheet's own ground with hairlines between its rows (`.o-fsort`). The rows
+  and the accent check keep their look. Null, the default, keeps the surface on a page and the muted surface in a
+  sheet.
+- `SheenToast.show(action:)` takes the `SheenBannerAction` of `SheenActionBanner`. `SheenBannerAction.link` draws
+  the action as a `SheenTextLink` with no fill, as sheen's web toasts draw Undo (`.k-flink`): the label at 13 points,
+  semibold, in the accent text colour, 8 at each side, in a tap area of at least 44 points. It stays in the row or
+  moves under the message as the capsule does, measured at its own width. `SheenBannerAction.button`, the 40-high
+  tonal capsule, stays the default.
+- `SheenPrimaryButton.tone`: `SheenTone.danger` fills the button with the deal red of sheen's web pages
+  (`SheenColors.badge`, `--sheen-deal-fill`: #C62828 in light, #D93036 in dark) under a white label, as
+  `.o-danger-btn` draws an action that can't be undone. Either variant keeps its recipe on the red (the theme's
+  prominent glass or the satin capsule), its shadow recoloured at the recipe's own strength; the glyph, the second
+  line, the spinner, the pressed shade and the disabled dim stay as they are, and Reduce Transparency or high
+  contrast draws a solid red capsule. Null and `SheenTone.info` keep the accent; null stays the default. The other
+  tones assert: no web page fills a button with them, and the dark theme lightens them for text, too light under a
+  white label.
+- `showSheenConfirmSheet(primaryTone:)` and `SheenConfirmSheetBody.primaryTone` hand the tone to the sheet's primary
+  button, such as `SheenTone.danger` for "Cancel visit". Null, the default, keeps the accent.
+- `SheenKeyValueLook.price`: the price breakdown of sheen's web pages (`.o-kv-price`), the tight card (24-point
+  corners, 14 at the sides and 12 above and below, values semibold, 1-point lines) with denser rows, 7 above and
+  below their text at 14.5 points. A row without `onTap` lays out at that height; a row with one keeps a tap area 44
+  high.
+- `SheenKeyValue.kind`: `SheenKeyValueKind.total` sets the label and the value at 17 points, bold, in the text colour
+  (`.o-kv-total`); `SheenKeyValueKind.sub` sets a line under the row above it at 13 points in the secondary colour,
+  its label 14 in from the start, the right in Arabic (`.o-kv-sub`). Both work in every look and in a
+  `SheenSkeletonScope`. `SheenKeyValueKind.regular` stays the default.
+- `SheenKeyValue.tone`: the value takes the tone's colour, such as `SheenTone.success` for a discount (`.o-green`),
+  over the colour of its kind and of a link; the label keeps its own. Null, the default, keeps the value as it was.
+- `SheenPhotoGrid`, `SheenPhotoThumbnail` and `SheenPhotoAddThumbnail`: photos in three equal square columns, 8
+  apart across and down, from the start of the line (`.o-photos`). A thumbnail covers its cell with its image,
+  clipped to 14-point corners, with an optional caption chip 6 in from its start and its foot: 10.5-point bold white
+  text on black at 45 % (`SheenOnPhoto.shadow`'s black), 2 above and below and 6 at the sides, a long caption ending
+  in an ellipsis (`.o-cap`). While the image loads or when it fails the thumbnail shows the gradient of a
+  `SheenImagePlaceholder`, and in the dark theme the photo dims as a `SheenPhotoCard`'s does (78 % brightness, 90 %
+  saturation) while the caption keeps its white. A screen reader hears the thumbnail as an image named by its
+  `semanticLabel` or its caption, and as a button with `onTap`. The add thumbnail draws a 25-point camera in the
+  accent text colour on the tonal fill (`.o-add`), reads as a button and dims with `onTap` null. Inside a
+  `SheenSkeletonScope` every cell is a block of its size and corners. `SheenPhotoCard` and the thumbnails now draw
+  their photos with one shared part, and the card looks as it did.
+
+### Changed
+
+- `SheenEmptyState`'s full form is the state block of sheen's web pages (`.o-state`), which every phone mockup page
+  draws its empty, error and no-access states with: a 25-point glyph (the web's `.lg`) where it was 32, the title in
+  `SheenType.title` (22, 1.2, bold) where it was 24, 10 between the title and the message where it was 6, and the
+  message in `SheenType.subhead` at its 1.3 line height (was 1.45), at most 34 widths of its figure zero across (CSS's
+  `34ch`, measured as `SheenStatusHeader` measures its `30ch`). The 72-point circle, its 16 to the title and the action
+  18 under the text, at most 280 wide, stay, and so does the glass circle with no `tone` (the web block's tonal circle
+  is `tone: SheenTone.info`). The compact form keeps its look. It moves the goldens that show a full empty state:
+  `content_light`, `content_dark` and `content_rtl`.
+
+### Fixed
+
+- `SheenActionBar` with `SheenLabelLines.two` beside a figure (or `leading`) now wraps as sheen's web bar does
+  (`flex-wrap` with an 8-point row gap and the text's 7em basis). While the button, its label on one line, leaves
+  the figure 119 points, the bar keeps one line, laid out as with `SheenLabelLines.one`. Otherwise the button moves to
+  a line of its own, 8 under the figure and at the bar's end, at its own width with its label on one line; a label
+  wider than that whole line wraps to two in it. 0.6.19 kept the button beside the figure and wrapped its label in
+  the room left after the figure's 119.
+- `SheenActionBar` draws its figure, caption and button over its glass, above the glass's specular highlight and edge
+  lines, which `SheenGlass` paints over its own child. A two-line bar whose button moved under the figure set the
+  figure under the highlight, so in the light theme it drew grey (#3E4044 where the text colour is #101318), and a
+  one-line bar's figure was a little lighter too. The glass, its blur, fill, highlight and shadow draw as before, and
+  the content is clipped to the bar's shape as before. It moves the goldens that show an action bar: `surfaces_light`,
+  `surfaces_dark` and `surfaces_rtl`.
+- `SheenPage` measures its `bottom` widget and sets its end space and bottom fade by that height: the last content
+  ends 24 above the bar's top at the end of the scroll, and the fade starts 12 above it. A bar taller than 72, such as
+  a `SheenActionBar` whose label takes two lines, hid the page's last rows behind it even at the end of the scroll,
+  since the page kept the room of a 72-high bar. Bars up to 72 keep the end space of 112 and the fade of 100. The
+  `SheenBottomBarSpace` the page gives its fields follows the same height; `SheenBottomBarSpace.bar` stays 100. A bar
+  that changes height later, such as one whose label wraps, moves the numbers a frame after it.
+- `SheenPage.title` broke a word wider than its line at any letter, as Flutter breaks such a word: at text scale 3.1
+  on a 375-point phone, "Notifications" and the one Arabic word "الحجوزات" each split across two lines. The large
+  title breaks lines between words. A title with a word wider than the line takes the largest size at which that word
+  fits, down to `SheenType.title`'s size (22 points) at the default text size; a word too wide even there ends the
+  title's single line in "…". sheen's web title (`.t-large`) sets no ellipsis, clamp or word break for such a word,
+  so the title shrinks first and cuts at that floor. A screen reader hears the whole title as a header. A title whose
+  words all fit keeps its size and look at every text scale.
+- A tappable `SheenListRow` with a `SheenStatusPill` as `trailing` says the pill's label. The row keeps its trailing
+  widget out of its node and built its words from the title, subtitle, value and struck value alone, so "On the way"
+  at the end of a row's first line was never heard, nor a pill centred at the row's end. The pill's label now follows
+  the value, joined by ", ", wherever the pill sits, right to left too. A `semanticLabel` of the row's own still wins,
+  other trailing widgets add nothing, and a static row's pill speaks for itself as before.
+- `SheenFilterTag` had no semantics node of its own, so its label joined the nearest node above it: in a
+  `SheenTextField`'s trailing slot the field's ("Search\nToday"), under a search field the node of the block around
+  both. A screen reader never stopped on the tag. The tag is now a node that holds its label, with the remove button
+  as the one node inside it, so a screen reader hears the label, then the button as `removeLabel`, in either
+  direction. Without `onRemove` the button stays disabled and offers no tap. A `MergeSemantics` above the tag still
+  takes in both, as it takes in every node under it. The tag draws and lays out as before.
+- A `SheenGlass` of the prominent variant with a `style` of its own keeps that style's tint under Reduce Transparency
+  or high contrast, where it drew the theme's accent. Only the red primary button passes one with another tint, so no
+  other glass changes.
+- The docs of `SheenSkeletonScope` and `SheenActionBanner` said a `SheenSectionNote` and a banner's message become a
+  block as wide as their text. The block has always taken the column's width, as tall as all the lines; the words now
+  say so. Nothing else changes.
+
 ## 0.6.19
 
 Every new option below defaults to the look a widget had before. Changed lists the two changes to existing widgets, and
