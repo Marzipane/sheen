@@ -42,11 +42,7 @@ class SheenStepsLine extends StatelessWidget {
   static const double _barLabelLine = 1.5;
 
   /// Step [i]'s state against [current]. Both looks read it from this one place.
-  _StepState _stateOf(int i) => i < current
-      ? _StepState.done
-      : i == current
-      ? _StepState.current
-      : _StepState.upcoming;
+  SheenStepState _stateOf(int i) => SheenStepState.of(i, current);
 
   @override
   Widget build(BuildContext context) => switch (look) {
@@ -61,10 +57,10 @@ class SheenStepsLine extends StatelessWidget {
         .copyWith(fontWeight: SheenWeight.semibold, height: _barLabelLine);
     Widget step(int i) {
       final state = _stateOf(i);
-      final lit = state != _StepState.upcoming;
+      final lit = state != SheenStepState.upcoming;
       return Semantics(
         container: true,
-        selected: state == _StepState.current,
+        selected: state == SheenStepState.current,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,7 +118,7 @@ class SheenStepsLine extends StatelessWidget {
 
         Widget step(int i) {
           final state = _stateOf(i);
-          final done = state == _StepState.done, on = state == _StepState.current;
+          final done = state == SheenStepState.done, on = state == SheenStepState.current;
           final circle = Container(
             width: _dot,
             height: _dot,
@@ -143,7 +139,7 @@ class SheenStepsLine extends StatelessWidget {
             steps[i],
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: label.copyWith(color: state != _StepState.upcoming ? t.colors.text : t.colors.textSecondary),
+            style: label.copyWith(color: state != SheenStepState.upcoming ? t.colors.text : t.colors.textSecondary),
           );
           return Semantics(
             container: true,
@@ -174,7 +170,7 @@ class SheenStepsLine extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: _gap),
             // the line into the current step is lit too
             decoration: BoxDecoration(
-              color: _stateOf(i) != _StepState.upcoming ? t.colors.accentText : t.colors.track,
+              color: _stateOf(i) != SheenStepState.upcoming ? t.colors.accentText : t.colors.track,
               borderRadius: BorderRadius.circular(1),
             ),
           ),
@@ -205,14 +201,28 @@ enum SheenStepsLook {
   bars,
 }
 
-/// A step's state against the current one.
-enum _StepState {
-  /// Before the current step.
+/// Where a step of a flow stands: the state a [SheenStepsLine] gives each of its steps, and the one a
+/// [SheenTimelineStep] takes.
+///
+/// {@category Navigation}
+enum SheenStepState {
+  /// Before the current step: finished.
   done,
 
-  /// The current step.
+  /// The step the flow is at.
   current,
 
-  /// After the current step.
+  /// After the current step: still to come.
   upcoming,
+
+  /// A step that went wrong, such as a delivery that failed. A [SheenStepsLine] never shows it.
+  failed;
+
+  /// The state of step [index] (from 0) in a flow at step [current]: done before it, current at it, upcoming after
+  /// it, as a [SheenStepsLine] counts.
+  static SheenStepState of(int index, int current) => index < current
+      ? done
+      : index == current
+      ? SheenStepState.current
+      : upcoming;
 }

@@ -66,6 +66,7 @@ export 'src/widgets/success_check.dart';
 export 'src/widgets/tab_bar.dart';
 export 'src/widgets/tab_shell.dart';
 export 'src/widgets/text_field.dart';
+export 'src/widgets/timeline.dart';
 export 'src/widgets/toast.dart';
 export 'src/widgets/toolbar.dart';
 export 'src/widgets/top_tab_bar.dart';
