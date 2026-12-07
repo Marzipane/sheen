@@ -4,7 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
-/// The space between a bar title capsule that fills the bar ([SheenBarTitleFit.fill]) and the button places beside it.
+/// The space between a bar title capsule that fills the bar ([SheenBarTitleFit.fill], [SheenBarTitleFit.fillToEnd])
+/// and the button places beside it.
 const double _barGap = 10;
 
 /// How a [SheenPage] sizes the capsule of its [SheenPage.barTitle].
@@ -17,6 +18,11 @@ enum SheenBarTitleFit {
   /// Fills the bar: its 44-point height, and the room between the button places at each side, 10 points from each,
   /// with the text centred and [SheenSpace.ml] at its sides.
   fill,
+
+  /// As [fill] at the start. At the end, with no [SheenPage.trailing] control, the capsule runs to the page's end
+  /// inset, where [fill] keeps a button's room, such as a bar with a back button and a title only. With a trailing
+  /// control it is [fill].
+  fillToEnd,
 }
 
 /// A full-screen page with an iOS-style large title.
@@ -77,8 +83,8 @@ class SheenPage extends StatefulWidget {
   /// A second line under [barTitle] in the same capsule, such as the step of a flow; a screen reader hears both.
   final String? barDetail;
 
-  /// How [barTitle]'s capsule takes the bar: sized to its text and centred (the default), or filling the bar between
-  /// its buttons.
+  /// How [barTitle]'s capsule takes the bar: sized to its text and centred (the default), filling the bar between its
+  /// buttons, or running from the start button to the end inset when no [trailing] control takes the end.
   final SheenBarTitleFit barTitleFit;
 
   /// Content above the large title, such as an alert about the page's state; it scrolls with the page, and
@@ -207,7 +213,11 @@ class _SheenPageState extends State<SheenPage> {
     final w = widget;
     final title = w.title;
     final canGoBack = w.onBack != null || (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
-    final fills = w.barTitle != null && w.barTitleFit == SheenBarTitleFit.fill;
+    final fills = w.barTitle != null && w.barTitleFit != SheenBarTitleFit.text;
+    // the room the bar title keeps at each side for the buttons: a button and the gap beside a capsule that fills the
+    // bar, 52 around a centred one; fillToEnd gives the end's room back when no trailing control takes it
+    final double room = fills ? SheenSpace.hit + _barGap : 52;
+    final double endRoom = fills && w.barTitleFit == SheenBarTitleFit.fillToEnd && w.trailing == null ? 0 : room;
     final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : 112);
     final items = <Widget>[
       if (w.aboveTitle case final above?)
@@ -226,15 +236,22 @@ class _SheenPageState extends State<SheenPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // inside a SheenSkeletonScope, blocks as wide as the page
               if (title != null)
                 Semantics(
                   header: true,
-                  child: Text(title, style: t.type.largeTitle.copyWith(color: t.colors.text)),
+                  child: SheenSkeletonBlock(
+                    fit: SheenSkeletonFit.width,
+                    child: Text(title, style: t.type.largeTitle.copyWith(color: t.colors.text)),
+                  ),
                 ),
               if (w.subtitle != null)
                 Padding(
                   padding: EdgeInsets.only(top: title == null ? 0 : 4),
-                  child: Text(w.subtitle!, style: t.type.subhead.copyWith(color: t.colors.textSecondary)),
+                  child: SheenSkeletonBlock(
+                    fit: SheenSkeletonFit.width,
+                    child: Text(w.subtitle!, style: t.type.subhead.copyWith(color: t.colors.textSecondary)),
+                  ),
                 ),
             ],
           ),
@@ -265,6 +282,8 @@ class _SheenPageState extends State<SheenPage> {
         ],
       ),
     };
+    // the bar, its buttons and the bottom bar stay as they are inside a SheenSkeletonScope
+    Widget keep(Widget child) => SheenSkeletonKeep(child: child);
     return ColoredBox(
       color: t.colors.background,
       child: Stack(
@@ -272,63 +291,67 @@ class _SheenPageState extends State<SheenPage> {
           // the bottom bar floats over the list: a focused field scrolls clear of it
           SheenBottomBarSpace(height: w.bottom == null ? 0 : SheenBottomBarSpace.bar, child: list),
           SheenScrollEdge.top(height: pad.top + 72),
-          Positioned(
+          PositionedDirectional(
             top: pad.top + SheenPage.barTop,
-            left: inset + (fills ? SheenSpace.hit + _barGap : 52),
-            right: inset + (fills ? SheenSpace.hit + _barGap : 52),
+            start: inset + room,
+            end: inset + endRoom,
             height: SheenSpace.hit,
-            child: IgnorePointer(
-              child: fills
-                  ? SheenGlass(
-                      padding: const EdgeInsets.symmetric(horizontal: SheenSpace.ml),
-                      child: Center(child: SheenToolbarTitle(w.barTitle!, detail: w.barDetail)),
-                    )
-                  : Center(
-                      child: switch ((w.barTitle, title)) {
-                        (final String bar, _) => SheenGlass(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: SheenSpace.l,
-                            vertical: w.barDetail == null ? SheenSpace.s : SheenSpace.xs,
+            child: keep(
+              IgnorePointer(
+                child: fills
+                    ? SheenGlass(
+                        padding: const EdgeInsets.symmetric(horizontal: SheenSpace.ml),
+                        child: Center(child: SheenToolbarTitle(w.barTitle!, detail: w.barDetail)),
+                      )
+                    : Center(
+                        child: switch ((w.barTitle, title)) {
+                          (final String bar, _) => SheenGlass(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: SheenSpace.l,
+                              vertical: w.barDetail == null ? SheenSpace.s : SheenSpace.xs,
+                            ),
+                            child: SheenToolbarTitle(bar, detail: w.barDetail),
                           ),
-                          child: SheenToolbarTitle(bar, detail: w.barDetail),
-                        ),
-                        // repeats the large title, so screen readers skip it
-                        (null, final String large) => ExcludeSemantics(
-                          child: AnimatedOpacity(
-                            key: const ValueKey('sheen-page-title'),
-                            opacity: _collapsed ? 1 : 0,
-                            duration: _collapsed ? SheenMotion.fadeIn : SheenMotion.fadeOut,
-                            child: Text(
-                              large,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.type.headline.copyWith(color: t.colors.text),
+                          // repeats the large title, so screen readers skip it
+                          (null, final String large) => ExcludeSemantics(
+                            child: AnimatedOpacity(
+                              key: const ValueKey('sheen-page-title'),
+                              opacity: _collapsed ? 1 : 0,
+                              duration: _collapsed ? SheenMotion.fadeIn : SheenMotion.fadeOut,
+                              child: Text(
+                                large,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.type.headline.copyWith(color: t.colors.text),
+                              ),
                             ),
                           ),
-                        ),
-                        (null, null) => const SizedBox.shrink(),
-                      },
-                    ),
+                          (null, null) => const SizedBox.shrink(),
+                        },
+                      ),
+              ),
             ),
           ),
           if (canGoBack)
             PositionedDirectional(
               start: inset,
               top: pad.top + SheenPage.barTop,
-              child: SheenIconButton(
-                icon: w.close ? SheenIcons.close : SheenIcons.back,
-                semanticLabel: w.backLabel ?? (w.close ? strings.close : strings.back),
-                stroke: 2.3,
-                onTap: w.onBack ?? () => Navigator.of(context).maybePop(),
+              child: keep(
+                SheenIconButton(
+                  icon: w.close ? SheenIcons.close : SheenIcons.back,
+                  semanticLabel: w.backLabel ?? (w.close ? strings.close : strings.back),
+                  stroke: 2.3,
+                  onTap: w.onBack ?? () => Navigator.of(context).maybePop(),
+                ),
               ),
             ),
           if (!canGoBack && w.leading != null)
-            PositionedDirectional(start: inset, top: pad.top + SheenPage.barTop, child: w.leading!),
+            PositionedDirectional(start: inset, top: pad.top + SheenPage.barTop, child: keep(w.leading!)),
           if (w.trailing != null)
-            PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: w.trailing!),
+            PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: keep(w.trailing!)),
           if (w.bottom != null) ...[
             SheenScrollEdge.bottom(height: pad.bottom + 100),
-            PositionedDirectional(start: inset, end: inset, bottom: pad.bottom + 16, child: w.bottom!),
+            PositionedDirectional(start: inset, end: inset, bottom: pad.bottom + 16, child: keep(w.bottom!)),
           ],
         ],
       ),
@@ -387,9 +410,17 @@ class SheenSectionLabel extends StatelessWidget {
     final t = context.sheen;
     final label = Semantics(
       header: true,
-      child: Text(
-        text.toUpperCase(),
-        style: t.type.footnote.copyWith(color: t.colors.textSecondary, fontWeight: FontWeight.w600, letterSpacing: .5),
+      // inside a SheenSkeletonScope, a block as wide as the line
+      child: SheenSkeletonBlock(
+        fit: SheenSkeletonFit.width,
+        child: Text(
+          text.toUpperCase(),
+          style: t.type.footnote.copyWith(
+            color: t.colors.textSecondary,
+            fontWeight: FontWeight.w600,
+            letterSpacing: .5,
+          ),
+        ),
       ),
     );
     final action = actionLabel;

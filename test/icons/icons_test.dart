@@ -156,6 +156,21 @@ void main() {
     expect(find.byType(Transform), findsNothing);
   });
 
+  test('broom is a stroke glyph drawn like the rest of the set: a handle, a head and two bristle lines', () {
+    final svg = const SheenIcon(SheenIcons.broom).svg();
+    expect(svg, contains('stroke="#000"'));
+    expect(svg, contains('stroke-linecap="round"'));
+    expect(sheenStrokeIcons[SheenIcons.broom], contains('<path d="M14.5 3.5 10 11"></path>'));
+    expect(sheenStrokeIcons[SheenIcons.broom], contains('M7.2 10.4 13 13.6l-1.6 6.1c-3.2-.4-6.3-2.1-7.9-4.6Z'));
+    expect(sheenStrokeIcons[SheenIcons.broom], contains('M8.6 15.5l-1.2 2.6M11 16.4l-.6 2.8'));
+    expect(sheenFilledIcons[SheenIcons.broom], isNull);
+  });
+
+  testWidgets('broom keeps its drawing right to left', (t) async {
+    await t.pumpWidget(box(const SheenIcon(SheenIcons.broom), dir: TextDirection.rtl));
+    expect(find.byType(Transform), findsNothing);
+  });
+
   test('an unknown name fails loudly in debug', () {
     expect(() => const SheenIcon('no-such-icon').svg(), throwsA(isA<AssertionError>()));
   });

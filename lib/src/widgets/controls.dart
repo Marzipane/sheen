@@ -127,14 +127,26 @@ const double _tagGap = 2;
 /// The text size of a [SheenFilterTag].
 const double _tagText = 13.5;
 
+/// How big a small control's tap area is, such as the remove button of a [SheenFilterTag], in the manner of Flutter's
+/// `MaterialTapTargetSize`.
+///
+/// {@category Selection}
+enum SheenTapTargetSize {
+  /// The tap area stays inside the control's own drawn box, so the control lays out at the size it draws.
+  shrinkWrap,
+
+  /// The tap area is at least [SheenSpace.hit] square, the size [SheenPressable] gives other controls; the control
+  /// takes a layout box that tall and draws in the middle of it.
+  padded,
+}
+
 /// A filter that is on, shown as a tag with a remove button, such as "Maria ×" over a filtered list: 30 points high,
 /// the accent at 10 % over the surface with a hairline ring of it at 28 %, the label in the accent text colour at 13.5
 /// points, and a 22-point round remove button at the end.
 ///
-/// Only the remove button acts. Its tap area is [SheenSpace.hit] square, the size [SheenPressable] gives other
-/// controls: it spans the tag's last 44 points, over the button, the end padding and the end of the label, so the tag
-/// takes a box 44 high and draws in the middle of it. A screen reader hears the label, then the button as
-/// [removeLabel], such as "Remove this filter".
+/// Only the remove button acts. A screen reader hears the label, then the button as [removeLabel], such as "Remove
+/// this filter". [tapTargetSize] sets the button's tap area: by default it covers the button, the 2 points before it
+/// and the 4 after it, the tag's full height, so the tag lays out 30 high and a row of tags keeps its height.
 ///
 /// ```dart
 /// SheenFilterTag(label: 'Maria', removeLabel: 'Remove this filter', onRemove: () => drop(maria))
@@ -143,7 +155,13 @@ const double _tagText = 13.5;
 /// {@category Selection}
 class SheenFilterTag extends StatelessWidget {
   /// A tag showing [label].
-  const SheenFilterTag({super.key, required this.label, required this.removeLabel, required this.onRemove});
+  const SheenFilterTag({
+    super.key,
+    required this.label,
+    required this.removeLabel,
+    required this.onRemove,
+    this.tapTargetSize = SheenTapTargetSize.shrinkWrap,
+  });
 
   /// What the filter keeps, such as a person's name.
   final String label;
@@ -153,6 +171,12 @@ class SheenFilterTag extends StatelessWidget {
 
   /// Called by the remove button; null dims it and leaves the tag as it is.
   final VoidCallback? onRemove;
+
+  /// The remove button's tap area. [SheenTapTargetSize.shrinkWrap], the default, keeps it inside the tag: 28 wide (the
+  /// button, the 2 before it, the 4 after it) and 30 high, so the tag lays out at 30. [SheenTapTargetSize.padded]
+  /// makes it [SheenSpace.hit] square over the tag's last 44 points, the end of the label included, and the tag takes a
+  /// box 44 high and draws in the middle of it.
+  final SheenTapTargetSize tapTargetSize;
 
   @override
   Widget build(BuildContext context) {
@@ -192,15 +216,20 @@ class SheenFilterTag extends StatelessWidget {
         ],
       ),
     );
-    // The box is SheenSpace.hit high, so the remove button gets the 44 × 44 tap area SheenPressable gives other
-    // controls. The tap area spans the tag's last 44 points, over the button, the end padding and the label's end, and
-    // the tag draws 30 high in the middle. A wider box than the tag keeps the tag at its start, the button on it.
+    // Shrink-wrapped, the tap area is the tag's own end: the button, the gap before it and the end padding, the tag's
+    // full height, so the layout stays 30 high and the label takes no taps. Padded, the box is SheenSpace.hit high, the
+    // tap area spans the tag's last 44 points, and the tag draws 30 high in the middle. A wider box than the tag keeps
+    // the tag at its start, the button on it.
+    final area = switch (tapTargetSize) {
+      SheenTapTargetSize.shrinkWrap => const Size(_tagGap + _tagRemove + SheenSpace.xs, _tagHeight),
+      SheenTapTargetSize.padded => const Size.square(SheenSpace.hit),
+    };
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: SheenSpace.hit),
+        constraints: BoxConstraints(minHeight: area.height),
         child: Stack(
           alignment: AlignmentDirectional.centerStart,
           children: [
@@ -215,8 +244,9 @@ class SheenFilterTag extends StatelessWidget {
                   key: const ValueKey('sheen-filter-tag-remove'),
                   onTap: onRemove,
                   semanticLabel: removeLabel,
-                  child: SizedBox.square(
-                    dimension: SheenSpace.hit,
+                  minSize: 0,
+                  child: SizedBox.fromSize(
+                    size: area,
                     child: Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: Padding(
@@ -262,7 +292,48 @@ class SheenSegment {
   final String? count;
 }
 
+/// How a [SheenSegmentedControl] draws its track and the chosen segment.
+///
+/// {@category Selection}
+enum SheenSegmentedLook {
+  /// A glass track 36 high (48 with counts), the chosen segment on a glass lens and its label bold. Inside a sheet
+  /// ([SheenNested]) the track is [SheenColors.surfaceMuted] and the chosen segment sits on a raised thumb with a soft
+  /// shadow.
+  glass,
+
+  /// The flat tabs of sheen's web pages, the same on a page and in a sheet: a [SheenColors.fillTonalOnMuted] track 48
+  /// high with 4 on every side, segments 40 high and 2 apart, and the chosen segment on a [SheenColors.surface] pill,
+  /// with no ring and no shadow. Every label is 15-point semibold, in [SheenColors.text] when chosen and
+  /// [SheenColors.textSecondary] else. With counts the label is 13 points over a 14-point count.
+  tonal,
+}
+
+/// The space between a [SheenSegmentedLook.tonal] track's edge and its segments, on every side.
+const double _tonalInset = SheenSpace.xs;
+
+/// The height of a [SheenSegmentedLook.tonal] segment, and of the pill under the chosen one.
+const double _tonalSegment = 40;
+
+/// The space between [SheenSegmentedLook.tonal] segments.
+const double _tonalGap = 2;
+
+/// The room at each side of a [SheenSegmentedLook.tonal] segment's label.
+const double _tonalLabelInset = 18;
+
+/// The size of a [SheenSegmentedLook.tonal] label, alone and over a count.
+const double _tonalLabel = 15, _tonalCountLabel = 13;
+
+/// The size of a segment's count line, in both looks.
+const double _segmentCount = 14;
+
+/// The line heights of a segment's label and of its count line, in both looks.
+const double _segmentLabelLine = 1.1, _segmentCountLine = 1.15;
+
 /// A segmented control on glass: 2 to 4 segments, the selected one on a lens that slides on the snappy spring.
+///
+/// [look] [SheenSegmentedLook.tonal] draws the flat tabs of sheen's web pages instead: a tonal track with the chosen
+/// segment on a surface pill, which slides on the same spring.
+///
 /// ```dart
 /// SheenSegmentedControl(
 ///   segments: const [SheenSegment('Day'), SheenSegment('Week'), SheenSegment('Month')],
@@ -273,7 +344,13 @@ class SheenSegment {
 /// {@category Selection}
 class SheenSegmentedControl extends StatefulWidget {
   /// A control showing [segments].
-  const SheenSegmentedControl({super.key, required this.segments, required this.index, required this.onChanged});
+  const SheenSegmentedControl({
+    super.key,
+    required this.segments,
+    required this.index,
+    required this.onChanged,
+    this.look = SheenSegmentedLook.glass,
+  });
 
   /// The segments, 2 to 4.
   final List<SheenSegment> segments;
@@ -283,6 +360,10 @@ class SheenSegmentedControl extends StatefulWidget {
 
   /// Called with the tapped segment.
   final ValueChanged<int> onChanged;
+
+  /// How the track and the chosen segment are drawn: [SheenSegmentedLook.glass] (the default) or
+  /// [SheenSegmentedLook.tonal].
+  final SheenSegmentedLook look;
 
   @override
   State<SheenSegmentedControl> createState() => _SegmentedControlState();
@@ -318,10 +399,45 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
 
   // Its text stays at the system size, as UISegmentedControl's does under Dynamic Type.
   Widget _build(BuildContext context) {
+    return switch (widget.look) {
+      SheenSegmentedLook.glass => _glass(context),
+      SheenSegmentedLook.tonal => _tonal(context),
+    };
+  }
+
+  /// Whether a segment has a count line under its label.
+  bool get _counts => widget.segments.any((s) => s.count != null);
+
+  Widget _tonal(BuildContext context) {
     final t = context.sheen;
-    final counts = widget.segments.any((s) => s.count != null);
-    final h = counts ? 48.0 : 36.0;
-    final n = widget.segments.length;
+    return SizedBox(
+      height: _tonalSegment + 2 * _tonalInset,
+      child: DecoratedBox(
+        key: const ValueKey('sheen-segmented-track'),
+        decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonalOnMuted),
+        child: Padding(
+          padding: const EdgeInsets.all(_tonalInset),
+          child: _segments(
+            thumb: DecoratedBox(
+              key: const ValueKey('sheen-segmented-pill'),
+              decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.surface),
+            ),
+            top: 0,
+            height: _tonalSegment,
+            gap: _tonalGap,
+            label: (i) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _tonalLabelInset),
+              child: _label(t, i, size: _counts ? _tonalCountLabel : _tonalLabel, weight: SheenWeight.semibold),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _glass(BuildContext context) {
+    final t = context.sheen;
+    final h = _counts ? 48.0 : 36.0;
     // inside a sheet: the iOS look on the nested surface (a grey track, a raised thumb), not glass on a white ground
     final nested = SheenNested.of(context);
     Widget track({required Widget child}) => nested
@@ -350,75 +466,96 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
       child: track(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final w = box.maxWidth / n;
-              return Stack(
-                children: [
-                  if (widget.index >= 0)
-                    AnimatedBuilder(
-                      animation: _lens,
-                      builder: (c, _) =>
-                          PositionedDirectional(start: w * _lens.value, top: 3, width: w, height: h - 6, child: thumb),
-                    ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < n; i++)
-                        Expanded(
-                          child: SheenPressable(
-                            minSize: 0,
-                            selected: i == widget.index,
-                            semanticLabel: widget.segments[i].count == null
-                                ? widget.segments[i].label
-                                : '${widget.segments[i].label}, ${widget.segments[i].count}',
-                            onTap: () {
-                              if (i != widget.index) HapticFeedback.selectionClick();
-                              widget.onChanged(i);
-                            },
-                            child: SizedBox(
-                              height: h - 6,
-                              child: Center(
-                                child: ExcludeSemantics(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        widget.segments[i].label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: t.type
-                                            .sized(t.type.footnote, counts ? 12 : 13)
-                                            .copyWith(
-                                              fontWeight: i == widget.index ? FontWeight.w700 : FontWeight.w600,
-                                              color: i == widget.index ? t.colors.text : t.colors.textSecondary,
-                                              height: 1.1,
-                                            ),
-                                      ),
-                                      if (widget.segments[i].count != null)
-                                        Text(
-                                          widget.segments[i].count!,
-                                          style: t.type
-                                              .sized(t.type.price, 14)
-                                              .copyWith(
-                                                color: i == widget.index ? t.colors.text : t.colors.textSecondary,
-                                                height: 1.15,
-                                              ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              );
-            },
+          child: _segments(
+            thumb: thumb,
+            top: 3,
+            height: h - 6,
+            gap: 0,
+            label: (i) =>
+                _label(t, i, size: _counts ? 12 : 13, weight: i == widget.index ? FontWeight.w700 : FontWeight.w600),
           ),
         ),
       ),
+    );
+  }
+
+  // The segments in a row, [gap] apart and [height] high, over the [thumb]: it sits [top] under the row's top and
+  // slides to the chosen segment. The segments share the row equally and centre what [label] builds.
+  Widget _segments({
+    required Widget thumb,
+    required double top,
+    required double height,
+    required double gap,
+    required Widget Function(int index) label,
+  }) {
+    final n = widget.segments.length;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = (box.maxWidth - gap * (n - 1)) / n;
+        return Stack(
+          children: [
+            if (widget.index >= 0)
+              AnimatedBuilder(
+                animation: _lens,
+                builder: (c, _) => PositionedDirectional(
+                  start: (w + gap) * _lens.value,
+                  top: top,
+                  width: w,
+                  height: height,
+                  child: thumb,
+                ),
+              ),
+            Row(
+              spacing: gap,
+              children: [
+                for (var i = 0; i < n; i++)
+                  Expanded(
+                    child: SheenPressable(
+                      minSize: 0,
+                      selected: i == widget.index,
+                      semanticLabel: widget.segments[i].count == null
+                          ? widget.segments[i].label
+                          : '${widget.segments[i].label}, ${widget.segments[i].count}',
+                      onTap: () {
+                        if (i != widget.index) HapticFeedback.selectionClick();
+                        widget.onChanged(i);
+                      },
+                      child: SizedBox(
+                        height: height,
+                        child: Center(child: ExcludeSemantics(child: label(i))),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // The label of segment [i] at [size] in [weight], over its count line when it has one; both in the text colour
+  // when it is the chosen one.
+  Widget _label(SheenThemeData t, int i, {required double size, required FontWeight weight}) {
+    final s = widget.segments[i];
+    final color = i == widget.index ? t.colors.text : t.colors.textSecondary;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          s.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.type
+              .sized(t.type.footnote, size)
+              .copyWith(fontWeight: weight, color: color, height: _segmentLabelLine),
+        ),
+        if (s.count case final count?)
+          Text(
+            count,
+            style: t.type.sized(t.type.price, _segmentCount).copyWith(color: color, height: _segmentCountLine),
+          ),
+      ],
     );
   }
 }

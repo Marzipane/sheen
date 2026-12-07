@@ -1,3 +1,62 @@
+## 0.6.17
+
+Every new option below defaults to the look a widget had before. The two changes to existing widgets are listed under
+Changed.
+
+- `SheenFilterTag.tapTargetSize` and `SheenTapTargetSize`, in the manner of Flutter's `MaterialTapTargetSize`.
+  `SheenTapTargetSize.shrinkWrap`, the default, keeps the remove button's tap area inside the tag: the 22-point
+  button, the 2 points before it and the 4 after it, at the tag's full 30-point height. `SheenTapTargetSize.padded`
+  gives the button a `SheenSpace.hit` square over the tag's last 44 points, and the tag then lays out 44 high, as in
+  0.6.16.
+- `SheenSkeletonScope`: the sheen widgets under it draw a skeleton of themselves while their content loads. Build the
+  page you will show, with placeholder content, inside it. Each line of text in a `SheenListRow`, a `SheenTileRow`, a
+  `SheenSectionLabel` and a `SheenPage`'s large title and subtitle becomes a block in the track colour, as wide as its
+  column and as tall as its line, with 7-point corners. A glyph tile keeps its shape in the track colour and hides its
+  glyph. A `SheenStatusPill`, a `SheenPrimaryButton` and a `SheenSecondaryButton` become blocks of their own size. The
+  blocks pulse to 55 % opacity and back every 1.4 seconds, and hold still with Reduce Motion. A `SheenPage`'s bar, back
+  button, trailing control and bottom bar stay as they are. Rows take no taps, and a screen reader hears the scope's
+  `label` in place of the placeholders. `SheenSkeletonKeep` keeps part of a page as it is, such as a row of tabs, and
+  `SheenSkeletonBlock` turns your own content into a block.
+- `SheenMotion.pulse` and `SheenMotion.easeInOut`: a pulse that repeats while something waits, 1.4 seconds to go
+  down and come back, and CSS's `ease-in-out` curve (`cubic-bezier(0.42, 0, 0.58, 1)`) for each half of it.
+  `SheenSkeletonScope` pulses with them, and `tool/motion.json` carries both for the web tokens.
+- `SheenTimeline` and `SheenTimelineStep`: a vertical list of steps joined by a line, such as the history of an order.
+  Each step has a label, an optional detail line under it, an optional time at the end and a `SheenStepState`. A done
+  step's 12-point dot takes the success colour, the current one the accent with a 4-point halo of it at 25 %, an
+  upcoming one the track colour and a failed one the danger colour. A 2-point line in the track colour joins the dots,
+  and each dot but the current one keeps a 3-point ring of the surface colour where it meets the line. Labels are
+  15-point semibold, the detail line and the time 13 points in the secondary text colour, and steps sit 16 apart. In
+  right-to-left text the dots sit at the right.
+- `SheenStepState`: done, current, upcoming or failed. `SheenStepsLine` counts its steps with it
+  (`SheenStepState.of`); its parameters and its look stay as they were.
+- `SheenStepsLine.look`: `SheenStepsLook.bars` draws one bar per step instead of numbered dots, all the same width, 3
+  high and 6 apart, with the step's label 12 under it in 11.5-point semibold. Done steps and the current one draw the
+  bar in the accent text colour and the label in the text colour; later steps draw the bar on the track and the label
+  in the tertiary text colour. Each label keeps one line and ends in an ellipsis past its bar. `SheenStepsLook.dots`,
+  the default, keeps the numbered dots.
+- `SheenBarTitleFit.fillToEnd` on `SheenPage.barTitleFit`: as `fill`, but with no `trailing` control the capsule runs
+  from the back button to the page's end inset, where `fill` keeps a button's room. With a trailing control it is
+  `fill`.
+- `SheenListRow.density`: `SheenRowDensity.comfortable` sets the row as sheen's web list rows do: at least 52 high, 16
+  at the sides and 14 above and below, with 14 between the tile, the text, the value and the trailing widget or
+  chevron. A one-line row with a glyph tile is 58 high. `SheenRowDensity.compact`, the default, keeps the 50-point row.
+- `SheenSegmentedControl.look`: `SheenSegmentedLook.tonal` draws the flat tabs of sheen's web pages. The track is the
+  tonal fill (`SheenColors.fillTonalOnMuted`), 48 high with 4 on every side. Segments are 40 high, 2 apart and of
+  equal width, with 18 at each side of the label. The chosen segment sits on a surface pill with no ring and no shadow,
+  and every label is 15-point semibold, in the text colour when chosen. With counts, a 13-point label sits over a
+  14-point count. The pill slides on the lens's spring, and the look is the same on a page and in a sheet.
+  `SheenSegmentedLook.glass`, the default, keeps the glass control.
+- Icon `broom`: a stroke glyph of a broom, drawn like the rest of the set.
+
+### Changed
+
+- `SheenFilterTag` lays out at the 30 points it draws, so a row of applied tags keeps 30-point lines. 0.6.16 gave its
+  remove button a 44 × 44 tap area by growing the tag's box to 44: each line of tags then sat 14 points lower, and a
+  tap on the label's last 16 points removed the filter. The tap area is now 28 × 30 at the tag's end; pass
+  `tapTargetSize: SheenTapTargetSize.padded` for 0.6.16's box.
+- A screen reader can tap a toast that has no action, and the tap hides it, as a finger's tap does. A toast with an
+  action keeps its message node and its action button.
+
 ## 0.6.16
 
 Every new option below defaults to the look a widget had before. The changes to existing looks are listed under

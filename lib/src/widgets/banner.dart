@@ -315,24 +315,27 @@ class SheenStatusPill extends StatelessWidget {
         ),
       ],
     );
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        shape: const StadiumBorder(),
-        color: color.withValues(alpha: medium ? _pillTint : .14),
-      ),
-      child: medium
-          // 26 high at the usual text size; a larger text size grows it instead of clipping the label
-          ? ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: _pillHeight),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: _pillSide),
-                child: Center(widthFactor: 1, heightFactor: 1, child: row),
+    // inside a SheenSkeletonScope, a block of the pill's size
+    return SheenSkeletonBlock(
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          color: color.withValues(alpha: medium ? _pillTint : .14),
+        ),
+        child: medium
+            // 26 high at the usual text size; a larger text size grows it instead of clipping the label
+            ? ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: _pillHeight),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: _pillSide),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: row),
+                ),
+              )
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _pillSide, vertical: _pillTop),
+                child: row,
               ),
-            )
-          : Padding(
-              padding: const EdgeInsets.symmetric(horizontal: _pillSide, vertical: _pillTop),
-              child: row,
-            ),
+      ),
     );
   }
 }

@@ -12,6 +12,8 @@ const Map<String, String> sheenStrokeIcons = {
   'book':
       r'''<path d="M5 4.5h10.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2Z"></path><path d="M5 17.5a2 2 0 0 1 2-2h10.5"></path><path d="M9 8.5h5"></path>''',
   'bookmark': r'''<path d="M7 4.5h10v15l-5-3.6-5 3.6Z"></path>''',
+  'broom':
+      r'''<path d="M14.5 3.5 10 11"></path><path d="M7.2 10.4 13 13.6l-1.6 6.1c-3.2-.4-6.3-2.1-7.9-4.6Z"></path><path d="M8.6 15.5l-1.2 2.6M11 16.4l-.6 2.8"></path>''',
   'calendar-plus':
       r'''<rect x="4" y="5.5" width="16" height="14" rx="1.5"></rect><path d="M4 10h16"></path><path d="M8.5 3.5v4"></path><path d="M15.5 3.5v4"></path><path d="M12 12.5v5"></path><path d="M9.5 15h5"></path>''',
   'calendar':

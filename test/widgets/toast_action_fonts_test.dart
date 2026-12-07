@@ -18,6 +18,10 @@ const long = (
       'Your changes are saved on this phone and go out when the connection comes back. Keep working meanwhile, please.',
   action: 'Retry',
 );
+const arLong = (
+  message: 'تغييراتك محفوظة على هذا الهاتف وتُرسل عند عودة الاتصال. تابعي العمل في هذه الأثناء من فضلك.',
+  action: 'أعيدي المحاولة',
+);
 
 Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT']!;
@@ -76,17 +80,24 @@ void main() {
   setUpAll(loadFonts);
   tearDown(SheenToast.hide);
 
-  testWidgets('at 100 % a short message keeps its action in the row, whole', (t) async {
-    final p = await toastOn360(t, en, direction: TextDirection.ltr, scale: 1);
-    expect(p.action.top, lessThan(p.message.bottom));
-    expect(p.cut, isFalse);
-  });
+  for (final (name, short, longer, direction) in [
+    ('EN', en, long, TextDirection.ltr),
+    ('AR', ar, arLong, TextDirection.rtl),
+  ]) {
+    testWidgets('$name at 100 %: a short message keeps its action in the row, whole', (t) async {
+      final p = await toastOn360(t, short, direction: direction, scale: 1);
+      expect(p.action.top, lessThan(p.message.bottom));
+      expect(p.cut, isFalse);
+    });
 
-  testWidgets('at 100 % a long message that would be cut beside the action gets the action under it, whole', (t) async {
-    final p = await toastOn360(t, long, direction: TextDirection.ltr, scale: 1);
-    expect(p.action.top, greaterThanOrEqualTo(p.message.bottom));
-    expect(p.cut, isFalse);
-  });
+    testWidgets('$name at 100 %: a long message that would be cut beside the action gets the action under it, whole', (
+      t,
+    ) async {
+      final p = await toastOn360(t, longer, direction: direction, scale: 1);
+      expect(p.action.top, greaterThanOrEqualTo(p.message.bottom));
+      expect(p.cut, isFalse);
+    });
+  }
 
   for (final (name, words, direction) in [('EN', en, TextDirection.ltr), ('AR', ar, TextDirection.rtl)]) {
     for (final scale in [2.0, 3.0]) {

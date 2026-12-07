@@ -159,9 +159,20 @@ void main() {
       expect(t.getRect(find.byKey(const ValueKey('sheen-filter-tag-remove'))).left, rtl.left);
     });
 
-    testWidgets('the remove button takes a 44 × 44 tap area at the tag\'s end; the tag draws as before', (t) async {
+    testWidgets('padded, the remove button takes a 44 × 44 tap area at the tag\'s end; the tag draws as before', (
+      t,
+    ) async {
       var removed = 0;
-      await t.pumpWidget(tag(onRemove: () => removed++));
+      await t.pumpWidget(
+        host(
+          SheenFilterTag(
+            label: 'Maria',
+            removeLabel: 'Remove this filter',
+            onRemove: () => removed++,
+            tapTargetSize: SheenTapTargetSize.padded,
+          ),
+        ),
+      );
       final remove = find.byKey(const ValueKey('sheen-filter-tag-remove'));
       final area = t.getRect(remove);
       final drawn = t.getRect(find.descendant(of: find.byType(SheenFilterTag), matching: find.byType(Container)).first);

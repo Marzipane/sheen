@@ -1,0 +1,163 @@
+import 'package:flutter/widgets.dart';
+
+import 'package:sheen/sheen.dart';
+
+/// The corner radius of a skeleton block that keeps no shape of its own: a line of text, a pill, a button.
+const double _blockRadius = 7;
+
+/// The lowest opacity of the blocks' pulse ([SheenMotion.pulse]), half way through it.
+const double _pulseLow = .55;
+
+/// How a [SheenSkeletonBlock] sizes its block inside a [SheenSkeletonScope].
+///
+/// {@category Feedback}
+enum SheenSkeletonFit {
+  /// The block takes its child's own box, such as a pill or a button.
+  child,
+
+  /// The block takes the full width it is given at its child's height, as a line of text in a column.
+  width,
+}
+
+/// Turns the sheen widgets under it into a skeleton of themselves while their content loads: build the page you will
+/// show, with placeholder content, inside the scope.
+///
+/// Each widget keeps its own geometry. A line of text in a [SheenListRow], a [SheenTileRow], a [SheenSectionLabel] or
+/// a [SheenPage]'s large title and subtitle becomes a block in the track colour as wide as its column and as tall as
+/// its line, with 7-point corners. A glyph tile keeps its shape in the track colour and hides its glyph. A
+/// [SheenStatusPill], a [SheenPrimaryButton] and a [SheenSecondaryButton] become blocks of their own size. The blocks
+/// pulse down to 55 % opacity and back every [SheenMotion.pulse] (1.4 seconds), and hold still with Reduce Motion.
+///
+/// A [SheenPage]'s bar, back button, trailing control and bottom bar stay as they are, and so does anything under a
+/// [SheenSkeletonKeep]. The blocks take no taps, and a screen reader hears [label] in place of the placeholder
+/// content.
+///
+/// ```dart
+/// SheenSkeletonScope(
+///   label: 'Loading',
+///   child: SheenPage(title: 'Orders', children: [for (var i = 0; i < 3; i++) const SheenListRow(title: 'Order')]),
+/// )
+/// ```
+///
+/// {@category Feedback}
+class SheenSkeletonScope extends StatefulWidget {
+  /// A skeleton of [child], announced as [label].
+  const SheenSkeletonScope({super.key, required this.label, required this.child});
+
+  /// What a screen reader hears for the content that loads, such as "Loading".
+  final String label;
+
+  /// The page or part of it to draw as a skeleton.
+  final Widget child;
+
+  /// The pulse of the nearest scope, or null outside one or under a [SheenSkeletonKeep]. A widget that draws a
+  /// skeleton of itself fades its blocks with it.
+  static Animation<double>? pulseOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SkeletonData>()?.pulse;
+
+  @override
+  State<SheenSkeletonScope> createState() => _SkeletonScopeState();
+}
+
+class _SkeletonScopeState extends State<SheenSkeletonScope> with SingleTickerProviderStateMixin {
+  // half a pulse down to _pulseLow, half back up, each on the pulse's curve
+  late final AnimationController _controller = AnimationController(vsync: this, duration: SheenMotion.pulse ~/ 2);
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 1,
+    end: _pulseLow,
+  ).animate(CurvedAnimation(parent: _controller, curve: SheenMotion.easeInOut));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (SheenMotion.reduced(context)) {
+      _controller
+        ..stop()
+        ..value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: widget.label,
+    child: _SkeletonData(pulse: _opacity, child: widget.child),
+  );
+}
+
+/// Keeps its [child] as it is inside a [SheenSkeletonScope], such as the tabs over a list that loads.
+///
+/// {@category Feedback}
+class SheenSkeletonKeep extends StatelessWidget {
+  /// Keeps [child] as it is.
+  const SheenSkeletonKeep({super.key, required this.child});
+
+  /// What stays as it is.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _SkeletonData(pulse: null, child: child);
+}
+
+/// Inside a [SheenSkeletonScope], a block in the track colour in place of [child], which keeps its room but is not
+/// drawn and takes no taps; outside one, [child] as it is. The sheen widgets the scope names use it for their text;
+/// use it for your own content, such as a price under a list.
+///
+/// {@category Feedback}
+class SheenSkeletonBlock extends StatelessWidget {
+  /// A block in place of [child] while a [SheenSkeletonScope] is above it.
+  const SheenSkeletonBlock({super.key, required this.child, this.fit = SheenSkeletonFit.child, this.shape});
+
+  /// What the block stands for.
+  final Widget child;
+
+  /// The block's size: the child's own box, or the full width at the child's height.
+  final SheenSkeletonFit fit;
+
+  /// The block's shape; a rectangle with 7-point corners when null.
+  final ShapeBorder? shape;
+
+  @override
+  Widget build(BuildContext context) {
+    final pulse = SheenSkeletonScope.pulseOf(context);
+    if (pulse == null) return child;
+    final hidden = Visibility(
+      visible: false,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: child,
+    );
+    return FadeTransition(
+      key: const ValueKey('sheen-skeleton-block'),
+      opacity: pulse,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.sheen.colors.track,
+          shape: shape ?? RoundedRectangleBorder(borderRadius: BorderRadius.circular(_blockRadius)),
+        ),
+        child: switch (fit) {
+          SheenSkeletonFit.child => hidden,
+          SheenSkeletonFit.width => SizedBox(width: double.infinity, child: hidden),
+        },
+      ),
+    );
+  }
+}
+
+class _SkeletonData extends InheritedWidget {
+  const _SkeletonData({required this.pulse, required super.child});
+
+  final Animation<double>? pulse;
+
+  @override
+  bool updateShouldNotify(_SkeletonData old) => old.pulse != pulse;
+}

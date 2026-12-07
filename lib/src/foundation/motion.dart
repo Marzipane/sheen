@@ -62,6 +62,13 @@ abstract final class SheenMotion {
   /// The curve for elements leaving.
   static const Curve easeIn = Cubic(0.4, 0, 1, 1);
 
+  /// One beat of a pulse that repeats while something waits, such as a loading block fading down and back up: half
+  /// of it going, half coming back, each on [easeInOut].
+  static const Duration pulse = Duration(milliseconds: 1400);
+
+  /// The curve for a change that starts and ends at rest, such as each half of a [pulse]; CSS's `ease-in-out`.
+  static const Curve easeInOut = Cubic(0.42, 0, 0.58, 1);
+
   /// Settle times of the springs (within 0.002 of the target), for widgets that need a plain duration.
   static const Duration pressSettle = Duration(milliseconds: 337);
 
