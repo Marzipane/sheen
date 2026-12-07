@@ -190,45 +190,52 @@ class SheenEmptyState extends StatelessWidget {
     );
     final messageStyle = (compact ? t.type.footnote : t.type.subhead).copyWith(color: t.colors.textSecondary);
     final message = this.message;
+    // inside a SheenSkeletonScope the circle, or the bare glyph's room, is a round block, and the title, the message
+    // and the action are blocks of their own size: the state says nothing and takes no taps
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        switch ((glyph, tone)) {
-          (SheenStateGlyph.disc, null) => SheenGlass(
-            shape: const CircleBorder(),
-            child: inCircle(t.colors.textSecondary),
-          ),
-          (SheenStateGlyph.disc, final SheenTone tone) => DecoratedBox(
-            key: const ValueKey('sheen-empty-disc'),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: switch (tone) {
-                SheenTone.info || SheenTone.neutral => t.colors.fillTonalOnMuted,
-                _ => tone.color(t.colors).withValues(alpha: tone == SheenTone.warning ? _discTintWarning : _discTint),
-              },
+        SheenSkeletonBlock(
+          shape: const CircleBorder(),
+          child: switch ((glyph, tone)) {
+            (SheenStateGlyph.disc, null) => SheenGlass(
+              shape: const CircleBorder(),
+              child: inCircle(t.colors.textSecondary),
             ),
-            child: inCircle(tone.color(t.colors)),
-          ),
-          (SheenStateGlyph.bare, _) => SheenIcon(
-            icon,
-            size: _bareGlyph,
-            stroke: 2,
-            color: tone?.color(t.colors) ?? t.colors.textTertiary,
-          ),
-        },
+            (SheenStateGlyph.disc, final SheenTone tone) => DecoratedBox(
+              key: const ValueKey('sheen-empty-disc'),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: switch (tone) {
+                  SheenTone.info || SheenTone.neutral => t.colors.fillTonalOnMuted,
+                  _ => tone.color(t.colors).withValues(alpha: tone == SheenTone.warning ? _discTintWarning : _discTint),
+                },
+              ),
+              child: inCircle(tone.color(t.colors)),
+            ),
+            (SheenStateGlyph.bare, _) => SheenIcon(
+              icon,
+              size: _bareGlyph,
+              stroke: 2,
+              color: tone?.color(t.colors) ?? t.colors.textTertiary,
+            ),
+          },
+        ),
         SizedBox(
           height: switch (glyph) {
             SheenStateGlyph.disc => compact ? _toTitleCompact : _toTitle,
             SheenStateGlyph.bare => _bareToTitle,
           },
         ),
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: (compact ? t.type.subhead.copyWith(fontWeight: FontWeight.w700) : t.type.title).copyWith(
-              color: t.colors.text,
+        SheenSkeletonBlock(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: (compact ? t.type.subhead.copyWith(fontWeight: FontWeight.w700) : t.type.title).copyWith(
+                color: t.colors.text,
+              ),
             ),
           ),
         ),
@@ -238,14 +245,18 @@ class SheenEmptyState extends StatelessWidget {
             constraints: BoxConstraints(
               maxWidth: compact ? double.infinity : _messageMaxZeros * sheenZeroAdvance(context, messageStyle),
             ),
-            child: Text(message, textAlign: TextAlign.center, style: messageStyle),
+            child: SheenSkeletonBlock(
+              child: Text(message, textAlign: TextAlign.center, style: messageStyle),
+            ),
           ),
         ],
         if (action != null) ...[
           const SizedBox(height: _actionGap),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _actionWidth),
-            child: SizedBox(width: double.infinity, child: action),
+            child: SheenSkeletonBlock(
+              child: SizedBox(width: double.infinity, child: action),
+            ),
           ),
         ],
       ],

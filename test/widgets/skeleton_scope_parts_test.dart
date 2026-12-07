@@ -153,7 +153,9 @@ void main() {
   });
 
   for (final look in SheenFieldLook.values) {
-    testWidgets('a text field ($look): the box a block of its size, no focus, no taps, nothing to read', (t) async {
+    testWidgets('a text field ($look): the box a block or, inset, lines in it; no focus, no taps, nothing to read', (
+      t,
+    ) async {
       final h = t.ensureSemantics();
       final focus = FocusNode();
       addTearDown(focus.dispose);
@@ -176,8 +178,14 @@ void main() {
       await t.pumpWidget(_scoped(field()));
       final whole = t.getRect(find.byType(SheenTextField));
       expect(whole, live, reason: 'a skeleton field keeps the field\'s size');
-      final box = _blockOf(find.byType(EditableText));
-      _expectBlock(t, box, _corners);
+      // above, the box is a block of its size; inset, the box stays drawn with its lines in it
+      // (skeleton_inset_field_test.dart)
+      final box = switch (look) {
+        SheenFieldLook.above => _blockOf(find.byType(EditableText)),
+        SheenFieldLook.inset =>
+          find.descendant(of: find.byType(SheenTextField), matching: find.byType(DecoratedBox)).first,
+      };
+      if (look == SheenFieldLook.above) _expectBlock(t, box, _corners);
       expect(t.getSize(box).width, 320);
       expect(t.getSize(box).height, greaterThanOrEqualTo(50));
       // the error under the box: a line as wide as the field
@@ -192,9 +200,12 @@ void main() {
         expect(t.getRect(box).top, t.getRect(label).bottom + 6);
         _expectBlock(t, label, _corners);
       } else {
-        // the label sits inside the box, under its block
+        // the box is no block; the label is a line 10 inside its top
         expect(t.getRect(box).top, whole.top);
-        expect(t.getRect(_blockOf(find.text('Email'))), t.getRect(box));
+        expect(find.ancestor(of: box, matching: find.byKey(_block)), findsNothing);
+        final label = _blockOf(find.text('Email'));
+        expect(t.getRect(label).top, t.getRect(box).top + 10);
+        _expectBlock(t, label, _corners);
       }
       await t.tap(find.byType(EditableText), warnIfMissed: false);
       focus.requestFocus();

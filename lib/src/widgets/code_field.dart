@@ -12,12 +12,19 @@ const double _digitSize = 28;
 /// has focus, in the accent text colour.
 const double _ring = 1.5, _ringNext = 2;
 
+/// The corner radius of a [SheenCodeField] box, and of its block inside a [SheenSkeletonScope].
+const double _boxRadius = 16;
+
 /// A one-time-code field: one box per digit, its digit in 28-point bold tabular figures and a 1.5-point ring in the
 /// separator colour around it, the next box ringed in the accent while the field has focus.
 ///
 /// It takes digits only (Eastern Arabic ٠-٩ and Persian ۰-۹, typed, pasted or autofilled, become 0-9), offers one-time-code autofill (the code from a text message on iOS and Android) and calls
 /// [onCompleted] once each time the code reaches [length] digits. The boxes shrink to fit narrow screens, always left
 /// to right. Screen readers read it as one field with [semanticLabel].
+///
+/// Inside a [SheenSkeletonScope] each box is a block in the track colour at the box's size, place and 16-point
+/// corners, its digit hidden. The field then takes no focus, no taps and says nothing, and [autofocus] waits until the
+/// scope is gone.
 ///
 /// ```dart
 /// SheenCodeField(controller: code, length: 6, semanticLabel: 'Enter the 6-digit code', onCompleted: verify)
@@ -110,6 +117,19 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
 
   @override
   Widget build(BuildContext context) {
+    // inside a SheenSkeletonScope the boxes are blocks; the field takes no focus, no taps and says nothing, and its
+    // autofocus waits until the scope is gone
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    return IgnorePointer(
+      ignoring: skeleton,
+      child: ExcludeFocus(
+        excluding: skeleton,
+        child: ExcludeSemantics(excluding: skeleton, child: _field(context, skeleton)),
+      ),
+    );
+  }
+
+  Widget _field(BuildContext context, bool skeleton) {
     final t = context.sheen;
     final v = widget.controller.text;
     final n = widget.length;
@@ -152,7 +172,7 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
                     ),
                     controller: widget.controller,
                     focusNode: _focus,
-                    autofocus: widget.autofocus,
+                    autofocus: widget.autofocus && !skeleton,
                     style: digits,
                     cursorColor: const Color(0x00000000),
                     backgroundCursorColor: const Color(0x00000000),
@@ -182,21 +202,29 @@ class _SheenCodeFieldState extends State<SheenCodeField> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         for (var i = 0; i < n; i++)
-                          Container(
-                            key: ValueKey('sheen-code-box-$i'),
-                            width: width,
-                            height: height,
-                            margin: const EdgeInsets.symmetric(horizontal: gap / 2),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: SheenNested.of(context) ? t.colors.surfaceMuted : t.colors.surface,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: _focus.hasFocus && i == next ? t.colors.accentText : t.colors.separator,
-                                width: _focus.hasFocus && i == next ? _ringNext : _ring,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: gap / 2),
+                            // inside a SheenSkeletonScope, a block of the box's size and corners, its digit hidden
+                            child: SheenSkeletonBlock(
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(_boxRadius)),
+                              ),
+                              child: Container(
+                                key: ValueKey('sheen-code-box-$i'),
+                                width: width,
+                                height: height,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: SheenNested.of(context) ? t.colors.surfaceMuted : t.colors.surface,
+                                  borderRadius: const BorderRadius.all(Radius.circular(_boxRadius)),
+                                  border: Border.all(
+                                    color: _focus.hasFocus && i == next ? t.colors.accentText : t.colors.separator,
+                                    width: _focus.hasFocus && i == next ? _ringNext : _ring,
+                                  ),
+                                ),
+                                child: Text(i < v.length ? v[i] : '', style: digits.copyWith(color: t.colors.text)),
                               ),
                             ),
-                            child: Text(i < v.length ? v[i] : '', style: digits.copyWith(color: t.colors.text)),
                           ),
                       ],
                     ),
