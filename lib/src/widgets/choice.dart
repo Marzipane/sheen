@@ -1,18 +1,20 @@
 // Flutter 3.47 deprecates this import for package:material_ui; sheen still supports 3.41, which has no material_ui.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import 'package:sheen/sheen.dart';
 
 import '../foundation/material_bridge.dart';
 
-/// One choice of a [SheenChoiceList]: its [value], how it reads, and a short [tag] before it (a currency's code).
+/// One choice of a [SheenChoiceList] or a [SheenChoiceGroup]: its [value], how it reads, a short [tag] before it (a
+/// currency's code) and an [icon].
 ///
 /// {@category Selection}
 @immutable
 class SheenChoice<T> {
   /// A choice of [value] titled [title].
-  const SheenChoice({required this.value, required this.title, this.detail, this.tag});
+  const SheenChoice({required this.value, required this.title, this.detail, this.tag, this.icon});
 
   /// What picking the choice returns.
   final T value;
@@ -23,8 +25,81 @@ class SheenChoice<T> {
   /// A second line under the title.
   final String? detail;
 
-  /// A short code before the title, such as "EUR".
+  /// A short code before the title, such as "EUR". A [SheenChoiceList] shows it.
   final String? tag;
+
+  /// A glyph ([SheenIcons]) on a 30-point tile before the title, as a [SheenListRow] draws it. A [SheenChoiceGroup]
+  /// shows it.
+  final String? icon;
+}
+
+/// The check on the current choice of a [SheenChoiceList] and a [SheenChoiceGroup]: 18 points in the accent text
+/// colour.
+Widget _check(SheenThemeData t) => SheenIcon(SheenIcons.check, size: 18, stroke: 2.4, color: t.colors.accentText);
+
+/// The choices as one grouped card in a page's own flow, as a settings list holds them, with a check on the
+/// [current] one: one [SheenListRow] per choice with its [SheenChoice.icon] on a 30-point tile, its title in bold and
+/// its detail under it. The rows take [SheenRowDensity.comfortable]'s room, at least 52 high and 16 at the sides; the
+/// check, 18 points in the accent text colour, sits at the end, and the other rows keep its room.
+///
+/// Unlike [SheenChoiceList] it neither scrolls nor filters: it is as tall as its rows, so a page's scroll holds it
+/// with the rest of the page. A screen reader hears a radio group: each row checked or not, one of a group.
+///
+/// ```dart
+/// SheenChoiceGroup<String>(
+///   current: method,
+///   choices: const [
+///     SheenChoice(value: 'card', title: 'Card', icon: SheenIcons.card),
+///     SheenChoice(value: 'wallet', title: 'Wallet', icon: SheenIcons.wallet),
+///   ],
+///   onPick: (v) => setState(() => method = v),
+/// )
+/// ```
+///
+/// {@category Selection}
+class SheenChoiceGroup<T> extends StatelessWidget {
+  /// A group of [choices] with [current] checked.
+  const SheenChoiceGroup({super.key, required this.choices, required this.onPick, this.current});
+
+  /// The choices, in the order to show them.
+  final List<SheenChoice<T>> choices;
+
+  /// The current value, checked; nothing is checked when null.
+  final T? current;
+
+  /// Called with the tapped choice's value.
+  final ValueChanged<T> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.sheen;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.radioGroup,
+      child: SheenListGroup(
+        children: [
+          for (final c in choices)
+            // one node per row: its label, its tap and its radio state
+            MergeSemantics(
+              child: Semantics(
+                inMutuallyExclusiveGroup: true,
+                checked: c.value == current,
+                child: SheenListRow(
+                  title: c.title,
+                  subtitle: c.detail,
+                  icon: c.icon,
+                  titleWeight: SheenWeight.bold,
+                  density: SheenRowDensity.comfortable,
+                  trailing: Visibility.maintain(visible: c.value == current, child: _check(t)),
+                  onTap: () => onPick(c.value),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Opens a sheet with a [SheenChoiceList] and returns the picked value, or null when the sheet is closed.
@@ -279,7 +354,7 @@ class _SheenChoiceListState<T> extends State<SheenChoiceList<T>> {
                             ],
                           ),
                         ),
-                        if (on) SheenIcon(SheenIcons.check, size: 18, stroke: 2.4, color: t.colors.accentText),
+                        if (on) _check(t),
                       ],
                     ),
                   ),
