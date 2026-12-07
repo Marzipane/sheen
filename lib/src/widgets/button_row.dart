@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/space.dart';
+import 'buttons.dart';
+import 'label_lines.dart';
 
 /// Buttons side by side across the width they are given, [SheenSpace.s] apart, as the actions under a card.
 ///
@@ -19,6 +21,10 @@ import '../foundation/space.dart';
 /// With [widths] [SheenButtonWidths.equal] the buttons take the same width, such as Clear all beside Show 9 results at
 /// the foot of a sheet.
 ///
+/// With [labelLines] [SheenLabelLines.two] each button's label may wrap to a second line, such as a label set
+/// elsewhere that can be long; a button whose label does not fit beside the others still moves to a line of its own,
+/// and its line grows with it.
+///
 /// ```dart
 /// SheenButtonRow(children: [
 ///   SheenPrimaryButton(label: 'Track', expand: true, height: SheenControlSize.button, onPressed: track),
@@ -27,14 +33,18 @@ import '../foundation/space.dart';
 /// ```
 ///
 /// {@category Buttons}
-class SheenButtonRow extends MultiChildRenderObjectWidget {
+class SheenButtonRow extends StatelessWidget {
   /// A row of [children].
   const SheenButtonRow({
     super.key,
-    required super.children,
+    required this.children,
     this.widths = SheenButtonWidths.label,
     this.spacing = SheenSpace.s,
+    this.labelLines = SheenLabelLines.one,
   });
+
+  /// The buttons, first at the start.
+  final List<Widget> children;
 
   /// How the buttons share a line: by their labels (the default) or equally.
   final SheenButtonWidths widths;
@@ -42,16 +52,34 @@ class SheenButtonRow extends MultiChildRenderObjectWidget {
   /// The space between the buttons, across and between lines; [SheenSpace.s] by default.
   final double spacing;
 
+  /// How many lines the label of each [SheenPrimaryButton] and [SheenSecondaryButton] in the row may take, unless the
+  /// button sets its own `labelLines`: one (the default) or two.
+  final SheenLabelLines labelLines;
+
+  @override
+  Widget build(BuildContext context) => SheenLabelLinesScope(
+    lines: labelLines,
+    child: _ButtonRowLayout(widths: widths, gap: spacing, children: children),
+  );
+}
+
+/// The layout of a [SheenButtonRow].
+class _ButtonRowLayout extends MultiChildRenderObjectWidget {
+  const _ButtonRowLayout({required this.widths, required this.gap, required super.children});
+
+  final SheenButtonWidths widths;
+  final double gap;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderButtonRow(textDirection: Directionality.of(context), widths: widths, gap: spacing);
+      _RenderButtonRow(textDirection: Directionality.of(context), widths: widths, gap: gap);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderButtonRow)
       ..textDirection = Directionality.of(context)
       ..widths = widths
-      ..gap = spacing;
+      ..gap = gap;
   }
 }
 
