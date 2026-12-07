@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
+import '../glass/opaque.dart';
+
 /// The bar's height when it shows a figure, or a [SheenPrimaryVariant.satin] action alone.
 const double _barHeight = 72;
 
@@ -103,7 +105,7 @@ class SheenActionBar extends StatelessWidget {
         variant: variant,
         labelLines: labelLines,
       );
-      return SheenGlass(
+      return _OnGlass(
         shape: shape,
         child: switch (variant) {
           SheenPrimaryVariant.glass => Padding(
@@ -158,7 +160,7 @@ class SheenActionBar extends StatelessWidget {
               ),
           ],
         );
-    return SheenGlass(
+    return _OnGlass(
       shape: shape,
       child: switch (labelLines) {
         SheenLabelLines.one => SizedBox(
@@ -191,6 +193,36 @@ class SheenActionBar extends StatelessWidget {
       },
     );
   }
+}
+
+/// The bar's glass with its content drawn over it. [SheenGlass] paints its highlight and edge lines over its own
+/// child, and a bar that grows sets its figure under the highlight, which greys it; over the glass, the figure, the
+/// caption and the button keep their colours. The glass takes the content's size and draws as before, and the
+/// content is clipped to the bar's shape wherever the glass would clip it.
+class _OnGlass extends StatelessWidget {
+  const _OnGlass({required this.shape, required this.child});
+
+  final ShapeBorder shape;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    // the glass's shadow and, on opaque glass, the button's reach past the bar
+    clipBehavior: Clip.none,
+    children: [
+      Positioned.fill(
+        child: SheenGlass(shape: shape, child: const SizedBox.expand()),
+      ),
+      if (sheenGlassOpaque(context))
+        child
+      else
+        ClipPath(
+          clipper: ShapeBorderClipper(shape: shape, textDirection: Directionality.maybeOf(context)),
+          child: child,
+        ),
+    ],
+  );
 }
 
 /// A [SheenLabelLines.two] bar's figure and action, laid out as the web bar's flex wrap: on one line while the
