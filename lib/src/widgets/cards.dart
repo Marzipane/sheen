@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
+import 'package:sheen/src/glass/color_matrix.dart';
 
 /// A card: [SheenColors.surface] with 24-point corners and, in light, a soft two-layer shadow. Inside a sheet
 /// ([SheenNested]) it takes [SheenColors.surfaceMuted] and no shadow. It clips its child to its corners.
@@ -207,13 +208,7 @@ class SheenImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: t.isDark ? [t.colors.track, t.colors.surface] : [t.colors.surfaceMuted, t.colors.track],
-        ),
-      ),
+      decoration: BoxDecoration(gradient: _placeholderGradient(t)),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -227,5 +222,140 @@ class SheenImagePlaceholder extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The soft gradient behind a missing or loading photo, as [SheenImagePlaceholder] and [SheenPhotoCard] draw it.
+LinearGradient _placeholderGradient(SheenThemeData t) => LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: t.isDark ? [t.colors.track, t.colors.surface] : [t.colors.surfaceMuted, t.colors.track],
+);
+
+/// The space between a [SheenPhotoCard]'s edges and its text.
+const double _photoCardInset = SheenSpace.l;
+
+/// How far above a [SheenPhotoCard]'s text its darkened foot starts to fade in, as on a city tile.
+const double _photoCardScrimRoom = 28;
+
+/// The brightness and the saturation of a [SheenPhotoCard]'s photo in the dark theme.
+const double _photoDarkBrightness = .78, _photoDarkSaturation = .9;
+
+/// A photo with a caption at its foot, such as a room or a service at the top of a detail page.
+///
+/// [image] fills the card at [height] (120 by default), clipped to [SheenRadius.photo]. [title] in
+/// [SheenType.headline] and an optional [subtitle] line in [SheenType.footnote], both in [SheenOnPhoto.text], sit 16
+/// in from the foot's start corner, over a darkened foot ([SheenOnPhoto.scrim]) that starts 28 above the text. While
+/// the image loads, or when it fails, the card shows the gradient of a [SheenImagePlaceholder]. In the dark theme the
+/// photo dims to 78 % brightness and 90 % saturation, so it does not glare on a dark page. At large text sizes the card
+/// grows past [height] to hold its text, keeping 16 above it. It takes the width it is given.
+///
+/// A screen reader hears the title and the line as one label; with [onTap] the card is a button.
+///
+/// ```dart
+/// SheenPhotoCard(image: const AssetImage('images/room.jpg'), title: 'Living room', subtitle: '3 items', onTap: open)
+/// ```
+///
+/// {@category Content}
+class SheenPhotoCard extends StatelessWidget {
+  /// A card showing [image] under [title].
+  const SheenPhotoCard({
+    super.key,
+    required this.image,
+    required this.title,
+    this.subtitle,
+    this.height = 120,
+    this.onTap,
+  });
+
+  /// The photo, drawn to cover the card.
+  final ImageProvider image;
+
+  /// The caption's first line, in [SheenType.headline].
+  final String title;
+
+  /// A line under [title], in [SheenType.footnote].
+  final String? subtitle;
+
+  /// The card's height; it grows past it when large text needs the room.
+  final double height;
+
+  /// Called on a tap; null leaves the card as a picture with a caption, not a button.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.sheen;
+    final placeholder = DecoratedBox(
+      key: const ValueKey('sheen-photo-card-placeholder'),
+      decoration: BoxDecoration(gradient: _placeholderGradient(t)),
+    );
+    // the dark theme dims the photo itself; the placeholder and the text keep their colours
+    Widget shown(Widget picture) => t.isDark
+        ? ColorFiltered(
+            colorFilter: ColorFilter.matrix(
+              sheenColorMatrix(saturation: _photoDarkSaturation, brightness: _photoDarkBrightness),
+            ),
+            child: picture,
+          )
+        : picture;
+    final photo = Image(
+      image: image,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => placeholder,
+      frameBuilder: (context, child, frame, sync) => sync || frame != null ? shown(child) : placeholder,
+    );
+    final caption = Padding(
+      padding: const EdgeInsets.all(_photoCardInset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: t.type.headline.copyWith(color: SheenOnPhoto.text)),
+          if (subtitle case final line?) Text(line, style: t.type.footnote.copyWith(color: SheenOnPhoto.text)),
+        ],
+      ),
+    );
+    final card = ClipRRect(
+      borderRadius: BorderRadius.circular(SheenRadius.photo),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: Stack(
+          alignment: AlignmentDirectional.bottomStart,
+          children: [
+            Positioned.fill(child: photo),
+            // the caption sizes the foot; its scrim reaches above the caption's padding, up to the card's top at most
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  top: _photoCardInset - _photoCardScrimRoom,
+                  child: DecoratedBox(decoration: BoxDecoration(gradient: SheenOnPhoto.scrim)),
+                ),
+                caption,
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    final label = [title, ?subtitle].join(', ');
+    return onTap == null
+        ? Semantics(
+            container: true,
+            label: label,
+            child: ExcludeSemantics(child: card),
+          )
+        : SheenPressable(
+            onTap: onTap,
+            semanticLabel: label,
+            minSize: 0,
+            child: ExcludeSemantics(child: card),
+          );
   }
 }

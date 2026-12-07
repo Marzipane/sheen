@@ -695,15 +695,7 @@ class SheenCityTile extends StatelessWidget {
                     right: 0,
                     bottom: 0,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: onPhoto
-                            ? const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0x00000000), Color(0xB8000000)],
-                              )
-                            : null,
-                      ),
+                      decoration: BoxDecoration(gradient: onPhoto ? SheenOnPhoto.scrim : null),
                       child: Padding(padding: const EdgeInsets.fromLTRB(12, 28, 12, 10), child: text),
                     ),
                   ),
