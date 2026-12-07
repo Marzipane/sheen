@@ -4,7 +4,8 @@ import 'package:sheen/sheen.dart';
 import 'package:sheen/src/glass/color_matrix.dart';
 
 /// A card: [SheenColors.surface] with 24-point corners and, in light, a soft two-layer shadow. Inside a sheet
-/// ([SheenNested]) it takes [SheenColors.surfaceMuted] and no shadow. It clips its child to its corners.
+/// ([SheenNested]) it takes [SheenColors.surfaceMuted] and no shadow. It clips its child to its corners, and tells it
+/// its fill through a [SheenGround].
 ///
 /// {@category Content}
 class SheenCard extends StatelessWidget {
@@ -33,17 +34,38 @@ class SheenCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final nested = SheenNested.of(context);
+    final fill = color ?? (nested ? t.colors.surfaceMuted : t.colors.surface);
     return Container(
       padding: padding,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: color ?? (nested ? t.colors.surfaceMuted : t.colors.surface),
+        color: fill,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: t.isDark || nested ? null : lightShadow,
       ),
-      child: child,
+      child: SheenGround(color: fill, child: child),
     );
   }
+}
+
+/// Tells the widgets under it the colour of the surface they sit on, so a ring that sets a part apart from what it
+/// overlaps, such as the ring around each face of a `SheenAvatarStack`, takes that colour. [SheenCard], and so
+/// [SheenListGroup], places one with its fill; outside one the ground is the page's [SheenColors.background].
+///
+/// {@category Content}
+class SheenGround extends InheritedWidget {
+  /// Says that [child] sits on [color].
+  const SheenGround({super.key, required this.color, required super.child});
+
+  /// The colour of the surface.
+  final Color color;
+
+  /// The colour of the nearest ground around [context]; [SheenColors.background] outside one.
+  static Color of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SheenGround>()?.color ?? context.sheen.colors.background;
+
+  @override
+  bool updateShouldNotify(SheenGround oldWidget) => color != oldWidget.color;
 }
 
 /// A save (heart) button for photos: a clear glass circle with a white heart, filled once saved; [size] points across

@@ -50,6 +50,48 @@ const double _comfortableTop = 14;
 /// The space between a [SheenRowDensity.comfortable] row's parts.
 const double _comfortableGap = 14;
 
+/// Where a [SheenListRow] puts its [SheenListRow.value] and [SheenListRow.trailing] widget.
+///
+/// {@category Content}
+enum SheenRowTrailingAlign {
+  /// After the text, centred on the row, as a setting's value or a switch sits. A trailing widget replaces the
+  /// chevron.
+  center,
+
+  /// At the end of the title's line, such as a status pill or a short value, with the subtitle running under the title
+  /// and them. A tappable row keeps its chevron after them, centred on the row. The tile, the text, the value or
+  /// trailing widget and the chevron sit 12 apart, and the subtitle 2 under the title's line, at either density.
+  ///
+  /// In a [SheenListGroup] narrower than 18 times its text size (the largest text sizes, narrow phones) every row
+  /// with this alignment moves its value and trailing widget under its text, 5 below and at the start; the chevron
+  /// stays at the end. A row outside a group measures its own width.
+  firstLine,
+}
+
+/// The space between the parts of a [SheenRowTrailingAlign.firstLine] row, across: the tile, the text, the value or
+/// trailing widget and the chevron.
+const double _firstLineGap = SheenSpace.m;
+
+/// The space between a [SheenRowTrailingAlign.firstLine] row's title line and its subtitle.
+const double _firstLineRowGap = 2;
+
+/// A list narrower than this many times its text size moves the value and trailing widget of its
+/// [SheenRowTrailingAlign.firstLine] rows under their text.
+const double _narrowEms = 18;
+
+/// The width of the [SheenListGroup] around its rows.
+class _ListWidth extends InheritedWidget {
+  const _ListWidth({required this.width, required super.child});
+
+  final double width;
+
+  /// The width of the group around [context], or null outside a group.
+  static double? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_ListWidth>()?.width;
+
+  @override
+  bool updateShouldNotify(_ListWidth oldWidget) => width != oldWidget.width;
+}
+
 /// The glyph tile at the start of a [SheenListRow] and a [SheenTileRow]: [icon] on a 30-point tile of [color] with
 /// 8-point corners, or round. With no [color] the tile is the accent and its glyph [SheenColors.onAccent]; on a tile
 /// colour of the app's the glyph is [SheenTint.glyph]. A [glyph] colour wins over both. Inside a
@@ -80,12 +122,16 @@ Widget _glyphTile(
   );
 }
 
+/// A row's [SheenListRow.leading] or [SheenTileRow.leading] widget in the glyph tile's place: screen readers skip it,
+/// and inside a [SheenSkeletonScope] it becomes a block of its own size.
+Widget _leadingSlot(Widget leading) => ExcludeSemantics(child: SheenSkeletonBlock(child: leading));
+
 /// A line of a row's text, a block as wide as the text column inside a [SheenSkeletonScope].
 Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: text);
 
-/// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has,
-/// then a [caption], the [title] and a [subtitle] line, and an optional [trailing] widget, such as a [SheenStatusPill].
-/// All of it centres on the row. A card often holds a [SheenButtonRow] under it.
+/// The head of a card that names one thing, such as a booking: a glyph tile at the start, as a [SheenListRow] has, or a
+/// [leading] widget in its place, then a [caption], the [title] and a [subtitle] line, and an optional [trailing]
+/// widget, such as a [SheenStatusPill]. All of it centres on the row. A card often holds a [SheenButtonRow] under it.
 ///
 /// ```dart
 /// SheenCard(
@@ -93,11 +139,11 @@ Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, chi
 ///   child: Column(
 ///     crossAxisAlignment: CrossAxisAlignment.stretch,
 ///     children: [
-///       const SheenTileRow(icon: SheenIcons.calendar, caption: 'Tomorrow', title: 'Deep clean', subtitle: '10:00 to 13:00'),
+///       const SheenTileRow(icon: SheenIcons.calendar, caption: 'Tomorrow', title: 'Team meeting', subtitle: '10:00 to 11:00'),
 ///       const SizedBox(height: SheenSpace.m),
 ///       SheenButtonRow(
 ///         children: [
-///           SheenPrimaryButton(label: 'Track', expand: true, height: SheenControlSize.button, onPressed: track),
+///           SheenPrimaryButton(label: 'Open', expand: true, height: SheenControlSize.button, onPressed: open),
 ///         ],
 ///       ),
 ///     ],
@@ -110,17 +156,23 @@ class SheenTileRow extends StatelessWidget {
   /// A row titled [title].
   const SheenTileRow({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     this.iconColor,
     this.glyphColor,
     this.caption,
     this.subtitle,
     this.trailing,
-  });
+  }) : assert((icon == null) != (leading == null), 'give either icon or leading');
 
-  /// The glyph on the tile ([SheenIcons]).
-  final String icon;
+  /// The glyph on the tile ([SheenIcons]); give it or [leading].
+  final String? icon;
+
+  /// A widget in the glyph tile's place, given instead of [icon], such as a `SheenAvatar` of
+  /// [SheenAvatarSize.small] or a stack of them. At the tile's 30 points high the row keeps its height, and the text
+  /// starts [SheenSpace.m] after it. Screen readers skip it; say what it shows in the [title] or the [caption].
+  final Widget? leading;
 
   /// The tile colour; [SheenColors.accent] when null.
   final Color? iconColor;
@@ -147,7 +199,10 @@ class SheenTileRow extends StatelessWidget {
     final muted = t.colors.textSecondary;
     return Row(
       children: [
-        _glyphTile(context, icon, color: iconColor, glyph: glyphColor),
+        if (icon case final name?)
+          _glyphTile(context, name, color: iconColor, glyph: glyphColor)
+        else
+          _leadingSlot(leading!),
         const SizedBox(width: SheenSpace.m),
         Expanded(
           child: Column(
@@ -167,6 +222,10 @@ class SheenTileRow extends StatelessWidget {
 }
 
 /// Inset grouped rows, as in iOS Settings: one rounded group with hairline separators between the rows.
+///
+/// When the group is narrower than 18 times its text size (the largest text sizes, narrow phones), its rows with
+/// [SheenRowTrailingAlign.firstLine] move their values and trailing widgets under their text, all of them together.
+///
 /// ```dart
 /// SheenListGroup(children: [
 ///   SheenListRow(title: 'Notifications', icon: SheenIcons.bell, iconColor: SheenTint.red, onTap: openNotifications),
@@ -187,29 +246,36 @@ class SheenListGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sep = context.sheen.colors.separator;
-    // SheenCard picks the level's surface (the surface on the page, the muted surface flat inside a sheet)
-    return SheenCard(
-      color: color,
-      radius: 20,
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) SizedBox(height: .5, child: ColoredBox(color: sep)),
-            children[i],
-          ],
-        ],
+    // SheenCard picks the level's surface (the surface on the page, the muted surface flat inside a sheet); the rows
+    // learn the group's width, so they switch their layout as one list
+    return LayoutBuilder(
+      builder: (context, box) => _ListWidth(
+        width: box.maxWidth,
+        child: SheenCard(
+          color: color,
+          radius: 20,
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) SizedBox(height: .5, child: ColoredBox(color: sep)),
+                children[i],
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// One row of a [SheenListGroup]: an optional 30-point glyph tile in [iconColor], the title with an optional [subtitle]
-/// and an optional [below] widget under it, an optional [value], then [trailing] (a switch) or, for a tappable row, a
-/// chevron that mirrors in right-to-left text. At least 50 points high, or 52 with [density]
-/// [SheenRowDensity.comfortable], which gives the parts the room of sheen's web list rows.
+/// One row of a [SheenListGroup]: an optional 30-point glyph tile in [iconColor] or a [leading] widget in its place,
+/// the title with an optional [subtitle] and an optional [below] widget under it, an optional [value], then [trailing]
+/// (a switch) or, for a tappable row, a chevron that mirrors in right-to-left text. At least 50 points high, or 52 with
+/// [density] [SheenRowDensity.comfortable], which gives the parts the room of sheen's web list rows. With
+/// [trailingAlign] [SheenRowTrailingAlign.firstLine] the value or trailing widget ends the title's line instead.
 ///
 /// A row with a [tone] is an action rather than a setting, such as Sign out in [SheenTone.danger]: its title takes the
 /// tone's colour and it has no chevron.
@@ -226,6 +292,7 @@ class SheenListRow extends StatelessWidget {
     this.titleWeight,
     this.tone,
     this.icon,
+    this.leading,
     this.iconColor,
     this.iconShape = BoxShape.rectangle,
     this.glyphColor,
@@ -235,7 +302,9 @@ class SheenListRow extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.density = SheenRowDensity.compact,
-  });
+    this.trailingAlign = SheenRowTrailingAlign.center,
+    this.valueFigures = SheenFigures.proportional,
+  }) : assert(icon == null || leading == null, 'give icon or leading, not both');
 
   /// The title.
   final String title;
@@ -264,6 +333,11 @@ class SheenListRow extends StatelessWidget {
   /// A glyph on a coloured tile at the start ([SheenIcons]).
   final String? icon;
 
+  /// A widget in the glyph tile's place, given instead of [icon], such as a `SheenAvatar` of
+  /// [SheenAvatarSize.small]. At the tile's 30 points high the row keeps the height and the text the place it has with
+  /// a tile. Screen readers skip it; say what it shows in the [title] or the [semanticLabel].
+  final Widget? leading;
+
   /// The tile colour; [SheenTint] has the usual ones.
   final Color? iconColor;
 
@@ -278,10 +352,16 @@ class SheenListRow extends StatelessWidget {
   /// A value before the chevron, such as the current setting.
   final String? value;
 
+  /// The figures of the [value]: [SheenFigures.proportional], the default, as the body text sets them, or
+  /// [SheenFigures.tabular] for counts, times and amounts that should line up from row to row.
+  final SheenFigures valueFigures;
+
   /// On a deal, the usual [value] struck through under it, as a hotel room shows it ("AED 18,930").
   final String? wasValue;
 
-  /// A widget at the end, such as a [SheenSwitch]; replaces the chevron.
+  /// A widget at the end, such as a [SheenSwitch], which replaces the chevron; with [trailingAlign]
+  /// [SheenRowTrailingAlign.firstLine], a widget at the end of the title's line, such as a [SheenStatusPill], and a
+  /// tappable row keeps its chevron.
   final Widget? trailing;
 
   /// Called when the row is tapped; null makes the row static.
@@ -293,13 +373,19 @@ class SheenListRow extends StatelessWidget {
   /// The row's height, padding and gaps: [SheenRowDensity.compact], the default, or [SheenRowDensity.comfortable].
   final SheenRowDensity density;
 
+  /// Where the [value] and [trailing] widget sit: [SheenRowTrailingAlign.center], the default, centres them on the
+  /// row after the text; [SheenRowTrailingAlign.firstLine] ends the title's line with them.
+  final SheenRowTrailingAlign trailingAlign;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    final (minHeight, side, top, gap) = switch (density) {
+    final (minHeight, side, top, densityGap) = switch (density) {
       SheenRowDensity.compact => (_compactHeight, _compactSide, _compactTop, _compactGap),
       SheenRowDensity.comfortable => (_comfortableHeight, _comfortableSide, _comfortableTop, _comfortableGap),
     };
+    final firstLine = trailingAlign == SheenRowTrailingAlign.firstLine;
+    final gap = firstLine ? _firstLineGap : densityGap;
     final titleStyle = t.type.body.copyWith(color: tone?.color(t.colors) ?? t.colors.text, fontWeight: titleWeight);
     // inside a SheenSkeletonScope the row is a skeleton: blocks for its parts, no chevron, no taps, nothing to read
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
@@ -308,37 +394,111 @@ class SheenListRow extends StatelessWidget {
         value ?? '',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: t.type.body.copyWith(color: t.colors.textSecondary),
+        style: valueFigures.apply(t.type.body.copyWith(color: t.colors.textSecondary)),
       ),
     );
     // A tappable row says its label once; only the below widget keeps its own words, which follow the label.
     Widget quiet(Widget child) => onTap == null ? child : ExcludeSemantics(child: child);
+    // on a deal the usual value struck under it, as a hotel room shows it
+    Widget valueBlock(CrossAxisAlignment align) => quiet(
+      wasValue == null
+          ? valueText
+          : Column(
+              crossAxisAlignment: align,
+              mainAxisSize: MainAxisSize.min,
+              children: [valueText, SheenWasPrice(wasValue!, size: 13)],
+            ),
+    );
     final subStyle = t.type.footnote.copyWith(color: t.colors.textSecondary);
-    final lines = subtitle == null
-        ? _line(Text(title, style: titleStyle))
+    final titleLine = _line(Text(title, style: titleStyle));
+    final subtitleLine = switch ((subtitle, subtitleLeading)) {
+      (null, _) => null,
+      (final sub?, null) => _line(Text(sub, style: subStyle)),
+      (final sub?, final lead?) => Row(
+        children: [
+          ExcludeSemantics(child: SheenSkeletonBlock(child: lead)),
+          const SizedBox(width: SheenSpace.xs),
+          Flexible(
+            child: _line(Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle)),
+          ),
+        ],
+      ),
+    };
+    final lines = subtitleLine == null
+        ? titleLine
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [
-              _line(Text(title, style: titleStyle)),
-              if (subtitleLeading case final lead?)
-                Row(
-                  children: [
-                    ExcludeSemantics(child: SheenSkeletonBlock(child: lead)),
-                    const SizedBox(width: SheenSpace.xs),
-                    Flexible(
-                      child: _line(Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle)),
-                    ),
-                  ],
-                )
-              else
-                _line(Text(subtitle!, style: subStyle)),
-            ],
+            children: [titleLine, subtitleLine],
           );
     final chevron = SheenIcon(SheenIcons.chevron, size: 16, stroke: 2, color: t.colors.textTertiary);
+    final chevronSlot = [
+      SizedBox(width: gap),
+      if (skeleton) Visibility.maintain(visible: false, child: chevron) else chevron,
+    ];
+    final ends = value != null || trailing != null;
     Widget row(bool pressed) => LayoutBuilder(
       builder: (context, box) {
         final valueMax = box.maxWidth * .45;
+        // At most 45 % of the row, so a long value ellipsizes before the title does.
+        final cappedValue = ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: valueMax),
+          child: valueBlock(CrossAxisAlignment.end),
+        );
+        // a list narrower than 18 times its text size moves the ends of its first-line rows under their text
+        final em = MediaQuery.textScalerOf(context).scale(t.type.body.fontSize!);
+        final under = firstLine && (_ListWidth.of(context) ?? box.maxWidth) < _narrowEms * em;
+        final Widget text;
+        if (!firstLine) {
+          text = below == null
+              ? quiet(lines)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    quiet(lines),
+                    const SizedBox(height: _belowGap),
+                    below!,
+                  ],
+                );
+        } else if (under) {
+          text = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              quiet(lines),
+              if (ends) ...[
+                const SizedBox(height: _belowGap),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (value != null) Flexible(child: valueBlock(CrossAxisAlignment.start)),
+                    if (value != null && trailing != null) SizedBox(width: gap),
+                    if (trailing != null) quiet(trailing!),
+                  ],
+                ),
+              ],
+              if (below != null) ...[const SizedBox(height: _belowGap), below!],
+            ],
+          );
+        } else {
+          // the title's line ends with the value and the trailing widget; the subtitle runs under all of them
+          text = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: quiet(titleLine)),
+                  if (value != null) ...[SizedBox(width: gap), cappedValue],
+                  if (trailing != null) ...[SizedBox(width: gap), quiet(trailing!)],
+                ],
+              ),
+              if (subtitleLine != null) ...[const SizedBox(height: _firstLineRowGap), quiet(subtitleLine)],
+              if (below != null) ...[const SizedBox(height: _belowGap), below!],
+            ],
+          );
+        }
         return AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           constraints: BoxConstraints(minHeight: minHeight),
@@ -346,46 +506,24 @@ class SheenListRow extends StatelessWidget {
           decoration: BoxDecoration(color: pressed ? t.colors.text.withValues(alpha: .06) : null),
           child: Row(
             children: [
-              if (icon != null) ...[
-                quiet(_glyphTile(context, icon!, color: iconColor, glyph: glyphColor, shape: iconShape)),
+              if (icon case final name?) ...[
+                quiet(_glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape)),
+                SizedBox(width: gap),
+              ] else if (leading case final lead?) ...[
+                _leadingSlot(lead),
                 SizedBox(width: gap),
               ],
-              Expanded(
-                child: below == null
-                    ? quiet(lines)
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          quiet(lines),
-                          const SizedBox(height: _belowGap),
-                          below!,
-                        ],
-                      ),
-              ),
-              if (value != null) ...[
-                SizedBox(width: gap),
-                // At most 45 % of the row, so a long value ellipsizes before the title does.
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: valueMax),
-                  child: quiet(
-                    wasValue == null
-                        ? valueText
-                        // on a deal the usual value struck under it, as a hotel room shows it
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [valueText, SheenWasPrice(wasValue!, size: 13)],
-                          ),
-                  ),
-                ),
-              ],
-              if (trailing != null) ...[
-                SizedBox(width: gap),
-                quiet(trailing!),
-              ] else if (onTap != null && tone == null) ...[
-                SizedBox(width: gap),
-                if (skeleton) Visibility.maintain(visible: false, child: chevron) else chevron,
+              Expanded(child: text),
+              if (firstLine) ...[
+                // on a first-line row the chevron follows the value or trailing widget, centred on the row
+                if (onTap != null && tone == null) ...chevronSlot,
+              ] else ...[
+                if (value != null) ...[SizedBox(width: gap), cappedValue],
+                if (trailing != null) ...[
+                  SizedBox(width: gap),
+                  quiet(trailing!),
+                ] else if (onTap != null && tone == null)
+                  ...chevronSlot,
               ],
             ],
           ),

@@ -36,6 +36,9 @@ abstract final class SheenIcons {
   /// The bookmark icon.
   static const String bookmark = 'bookmark';
 
+  /// The box icon.
+  static const String box = 'box';
+
   /// The broom icon.
   static const String broom = 'broom';
 
@@ -152,6 +155,9 @@ abstract final class SheenIcons {
 
   /// The link icon.
   static const String link = 'link';
+
+  /// The list icon.
+  static const String list = 'list';
 
   /// The location icon.
   static const String location = 'location';
@@ -378,6 +384,7 @@ abstract final class SheenIcons {
     bell,
     book,
     bookmark,
+    box,
     broom,
     calendarPlus,
     calendar,
@@ -417,6 +424,7 @@ abstract final class SheenIcons {
     layers,
     library,
     link,
+    list,
     location,
     lock,
     lyrics,

@@ -12,6 +12,7 @@ const Map<String, String> sheenStrokeIcons = {
   'book':
       r'''<path d="M5 4.5h10.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2Z"></path><path d="M5 17.5a2 2 0 0 1 2-2h10.5"></path><path d="M9 8.5h5"></path>''',
   'bookmark': r'''<path d="M7 4.5h10v15l-5-3.6-5 3.6Z"></path>''',
+  'box': r'''<path d="M4 8 12 4l8 4v8l-8 4-8-4Z"></path><path d="M4 8l8 4 8-4M12 12v8"></path>''',
   'broom':
       r'''<path d="M14.5 3.5 10 11"></path><path d="M7.2 10.4 13 13.6l-1.6 6.1c-3.2-.4-6.3-2.1-7.9-4.6Z"></path><path d="M8.6 15.5l-1.2 2.6M11 16.4l-.6 2.8"></path>''',
   'calendar-plus':
@@ -77,6 +78,7 @@ const Map<String, String> sheenStrokeIcons = {
   'library': r'''<path d="M5 4v16M9.8 4v16M14.2 5l4.8 15"></path>''',
   'link':
       r'''<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path>''',
+  'list': r'''<path d="M9 6.5h11M9 12h11M9 17.5h11"></path><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"></path>''',
   'location': r'''<path d="M20 4 4 11l7 2 2 7Z"></path>''',
   'lock':
       r'''<rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"></path>''',

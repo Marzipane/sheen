@@ -89,6 +89,9 @@ class SheenPresenceAvatar extends StatelessWidget {
 /// With [moreLabel], a stack of more than [max] people ends in a circle that counts the rest: six people with `max: 3`
 /// show two faces and "+4".
 ///
+/// A 2-point ring in the colour of the ground sets each circle apart from the one it covers: the fill of the
+/// [SheenCard] or [SheenListGroup] the stack sits in ([SheenGround]), else the page's background.
+///
 /// ```dart
 /// SheenAvatarStack(
 ///   names: people,
@@ -135,7 +138,7 @@ class SheenAvatarStack extends StatelessWidget {
     Widget ringed(Widget child) => DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: t.colors.background, width: 2),
+        border: Border.all(color: SheenGround.of(context), width: 2),
       ),
       child: child,
     );
