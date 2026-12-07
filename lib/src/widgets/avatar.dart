@@ -29,6 +29,22 @@ abstract final class SheenAvatarSize {
 /// The initials on a [SheenAvatarSize.xs] face: 9 points, half its height, where other sizes take 0.38 of theirs.
 const double _xsInitials = 9;
 
+/// How many letters of a person's name a [SheenAvatar] shows, for [SheenAvatar.initials] and
+/// `SheenAvatarStack.initials` in `package:sheen/social.dart`.
+///
+/// ```dart
+/// SheenAvatar(name: pro.name, size: SheenAvatarSize.small, initials: SheenInitials.one)
+/// ```
+///
+/// {@category Content}
+enum SheenInitials {
+  /// The first letter of the first word: "M" for "Maria Santos", such as the faces of a team in a list.
+  one,
+
+  /// The first letters of the first two words: "MS" for "Maria Santos". A one-word name gives one letter.
+  two,
+}
+
 /// A person's picture in a circle: the [image] when it loads, else their initials on a tint chosen by their [name]
 /// (always the same tint for the same name), else a person glyph.
 ///
@@ -36,10 +52,20 @@ const double _xsInitials = 9;
 /// SheenAvatar(name: 'Ada Lovelace', image: NetworkImage(user.photoUrl))
 /// ```
 ///
+/// The initials are two letters, or one with [initials] set to [SheenInitials.one], such as the faces of a team in a
+/// list; the avatar takes them from [name] itself ([initialsOf]).
+///
 /// {@category Content}
 class SheenAvatar extends StatelessWidget {
   /// An avatar for [name], [size] points across.
-  const SheenAvatar({super.key, this.name, this.image, this.size = 40, this.semanticLabel});
+  const SheenAvatar({
+    super.key,
+    this.name,
+    this.image,
+    this.size = 40,
+    this.semanticLabel,
+    this.initials = SheenInitials.two,
+  });
 
   /// The person's name, for the initials, the tint and (by default) screen readers.
   final String? name;
@@ -53,11 +79,38 @@ class SheenAvatar extends StatelessWidget {
   /// What a screen reader says; [name] when null.
   final String? semanticLabel;
 
-  /// The first letters of the first two words of [name], in capitals.
-  static String initialsOf(String name) {
-    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).take(2);
-    return words.map((w) => String.fromCharCode(w.runes.first).toUpperCase()).join();
+  /// How many letters of [name] the circle shows: two, the default, or one. A screen reader hears the whole name
+  /// either way.
+  final SheenInitials initials;
+
+  /// The first letters of the first two words of [name] ([SheenInitials.two]), or of the first word
+  /// ([SheenInitials.one]), in capitals.
+  ///
+  /// A word's letter is its first letter or digit, whole with any marks on it: a word of emoji or punctuation gives
+  /// none and is skipped, so "Maria 🌸 Santos" gives "MS", and a name without a letter gives an empty string. Two
+  /// Arabic initials are kept apart by a zero-width non-joiner, so they show as two letters, not joined as a word.
+  static String initialsOf(String name, {SheenInitials initials = SheenInitials.two}) {
+    final letters = [
+      for (final word in name.split(_space))
+        if (word.characters.where(_letter.hasMatch).firstOrNull case final letter?) letter.toUpperCase(),
+    ].take(initials == SheenInitials.one ? 1 : 2).toList();
+    return letters.join(letters.any(_joining.hasMatch) ? _nonJoiner : '');
   }
+
+  /// The runs of white space between the words of a name.
+  static final RegExp _space = RegExp(r'\s+');
+
+  /// A character that starts with a letter or a digit, in any script.
+  static final RegExp _letter = RegExp(r'^[\p{L}\p{N}]', unicode: true);
+
+  /// A letter of a script whose letters join their neighbours: Arabic, Syriac, N'Ko, Mongolian and Adlam.
+  static final RegExp _joining = RegExp(
+    r'\p{Script=Arabic}|\p{Script=Syriac}|\p{Script=Nko}|\p{Script=Mongolian}|\p{Script=Adlam}',
+    unicode: true,
+  );
+
+  /// The zero-width non-joiner, which keeps two letters of a joining script apart.
+  static const String _nonJoiner = '‌';
 
   /// The tint for [name], from [SheenTint.all] by a stable hash (FNV-1a), the same on every platform.
   static Color tintOf(String name) {
@@ -71,15 +124,16 @@ class SheenAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = name?.trim() ?? '';
-    final initials = initialsOf(n);
+    final letters = initialsOf(n, initials: initials);
+    // a name with no letter, such as one of emoji, gets the person glyph on the track, as no name does
     final fallback = DecoratedBox(
-      decoration: BoxDecoration(color: n.isEmpty ? context.sheen.colors.track : tintOf(n)),
+      decoration: BoxDecoration(color: letters.isEmpty ? context.sheen.colors.track : tintOf(n)),
       child: Center(
-        child: initials.isEmpty
+        child: letters.isEmpty
             ? SheenIcon(SheenIcons.userFill, size: size * .55, color: context.sheen.colors.textTertiary)
             : MediaQuery.withNoTextScaling(
                 child: Text(
-                  initials,
+                  letters,
                   style: context.sheen.type.headline.copyWith(
                     fontSize: size == SheenAvatarSize.xs ? _xsInitials : size * .38,
                     height: 1,
