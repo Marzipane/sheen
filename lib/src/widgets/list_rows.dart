@@ -634,25 +634,21 @@ class SheenListRow extends StatelessWidget {
     final titleStyle = t.type.body.copyWith(color: tone?.color(t.colors) ?? t.colors.text, fontWeight: titleWeight);
     // inside a SheenSkeletonScope the row is a skeleton: blocks for its parts, no chevron, no taps, nothing to read
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    final valueStyle = valueFigures.apply(t.type.body.copyWith(color: t.colors.textSecondary));
+    // on one line beside the text, ellipsized when it runs out of room
     final valueText = SheenSkeletonBlock(
-      child: Text(
-        value ?? '',
-        textAlign: _textAlign,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: valueFigures.apply(t.type.body.copyWith(color: t.colors.textSecondary)),
-      ),
+      child: Text(value ?? '', textAlign: _textAlign, maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle),
     );
     // A tappable row says its label once; only the below widget keeps its own words, which follow the label.
     Widget quiet(Widget child) => onTap == null ? child : ExcludeSemantics(child: child);
     // on a deal the usual value struck under it, as a hotel room shows it
-    Widget valueBlock(CrossAxisAlignment align) => quiet(
+    Widget valueBlock(CrossAxisAlignment align, Widget shown) => quiet(
       wasValue == null
-          ? valueText
+          ? shown
           : Column(
               crossAxisAlignment: align,
               mainAxisSize: MainAxisSize.min,
-              children: [valueText, SheenWasPrice(wasValue!, size: 13)],
+              children: [shown, SheenWasPrice(wasValue!, size: 13)],
             ),
     );
     final subStyle = t.type.footnote.copyWith(color: t.colors.textSecondary);
@@ -688,7 +684,7 @@ class SheenListRow extends StatelessWidget {
     // a first-line row in a narrow list: the value and the trailing widget under the text, at the start, side by side
     // while both fit the text's width. Otherwise each takes a line, the trailing widget 5 under the value, as the
     // mockups set them in a narrow list. Each takes at most the text's width, so at the largest text sizes a value wider
-    // than that ellipsizes and a pill wraps its label instead of running past the row's end.
+    // than that wraps over more lines, whole, and a pill wraps its label instead of running past the row's end.
     Widget stacked() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -700,7 +696,16 @@ class SheenListRow extends StatelessWidget {
             spacing: gap,
             runSpacing: _belowGap,
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: [if (value != null) valueBlock(CrossAxisAlignment.start), if (trailing != null) quiet(trailing!)],
+            children: [
+              if (value != null)
+                valueBlock(
+                  CrossAxisAlignment.start,
+                  SheenSkeletonBlock(
+                    child: Text(value!, textAlign: _textAlign, style: valueStyle),
+                  ),
+                ),
+              if (trailing != null) quiet(trailing!),
+            ],
           ),
         ],
         if (below != null) ...[const SizedBox(height: _belowGap), below!],
@@ -712,7 +717,7 @@ class SheenListRow extends StatelessWidget {
         // At most 45 % of the row, so a long value ellipsizes before the title does.
         final cappedValue = ConstrainedBox(
           constraints: BoxConstraints(maxWidth: valueMax),
-          child: valueBlock(CrossAxisAlignment.end),
+          child: valueBlock(CrossAxisAlignment.end, valueText),
         );
         // a list narrower than 18 times its text size moves the ends of its first-line rows under their text
         final em = MediaQuery.textScalerOf(context).scale(t.type.body.fontSize!);

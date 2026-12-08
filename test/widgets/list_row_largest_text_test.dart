@@ -151,8 +151,11 @@ void main() {
             expect(shown.width, natural);
             expect(paragraph.didExceedMaxLines, isFalse);
           } else {
-            // wider than the column alone: it ends in an ellipsis at the column's end
-            expect(shown.width, moreOrLessEquals(column.width, epsilon: .01));
+            // wider than the column alone: it wraps over more lines within the column, every letter shown
+            expect(shown.width, lessThanOrEqualTo(column.width + .01));
+            expect(paragraph.didExceedMaxLines, isFalse);
+            // taller than its one line at an unbounded width
+            expect(shown.height, greaterThan(paragraph.getMinIntrinsicHeight(double.infinity)));
           }
           for (final part in [shown, pill]) {
             expect(part.left, greaterThanOrEqualTo(column.left - .01));
