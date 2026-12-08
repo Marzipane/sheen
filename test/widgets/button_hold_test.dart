@@ -12,7 +12,7 @@ const _hold = Duration(seconds: 2);
 /// A step shorter than any hold, to stop just before one ends.
 const _tick = Duration(milliseconds: 1);
 
-/// The deal fill of sheen's web pages (`--sheen-deal-fill`), which `.o-danger-btn` fills with.
+/// The deal fill of sheen's web pages (`--sheen-deal-fill`) in light: the fill of a danger button.
 const _dealLight = Color(0xFFC62828);
 
 const _white = Color(0xFFFFFFFF);
@@ -164,11 +164,11 @@ void main() {
     });
 
     testWidgets(
-      'VoiceOver, with no long-press action, reads the hint after the label',
+      'VoiceOver, with no long-press action, reads a whole sentence as the hint after the label',
       (t) async {
         final handle = t.ensureSemantics();
         await t.pumpWidget(host(SheenPrimaryButton.hold(label: _label, holdDuration: _hold, onHeld: () {})));
-        expect(_node(t).hint, 'confirm');
+        expect(_node(t).hint, 'Double-tap and hold to confirm');
         handle.dispose();
       },
       variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS, TargetPlatform.macOS}),

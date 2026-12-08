@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 // Flutter 3.47 deprecates this import for package:material_ui; sheen still supports 3.41, which has no material_ui.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import 'package:sheen/sheen.dart';
@@ -112,6 +115,12 @@ class SheenTextField extends StatefulWidget {
 
   /// A fixed piece at the start of the field, before the text: a country code, a currency. It sits at the start edge,
   /// so it moves to the right in a right-to-left language.
+  ///
+  /// When it would leave the value less than four times the value's text size beside it (68 at the default size), as a
+  /// long piece does at the largest text sizes or in a narrow field, it moves to a line of its own above the value, at
+  /// the start edge and 8 over it, and wraps within the box if it is wider than the box. The value and [trailing] keep
+  /// the line under it, the value taking its whole width less [trailing]. A piece that fits keeps its place beside the
+  /// value.
   final Widget? leading;
 
   /// The direction of the text and [leading] inside the box, such as [TextDirection.ltr] for a phone number, an
@@ -269,56 +278,54 @@ class _SheenTextFieldState extends State<SheenTextField> {
       line,
       _directed(
         widget.textDirection,
-        Row(
-          children: [
-            if (widget.leading != null) ...[piece(widget.leading!), const SizedBox(width: SheenSpace.s)],
-            Expanded(
-              child: line(
-                SheenMaterialBridge(
-                  child: TextField(
-                    // Flutter's 20 points around a focused field, plus any bar floating over the bottom
-                    scrollPadding: EdgeInsets.fromLTRB(
-                      SheenSpace.xl,
-                      SheenSpace.xl,
-                      SheenSpace.xl,
-                      SheenSpace.xl + SheenBottomBarSpace.of(context),
-                    ),
-                    keyboardAppearance: t.brightness,
-                    controller: widget.controller,
-                    textDirection: widget.textDirection,
-                    focusNode: _focus,
-                    enabled: widget.enabled,
-                    onChanged: widget.onChanged,
-                    onSubmitted: widget.onSubmitted,
-                    onTap: widget.onTap,
-                    readOnly: widget.readOnly,
-                    obscureText: widget.obscureText,
-                    minLines: widget.minLines,
-                    maxLines: widget.maxLines,
-                    autocorrect: widget.autocorrect && !widget.obscureText,
-                    enableSuggestions: !widget.obscureText,
-                    keyboardType: widget.keyboardType,
-                    textInputAction: widget.textInputAction,
-                    autofillHints: widget.autofillHints,
-                    textCapitalization: widget.textCapitalization,
-                    inputFormatters: widget.inputFormatters,
-                    cursorColor: t.colors.accentText,
-                    style: valueStyle.copyWith(color: t.colors.text),
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      border: InputBorder.none,
-                      hintText: widget.placeholder,
-                      hintStyle: valueStyle.copyWith(color: t.colors.textTertiary),
-                    ),
-                  ),
+        _ValueRow(
+          minValue: _minValueEms * MediaQuery.textScalerOf(context).scale(valueStyle.fontSize!),
+          leading: widget.leading == null ? null : piece(widget.leading!),
+          trailing: trailing == null
+              ? null
+              : inset && skeleton
+              ? Visibility.maintain(visible: false, child: trailing)
+              : trailing,
+          value: line(
+            SheenMaterialBridge(
+              child: TextField(
+                // Flutter's 20 points around a focused field, plus any bar floating over the bottom
+                scrollPadding: EdgeInsets.fromLTRB(
+                  SheenSpace.xl,
+                  SheenSpace.xl,
+                  SheenSpace.xl,
+                  SheenSpace.xl + SheenBottomBarSpace.of(context),
+                ),
+                keyboardAppearance: t.brightness,
+                controller: widget.controller,
+                textDirection: widget.textDirection,
+                focusNode: _focus,
+                enabled: widget.enabled,
+                onChanged: widget.onChanged,
+                onSubmitted: widget.onSubmitted,
+                onTap: widget.onTap,
+                readOnly: widget.readOnly,
+                obscureText: widget.obscureText,
+                minLines: widget.minLines,
+                maxLines: widget.maxLines,
+                autocorrect: widget.autocorrect && !widget.obscureText,
+                enableSuggestions: !widget.obscureText,
+                keyboardType: widget.keyboardType,
+                textInputAction: widget.textInputAction,
+                autofillHints: widget.autofillHints,
+                textCapitalization: widget.textCapitalization,
+                inputFormatters: widget.inputFormatters,
+                cursorColor: t.colors.accentText,
+                style: valueStyle.copyWith(color: t.colors.text),
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  border: InputBorder.none,
+                  hintText: widget.placeholder,
+                  hintStyle: valueStyle.copyWith(color: t.colors.textTertiary),
                 ),
               ),
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: SheenSpace.s),
-              if (inset && skeleton) Visibility.maintain(visible: false, child: trailing) else trailing,
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -432,6 +439,214 @@ class _SheenTextFieldState extends State<SheenTextField> {
 /// The space above and below the text of a field of several lines: a one-line field's room around its line, so the
 /// first line sits where a one-line field's does.
 const double _linesInset = SheenSpace.ml;
+
+/// A [SheenTextField.leading] piece moves above the value once the value would keep less than this many times its text
+/// size beside it (68 at the default 17): room for six or seven letters of a proportional font, enough to read what
+/// one types beside the caret. A country code or a currency beside a value at the default text size leaves it far more.
+const double _minValueEms = 4;
+
+/// The space between a [SheenTextField.leading] piece and the value: across, and down when the piece sits above it;
+/// also between the value and a [SheenTextField.trailing] button.
+const double _pieceGap = SheenSpace.s;
+
+enum _ValueSlot { leading, value, trailing }
+
+/// The leading piece, the value and the trailing button of a [SheenTextField], laid out by [_RenderValueRow].
+class _ValueRow extends SlottedMultiChildRenderObjectWidget<_ValueSlot, RenderBox> {
+  const _ValueRow({this.leading, required this.value, this.trailing, required this.minValue});
+
+  final Widget? leading, trailing;
+  final Widget value;
+
+  /// The least width the value keeps beside the leading piece.
+  final double minValue;
+
+  @override
+  Iterable<_ValueSlot> get slots => _ValueSlot.values;
+
+  @override
+  Widget? childForSlot(_ValueSlot slot) => switch (slot) {
+    _ValueSlot.leading => leading,
+    _ValueSlot.value => value,
+    _ValueSlot.trailing => trailing,
+  };
+
+  @override
+  _RenderValueRow createRenderObject(BuildContext context) => _RenderValueRow(minValue, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderValueRow renderObject) => renderObject
+    ..minValue = minValue
+    ..textDirection = Directionality.of(context);
+}
+
+/// Where a [_RenderValueRow] puts its parts, and the constraints it lays each out under.
+typedef _ValueLayout = ({Size size, Map<_ValueSlot, (Offset, BoxConstraints)> parts});
+
+/// The value row of a [SheenTextField]: the leading piece, the value and the trailing button, [_pieceGap] apart and
+/// centred on the row, as a [Row] with the value [Expanded] lays them out. When the value would keep less than
+/// [minValue] beside the leading piece, the piece moves to a line of its own above, at the start edge and [_pieceGap]
+/// over the value, and wraps within the row if it is wider than the row; the value and the trailing button keep the
+/// line under it, the value taking the row's width less the button.
+class _RenderValueRow extends RenderBox with SlottedContainerRenderObjectMixin<_ValueSlot, RenderBox> {
+  _RenderValueRow(this._minValue, this._textDirection);
+
+  double _minValue;
+  set minValue(double value) {
+    if (value == _minValue) return;
+    _minValue = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox? get _leading => childForSlot(_ValueSlot.leading);
+  RenderBox get _value => childForSlot(_ValueSlot.value)!;
+  RenderBox? get _trailing => childForSlot(_ValueSlot.trailing);
+
+  /// The width of the pieces and gaps beside the value on its line, added up in a [Row]'s order.
+  double _beside({double? leading, double? trailing}) => [
+    if (leading != null) ...[leading, _pieceGap],
+    if (trailing != null) ...[_pieceGap, trailing],
+  ].fold(0.0, (a, b) => a + b);
+
+  /// Whether the leading piece, [leading] wide, leaves the value less than [_minValue] in a row [width] wide beside a
+  /// trailing button [trailing] wide.
+  bool _above(double width, double leading, double? trailing) =>
+      _beside(leading: leading, trailing: trailing) + _minValue > width;
+
+  _ValueLayout _layout(BoxConstraints constraints, ChildLayouter layoutChild) {
+    assert(constraints.hasBoundedWidth, 'a SheenTextField needs a bounded width');
+    final width = constraints.maxWidth;
+    // as a Row lays out the pieces beside its Expanded value: at their own width
+    final natural = BoxConstraints(maxHeight: constraints.maxHeight);
+    final leading = _leading, trailing = _trailing;
+    var leadConstraints = natural;
+    var lead = leading == null ? null : layoutChild(leading, natural);
+    final end = trailing == null ? null : layoutChild(trailing, natural);
+    final above = lead != null && _above(width, lead.width, end?.width);
+    // a piece wider than the row wraps within it
+    if (above && lead.width > width) {
+      leadConstraints = BoxConstraints(maxWidth: width, maxHeight: constraints.maxHeight);
+      lead = layoutChild(leading!, leadConstraints);
+    }
+    final valueWidth = math.max(0.0, width - _beside(leading: above ? null : lead?.width, trailing: end?.width));
+    final valueConstraints = BoxConstraints(
+      minWidth: valueWidth,
+      maxWidth: valueWidth,
+      maxHeight: constraints.maxHeight,
+    );
+    final value = layoutChild(_value, valueConstraints);
+    // the parts of the value's line in reading order
+    final inLine = [
+      if (lead != null && !above) (_ValueSlot.leading, lead, leadConstraints),
+      (_ValueSlot.value, value, valueConstraints),
+      if (end != null) (_ValueSlot.trailing, end, natural),
+    ];
+    final top = above ? lead!.height + _pieceGap : 0.0;
+    final line = inLine.fold(0.0, (highest, part) => math.max(highest, part.$2.height));
+    final size = constraints.constrain(Size(width, top + line));
+    final lineHeight = size.height - top;
+    final rtl = _textDirection == TextDirection.rtl;
+    final parts = <_ValueSlot, (Offset, BoxConstraints)>{};
+    // from the left, as a Row places them
+    var x = 0.0;
+    for (final (slot, box, childConstraints) in rtl ? inLine.reversed : inLine) {
+      parts[slot] = (Offset(x, top + (lineHeight - box.height) / 2), childConstraints);
+      x += box.width;
+      x += _pieceGap;
+    }
+    if (lead != null && above) parts[_ValueSlot.leading] = (Offset(rtl ? width - lead.width : 0, 0), leadConstraints);
+    return (size: size, parts: parts);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => _layout(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  void performLayout() {
+    final layout = _layout(constraints, ChildLayoutHelper.layoutChild);
+    size = layout.size;
+    for (final MapEntry(key: slot, value: (offset, _)) in layout.parts.entries) {
+      (childForSlot(slot)!.parentData! as BoxParentData).offset = offset;
+    }
+  }
+
+  /// The highest baseline of the parts, as a [Row]'s.
+  double? _highest(Iterable<double?> baselines) =>
+      baselines.nonNulls.fold<double?>(null, (highest, b) => highest == null ? b : math.min(highest, b));
+
+  @override
+  double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline) => _highest([
+    for (final MapEntry(key: slot, value: (offset, childConstraints)) in _layout(
+      constraints,
+      ChildLayoutHelper.dryLayoutChild,
+    ).parts.entries)
+      if (childForSlot(slot)!.getDryBaseline(childConstraints, baseline) case final distance?) distance + offset.dy,
+  ]);
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) => _highest([
+    for (final child in children)
+      if (child.getDistanceToActualBaseline(baseline) case final distance?)
+        distance + (child.parentData! as BoxParentData).offset.dy,
+  ]);
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    // the leading piece can move above the value
+    _leading?.getMinIntrinsicWidth(height) ?? 0,
+    _value.getMinIntrinsicWidth(height) + _beside(trailing: _trailing?.getMinIntrinsicWidth(height)),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _value.getMaxIntrinsicWidth(height) +
+      _beside(leading: _leading?.getMaxIntrinsicWidth(height), trailing: _trailing?.getMaxIntrinsicWidth(height));
+
+  double _intrinsicHeight(double width, double Function(RenderBox child, double width) height) {
+    final leading = _leading, trailing = _trailing;
+    final lead = leading?.getMaxIntrinsicWidth(double.infinity);
+    final end = trailing?.getMaxIntrinsicWidth(double.infinity);
+    final above = lead != null && _above(width, lead, end);
+    final value = height(_value, math.max(0, width - _beside(leading: above ? null : lead, trailing: end)));
+    final line = math.max(value, trailing == null ? 0.0 : height(trailing, end!));
+    if (leading == null) return line;
+    if (above) return height(leading, math.min(lead, width)) + _pieceGap + line;
+    return math.max(height(leading, lead!), line);
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _intrinsicHeight(width, (c, w) => c.getMinIntrinsicHeight(w));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _intrinsicHeight(width, (c, w) => c.getMaxIntrinsicHeight(w));
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(child, offset + (child.parentData! as BoxParentData).offset);
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in children.toList().reversed) {
+      final hit = result.addWithPaintOffset(
+        offset: (child.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, transformed) => child.hitTest(result, position: transformed),
+      );
+      if (hit) return true;
+    }
+    return false;
+  }
+}
 
 /// [child] under [direction] when one is set, so the text and the prefix inside a field read that way.
 Widget _directed(TextDirection? direction, Widget child) =>

@@ -1,9 +1,95 @@
+## 0.6.22
+
+Every new option below defaults to the look a widget had before. Changed lists three defaults that now match the
+design mockups: a section note's room, the ground under a page's bottom bar and an avatar's initials. Fixed lists a
+text field's leading piece that ran past its box at the largest text, a list row's value that a pill squeezed to
+nothing, three faults of a held button, initials taken from emoji, and a 0.6.21 entry filed under the wrong heading.
+
+- `SheenStrings.holdInstruction` ("Double-tap and hold to confirm"): how to act on a `SheenPrimaryButton.hold`, as a
+  whole sentence. VoiceOver and the web, which have no long-press action, read it as the hint after the button's
+  label. TalkBack still reads `SheenStrings.holdHint` ("confirm") with its long-press action. Apps pass their own
+  texts, Arabic included.
+- `SheenPressable.longPressInstruction`: the same whole sentence for any pressable, read where the platform has no
+  long-press action. Null, the default, reads `longPressHint` there, as before.
+- `SheenActionBanner.messageColor` (`SheenBannerMessageColor`): the colour of the message under the title.
+  `secondary`, the default, keeps the secondary text colour. `text` sets it in the text colour, #101318 in light and
+  #F5F6F8 in dark, the title's colour, as sheen's web alert sets its body under a title. Only the colour changes, on
+  every fill. A message without a title keeps the text colour either way. The default stays because some pages set
+  the detail under a title in the secondary colour, such as an offline note.
+- `SheenAvatar.initials` and `SheenAvatarStack.initials` (`SheenInitials`): `SheenInitials.one` shows the first letter
+  of the first word ("M" for "Maria Santos"), for the faces of a team in a list or a stack. `SheenAvatar.initialsOf`
+  takes the same option. The app still passes only the name, and a screen reader still hears the whole name.
+  `SheenInitials.two` stays the default and keeps the two letters of before.
+- `SheenAvatarSize.medium` (40): the size a `SheenAvatar` takes by default, now named.
+- `SheenScrollEdge.look` (`SheenScrollEdgeLook`): `hard` lays the page background, opaque, from the screen's edge to
+  12 points (`SheenScrollEdge.hardFade`) short of the edge's inner end, where it fades to clear, so nothing that
+  scrolls under a floating bar shows. An edge no taller than 12 fades over its whole height. `soft` stays the default
+  and keeps the fade of before.
+- `SheenPage.bottomEdge` picks the look of the edge under the page's bottom bar. The top edge stays soft.
+
+### Changed
+
+- `SheenSectionNote` keeps no room of its own, where it kept 4 at the sides and 8 above. The mockups set a note under
+  a group with no margin and no padding: its text starts flush with the cards beside it, and the page's gap between
+  blocks sits above it (16 on a page, 12 in a sheet). Every phone mockup that draws such a note sets it so. On a page
+  that puts 16 between blocks, a note under a list now starts 16 under it and flush with its edges, where it started
+  24 under it and 4 in. An app that places a note right under a block with no gap of its own adds one. It moves the
+  goldens that show a note (`patterns_light`, `patterns_dark`, `patterns_rtl`): the note's text moves 4 to the start,
+  and the scenario adds an 8 gap above it so its line stays where it was.
+- A `SheenPage` with a bottom bar sets it on a hard edge by default: the page background, opaque, from the top of the
+  bar down to the screen's end, under a 12-point fade above the bar. Content scrolled under the bar no longer shows
+  faintly behind the bar and in the strip below it, such as the day figures of a long month list; the glass of the
+  bar still blurs in the rows just above its top edge, along its upper band. Every phone mockup
+  with a floating bar ends its content above the bar and draws the bar on the bare background, with no fade.
+  `bottomEdge: SheenScrollEdgeLook.soft` keeps the fade of before. Scrolled to its end, the content still stops 24
+  above the bar. No golden scene draws a page with a bottom bar; an app's goldens with content under the bar move.
+- `SheenAvatar` sets its initials bold (700, was 600) and at the mockups' sizes: 15 points on a medium face (was
+  15.2) and 12 on a small one (was 11.4). An xs face keeps its 9, and any other size keeps 0.38 of its size. A
+  `SheenAvatarStack`'s faces follow; its count stays as it was. It moves the `details_*` goldens (the avatar stack's
+  30-point faces).
+
+### Fixed
+
+- `SheenTextField.leading` moves to a line of its own above the value when it would leave the value less than four
+  times the value's text size beside it (68 at the default 17, 211 at text scale 3.1). It sits at the start edge, 8
+  over the value, and wraps within the box when it is wider than the box; the value and `trailing` keep the line under
+  it, the value taking that line's width less the button. Before, the row gave the piece its own width, so at text
+  scale 3.1 a flag and country code ran 62 past the box of a phone field on a 375-point screen, in 0.6.19 as in
+  0.6.21. Both looks, right to left, and inside a `SheenSkeletonScope` (the piece a block of its size, the value a
+  line, the button hidden in its room). A piece that fits keeps its place beside the value, at the same size and
+  position as before; a narrow field with a piece and a trailing button that left the value under 4 em stacks too.
+- In a narrow `SheenListGroup`, a `SheenRowTrailingAlign.firstLine` row whose value and trailing widget don't both
+  fit the text's width gives each a line, the trailing widget 5 under the value, as the mockups set them in a narrow
+  list. The value shows whole, over more lines when it alone is wider than the text. Before, the trailing widget could
+  take the whole width less the 12 gap, so at text scale 3.1 on a 375-point phone a medium `SheenStatusPill` left a
+  value such as "12" or a price 0 wide, in both directions. A value and a widget that fit side by side keep their
+  line and their places.
+- A new `holdDuration` on a `SheenPrimaryButton.hold` or a `SheenPressable` while the finger was down threw
+  "setState() or markNeedsBuild() called when widget tree was locked" and left the button at 0.97 after the lift. The
+  change now ends the press: the button springs back (with Reduce Motion its dimming ends), and nothing fires, at the
+  old time or the new one. The next press waits for the new time.
+- A press that turned disabled before the finger lifted stayed pressed: with `loading` turned on, a `SheenDisabled`
+  put around the button or `onTap` set to null during a press, the lift left the button at 0.97 (dimmed with Reduce
+  Motion), even after loading ended. The lift now springs it back whatever the button's state. A disabled press
+  still starts no feedback.
+- On iOS, macOS and the web a `SheenPrimaryButton.hold` gave VoiceOver the bare `SheenStrings.holdHint` as its hint,
+  words written to follow "Double-tap and hold to", so it read "Hold to delete, button, confirm" and never said how
+  to act. It now reads `SheenStrings.holdInstruction`. The docs of `SheenPrimaryButton.hold` said a screen reader
+  gets a long-press action; they now say only TalkBack does.
+- `SheenAvatar.initialsOf` takes each word's first letter or digit whole, with any marks on it. A word of emoji or
+  punctuation gives no letter and is skipped ("Maria 🌸 Santos" gives "MS", where it gave "M🌸"), and a name with no
+  letter shows the person glyph on the track colour, as no name does. Two Arabic initials sit apart, kept from joining
+  into a word by a zero-width non-joiner; a Latin name keeps its plain two letters.
+- The 0.6.21 entry lists `SheenChip.iconOnly`'s 44-point box under Changed, where it sat under Fixed, and says how it
+  moves the chip's neighbours.
+
 ## 0.6.21
 
 Every new option below defaults to the look a widget had before. Changed lists five widgets that draw the shapes of
-their content inside a `SheenSkeletonScope`, where they drew their content or one slab: a loading page doesn't know
-its steps, code, words or title yet. Fixed lists the icon-only chip's tap box, a trailing pill that ran past a narrow
-row at the largest text, a status pill whose wrapped label filled it edge to edge, and docs that named page classes.
+their content inside a `SheenSkeletonScope`, where they drew their content or one slab (a loading page doesn't know
+its steps, code, words or title yet), and the icon-only chip's tap box. Fixed lists a trailing pill that ran past a
+narrow row at the largest text, a status pill whose wrapped label filled it edge to edge, and docs that named page
+classes.
 
 - `SheenPrimaryButton.hold`: a primary button that calls `onHeld` only after the finger stays down on it for
   `holdDuration`, for an action a stray tap must not start, such as an alarm. `holdDuration` is required and has no
@@ -30,6 +116,13 @@ row at the largest text, a status pill whose wrapped label filled it edge to edg
 
 ### Changed
 
+- `SheenChip.iconOnly` lays out in a 44-point box (`SheenSpace.hit`) by default, as a labelled chip in the same row
+  does, and the whole box takes taps: 3 past each side of the capsule and 4 above and below it (5 for a small chip).
+  0.6.20 laid it out and took taps at the 38 x 36 it draws (38 x 34 small), under the 44 points the other chips take.
+  The drawn capsule stays 38 x 36, a chip row beside labelled chips keeps its height, and a `SheenBadge` around the
+  chip stays at the capsule's corner. Outside a `SheenChipRow`, beside other widgets in a `Row` or a toolbar, the
+  larger box moves the chip's neighbours 6 points and can make the row 8 taller.
+  `tapTargetSize: SheenTapTargetSize.shrinkWrap` keeps the drawn size as the box.
 - `SheenStepsLine` inside a `SheenSkeletonScope` draws the shape of its steps. In `SheenStepsLook.bars` each 3-high
   bar is a square-ended block in the track colour, done and current bars too, and each label a block as wide as its
   bar at the label's line height (11.5 points at a 1.5 line height, 12 under the bar), an empty label too. In
@@ -56,7 +149,7 @@ row at the largest text, a status pill whose wrapped label filled it edge to edg
   title, 6 for the detail. A line with words stays, and so does the rest of the bar. `SheenToolbarTitle` draws an
   empty line so anywhere inside a scope. The capsule stayed empty before.
 
-No golden scene draws a `SheenSkeletonScope`, so none of these moves a golden.
+No golden scene draws a `SheenSkeletonScope`, so none of the skeleton changes moves a golden.
 
 ### Fixed
 
@@ -70,11 +163,6 @@ No golden scene draws a `SheenSkeletonScope`, so none of these moves a golden.
   above and below it. Before, a wrapped or large label filled the pill edge to edge, and Arabic letters ran past its
   foot. At the standard size the pill stays 26 high and its label moves less than a point; the small pill stays as it
   was.
-- `SheenChip.iconOnly` lays out in a 44-point box (`SheenSpace.hit`) by default, as a labelled chip in the same row
-  does, and the whole box takes taps: 3 past each side of the capsule and 4 above and below it (5 for a small chip).
-  0.6.20 laid it out and took taps at the 38 x 36 it draws (38 x 34 small), under the 44 points the other chips take.
-  The drawn capsule stays 38 x 36, a chip row beside labelled chips keeps its height, and a `SheenBadge` around the
-  chip stays at the capsule's corner. `tapTargetSize: SheenTapTargetSize.shrinkWrap` keeps the drawn size as the box.
 - The docs of `SheenEmptyState`, `SheenStateGlyph.bare` and a toast's link action describe the look in sizes and
   colours. They named the classes of one app's pages as sheen's web classes, and sheen's web components have none of
   them. Nothing draws differently.

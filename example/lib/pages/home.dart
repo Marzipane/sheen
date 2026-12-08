@@ -73,6 +73,7 @@ class HomePage extends StatelessWidget {
             ),
         ],
       ),
+      const SizedBox(height: SheenSpace.s),
       const SheenSectionNote('Everything here is drawn by Flutter: no images, no platform views, no Material.'),
     ],
   );

@@ -27,8 +27,9 @@ const double _barMinHeight = 72;
 /// The space between the end of a [SheenPage]'s content, scrolled to the end, and the top of its bottom bar.
 const double _barClear = SheenSpace.xxl;
 
-/// How far above its bottom bar a [SheenPage]'s bottom fade, and the bar space it gives its fields, reach.
-const double _barFade = SheenSpace.m;
+/// How far above its bottom bar a [SheenPage]'s bottom fade, and the bar space it gives its fields, reach: the fade of
+/// a hard edge ([SheenScrollEdgeLook.hard]), so that its opaque ground starts at the top of the bar.
+const double _barFade = SheenScrollEdge.hardFade;
 
 /// How a [SheenPage] sizes the capsule of its [SheenPage.barTitle].
 ///
@@ -88,6 +89,7 @@ class SheenPage extends StatefulWidget {
     this.trailing,
     this.leading,
     this.bottom,
+    this.bottomEdge = SheenScrollEdgeLook.hard,
     this.onBack,
     this.backLabel,
     this.controller,
@@ -140,6 +142,16 @@ class SheenPage extends StatefulWidget {
 
   /// A bar at the bottom, such as a [SheenPrimaryButton] with `expand: true`.
   final Widget? bottom;
+
+  /// How the page covers what scrolls under its [bottom] bar.
+  ///
+  /// [SheenScrollEdgeLook.hard], the default, lays the page background, opaque, from the top of the bar down to the
+  /// screen's end, under a 12-point fade above the bar: nothing of the content shows under or beside the bar,
+  /// as on a page whose content ends above its floating bar, and the glass blurs in only the rows just above its top edge. [SheenScrollEdgeLook.soft] fades the
+  /// content under the bar instead, so it shows faintly there, as before sheen 0.6.22; for a page that wants its
+  /// content seen through a glass bar. Scrolled to its end, the content stops 24 above the bar either way, clear of
+  /// the fade.
+  final SheenScrollEdgeLook bottomEdge;
 
   /// Called by the back or close button; pops the route when null. The button shows only when this is set or the
   /// route can be popped.
@@ -439,7 +451,8 @@ class _SheenPageState extends State<SheenPage> {
           if (w.trailing != null)
             PositionedDirectional(end: inset, top: pad.top + SheenPage.barTop, child: keep(w.trailing!)),
           if (w.bottom != null) ...[
-            SheenScrollEdge.bottom(height: pad.bottom + bar + _barFade),
+            // with the hard look the ground is opaque from the bar's top down, under the _barFade above it
+            SheenScrollEdge.bottom(height: pad.bottom + bar + _barFade, look: w.bottomEdge),
             PositionedDirectional(
               start: inset,
               end: inset,
@@ -873,7 +886,11 @@ class SheenSectionLabel extends StatelessWidget {
   }
 }
 
-/// A note under a group of rows: one or two lines in the secondary text colour.
+/// A note under a group of rows: one or two lines of [SheenType.footnote] in the secondary text colour.
+///
+/// It keeps no room of its own, with no margin and no padding: its text starts flush
+/// with the edges of the cards beside it, and the page sets the gap above it as between any two blocks, such as
+/// [SheenSpace.l] (16) on a page.
 ///
 /// {@category Layout}
 class SheenSectionNote extends StatelessWidget {
@@ -886,13 +903,10 @@ class SheenSectionNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 0),
-      // inside a SheenSkeletonScope, a block as wide as its column and as tall as its lines
-      child: SheenSkeletonBlock(
-        fit: SheenSkeletonFit.width,
-        child: Text(text, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
-      ),
+    // inside a SheenSkeletonScope, a block as wide as its column and as tall as its lines
+    return SheenSkeletonBlock(
+      fit: SheenSkeletonFit.width,
+      child: Text(text, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
     );
   }
 }

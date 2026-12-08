@@ -15,6 +15,15 @@ const _listWidth = 343.0;
 const _title = 'Weekly report';
 const _sub = 'Monday, 3 items';
 
+/// A comfortable first-line row with the value "12" and a "Confirmed" pill in a 300-point list at the standard size,
+/// left to right: the row, the value and the pill side by side under the text.
+const _fitRow = Rect.fromLTRB(2, 0, 298, 98),
+    _fitValue = Rect.fromLTRB(60, 60, 94, 82),
+    _fitPill = Rect.fromLTRB(106, 58, 243, 84);
+
+/// [r] mirrored on the 800-point test screen, as a right-to-left page sets it.
+Rect _mirror(Rect r) => Rect.fromLTRB(800 - r.right, r.top, 800 - r.left, r.bottom);
+
 Finder _chevron() => find.byWidgetPredicate((w) => w is SheenIcon && w.name == SheenIcons.chevron);
 
 Widget _row({String pill = 'Confirmed', String? value, VoidCallback? onTap}) => SheenListRow(
@@ -35,6 +44,10 @@ Widget _list(Widget row) => Padding(
     child: SheenListGroup(children: [row]),
   ),
 );
+
+/// [_list] on a page that scrolls, as a list taller than the phone sits: a row with a value and a pill under its text
+/// at the largest text is taller than a small phone.
+Widget _scrolling(Widget row) => SingleChildScrollView(child: _list(row));
 
 /// A small phone: 375 by 667 points.
 void _smallPhone(WidgetTester t) {
@@ -96,11 +109,11 @@ void main() {
         expect(taps, 1);
       });
 
-      testWidgets('a value before the pill gives way to it, and nothing runs past the row', (t) async {
+      testWidgets('a value before the pill keeps a line of its own, and nothing runs past the row', (t) async {
         _smallPhone(t);
         await t.pumpWidget(
           host(
-            _list(_row(value: '12')),
+            _scrolling(_row(value: '12')),
             textScale: _largest,
             direction: direction,
           ),
@@ -110,6 +123,87 @@ void main() {
         final pill = t.getRect(find.byType(SheenStatusPill));
         expect(pill.left, greaterThanOrEqualTo(column.left));
         expect(pill.right, lessThanOrEqualTo(column.right));
+      });
+
+      // a narrow list gives the value and the pill a line each under the text when they don't fit side by side: the
+      // value a block, the pill 5 under it at the start
+      for (final value in ['12', 'AED 212.27']) {
+        testWidgets('a value and a pill too wide to share a line take a line each, the value first ($value)', (
+          t,
+        ) async {
+          _smallPhone(t);
+          await t.pumpWidget(
+            host(
+              _scrolling(_row(value: value)),
+              textScale: _largest,
+              direction: direction,
+            ),
+          );
+          expect(t.takeException(), isNull);
+          final column = _column(t, direction);
+          expect(column.width, 265);
+          final shown = t.getRect(find.text(value));
+          final pill = t.getRect(find.byType(SheenStatusPill));
+          final paragraph = t.renderObject<RenderParagraph>(find.text(value));
+          final natural = paragraph.getMaxIntrinsicWidth(double.infinity);
+          if (natural <= column.width) {
+            // whole
+            expect(shown.width, natural);
+            expect(paragraph.didExceedMaxLines, isFalse);
+          } else {
+            // wider than the column alone: it wraps over more lines within the column, every letter shown
+            expect(shown.width, lessThanOrEqualTo(column.width + .01));
+            expect(paragraph.didExceedMaxLines, isFalse);
+            // taller than its one line at an unbounded width
+            expect(shown.height, greaterThan(paragraph.getMinIntrinsicHeight(double.infinity)));
+          }
+          for (final part in [shown, pill]) {
+            expect(part.left, greaterThanOrEqualTo(column.left - .01));
+            expect(part.right, lessThanOrEqualTo(column.right + .01));
+          }
+          // both at the start, under the text, the pill 5 under the value
+          expect(shown.top, greaterThan(t.getRect(find.text(_sub)).bottom));
+          expect(pill.top - shown.bottom, moreOrLessEquals(5, epsilon: .01));
+          if (direction == TextDirection.ltr) {
+            expect(shown.left, column.left);
+            expect(pill.left, column.left);
+          } else {
+            expect(shown.right, column.right);
+            expect(pill.right, column.right);
+          }
+        });
+      }
+
+      testWidgets('a value and a pill that fit side by side under the text keep one line', (t) async {
+        // 300 wide is a narrow list at the standard size: its rows' text columns are 222 wide
+        await t.pumpWidget(
+          host(
+            SizedBox(
+              width: 300,
+              child: SheenListGroup(children: [_row(value: '12')]),
+            ),
+            direction: direction,
+          ),
+        );
+        expect(t.takeException(), isNull);
+        final column = _column(t, direction);
+        final shown = t.getRect(find.text('12'));
+        final pill = t.getRect(find.byType(SheenStatusPill));
+        expect(shown.top, greaterThan(t.getRect(find.text(_sub)).bottom));
+        // one line: centred on each other, 12 apart, from the start
+        expect(shown.center.dy, pill.center.dy);
+        if (direction == TextDirection.ltr) {
+          expect(shown.left, column.left);
+          expect(pill.left - shown.right, 12);
+        } else {
+          expect(shown.right, column.right);
+          expect(shown.left - pill.right, 12);
+        }
+        // the rects 0.6.21 gave them, on an 800-point test screen
+        final ltr = direction == TextDirection.ltr;
+        expect(t.getRect(find.byType(SheenListRow)), ltr ? _fitRow : _mirror(_fitRow));
+        expect(shown, ltr ? _fitValue : _mirror(_fitValue));
+        expect(pill, ltr ? _fitPill : _mirror(_fitPill));
       });
 
       testWidgets('the loading skeleton of such a row fits as well', (t) async {

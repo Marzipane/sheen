@@ -118,11 +118,21 @@ const double _xsCount = 8;
 /// {@category Social}
 class SheenAvatarStack extends StatelessWidget {
   /// Avatars for [names]: the first [max] faces, or with [moreLabel] `max - 1` faces and a count.
-  const SheenAvatarStack({super.key, required this.names, this.size = 28, this.max = 3, this.moreLabel, this.overlap})
-    : assert(overlap == null || (overlap >= 0 && overlap < size), 'overlap must be at least 0 and less than size');
+  const SheenAvatarStack({
+    super.key,
+    required this.names,
+    this.size = 28,
+    this.max = 3,
+    this.moreLabel,
+    this.overlap,
+    this.initials = SheenInitials.two,
+  }) : assert(overlap == null || (overlap >= 0 && overlap < size), 'overlap must be at least 0 and less than size');
 
   /// The people's names.
   final List<String> names;
+
+  /// How many letters of each name its face shows: two, the default, or one ([SheenAvatar.initials]).
+  final SheenInitials initials;
 
   /// Each avatar's diameter, such as [SheenAvatarSize.small].
   final double size;
@@ -171,7 +181,7 @@ class SheenAvatarStack extends StatelessWidget {
               for (var i = 0; i < shown.length; i++)
                 PositionedDirectional(
                   start: step * i,
-                  child: ringed(SheenAvatar(name: shown[i], size: size)),
+                  child: ringed(SheenAvatar(name: shown[i], size: size, initials: initials)),
                 ),
               if (counts)
                 PositionedDirectional(

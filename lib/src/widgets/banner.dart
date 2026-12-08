@@ -85,6 +85,19 @@ enum SheenBannerIcon {
   flat,
 }
 
+/// The colour of a [SheenActionBanner]'s message under its title.
+///
+/// {@category Feedback}
+enum SheenBannerMessageColor {
+  /// The secondary text colour ([SheenColors.textSecondary]), a quieter line under the title, as an offline note sets
+  /// its detail.
+  secondary,
+
+  /// The text colour ([SheenColors.text]), as the title's: near-black in light and near-white in dark, as sheen's web
+  /// alert sets its body under a title.
+  text,
+}
+
 /// A banner in the flow of a page that tells about a change and offers one action: "Prices changed · Show".
 ///
 /// A glyph in a soft circle of its [tone] (or flat, see [iconStyle]), a title, an optional message, and the action as
@@ -116,6 +129,7 @@ class SheenActionBanner extends StatelessWidget {
     this.align,
     this.fill = SheenBannerFill.card,
     this.titleWeight,
+    this.messageColor = SheenBannerMessageColor.secondary,
     this.padding,
     this.actionLabel,
     this.onAction,
@@ -155,9 +169,15 @@ class SheenActionBanner extends StatelessWidget {
   /// What changed. When null the banner shows [message] alone.
   final String? title;
 
-  /// More about it: under the [title] in the secondary text colour, or, without a title, the banner's one line in the
-  /// text colour ([SheenType.footnote] at 13 points, 12.5 on a [SheenBannerFill.tinted] note).
+  /// More about it: under the [title] in the colour [messageColor] sets, the secondary text colour by default, or,
+  /// without a title, the banner's one line in the text colour ([SheenType.footnote] at 13 points, 12.5 on a
+  /// [SheenBannerFill.tinted] note).
   final String? message;
+
+  /// The colour of the [message] under the [title]: [SheenBannerMessageColor.secondary] (the default) or the text
+  /// colour, [SheenBannerMessageColor.text], for an alert whose body is as important as its title. Only the colour
+  /// changes. A message without a title always takes the text colour.
+  final SheenBannerMessageColor messageColor;
 
   /// The colour of the glyph.
   final SheenTone tone;
@@ -234,7 +254,15 @@ class SheenActionBanner extends StatelessWidget {
                 if (message case final message?)
                   SheenSkeletonBlock(
                     fit: SheenSkeletonFit.width,
-                    child: Text(message, style: messageStyle.copyWith(color: t.colors.textSecondary)),
+                    child: Text(
+                      message,
+                      style: messageStyle.copyWith(
+                        color: switch (messageColor) {
+                          SheenBannerMessageColor.secondary => t.colors.textSecondary,
+                          SheenBannerMessageColor.text => t.colors.text,
+                        },
+                      ),
+                    ),
                   ),
               ] else if (message case final message?)
                 // a note of one line, as sheen's web alert sets it: the line carries the note, so it takes the text

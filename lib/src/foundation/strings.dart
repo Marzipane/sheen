@@ -40,6 +40,7 @@ class SheenStrings with Diagnosticable {
     this.refresh = 'Refresh',
     this.refreshing = 'Refreshing',
     this.holdHint = 'confirm',
+    this.holdInstruction = 'Double-tap and hold to confirm',
   });
 
   /// The button that dismisses a sheet or dialog without a change.
@@ -101,8 +102,13 @@ class SheenStrings with Diagnosticable {
 
   /// What holding a [SheenPrimaryButton.hold] does, in a few words that follow "Double-tap and hold to", such as
   /// "confirm" or "send the alert". TalkBack reads them with the button's long-press action: "Double-tap and hold to
-  /// confirm". VoiceOver has no long-press action and reads them as the hint after the button's label.
+  /// confirm". VoiceOver and the web have no long-press action and read [holdInstruction] instead.
   final String holdHint;
+
+  /// How to act on a [SheenPrimaryButton.hold], as a whole sentence, such as "Double-tap and hold to confirm" or
+  /// "Double-tap and hold to send the alert". VoiceOver and the web, which have no long-press action, read it as the
+  /// hint after the button's label. TalkBack reads [holdHint] with its long-press action instead.
+  final String holdInstruction;
 
   /// The nearest strings set on a [SheenScope], or the English defaults.
   static SheenStrings of(BuildContext context) =>
@@ -130,6 +136,7 @@ class SheenStrings with Diagnosticable {
     String? refresh,
     String? refreshing,
     String? holdHint,
+    String? holdInstruction,
   }) => SheenStrings(
     cancel: cancel ?? this.cancel,
     done: done ?? this.done,
@@ -151,6 +158,7 @@ class SheenStrings with Diagnosticable {
     refresh: refresh ?? this.refresh,
     refreshing: refreshing ?? this.refreshing,
     holdHint: holdHint ?? this.holdHint,
+    holdInstruction: holdInstruction ?? this.holdInstruction,
   );
 
   List<String> get _all => [
@@ -174,6 +182,7 @@ class SheenStrings with Diagnosticable {
     refresh,
     refreshing,
     holdHint,
+    holdInstruction,
   ];
 
   @override

@@ -19,7 +19,7 @@ Widget _state({double width = 600, String message = _long, bool compact = false,
 TextStyle _style(WidgetTester t, String text) => t.widget<Text>(find.text(text)).style!;
 
 void main() {
-  group('SheenEmptyState, full form: the web state block (.o-state)', () {
+  group('SheenEmptyState, full form: the 72-point circle over a centred title and message', () {
     testWidgets('a 25-point glyph in the 72-point circle, glass or toned', (t) async {
       for (final tone in [null, SheenTone.danger]) {
         await t.pumpWidget(host(_state(tone: tone)));
