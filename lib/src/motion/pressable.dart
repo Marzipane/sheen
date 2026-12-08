@@ -136,7 +136,7 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
     if (oldWidget.holdDuration != widget.holdDuration && _down) {
       // build runs next, so no setState
       _down = false;
-      _animate(false);
+      _rise();
     }
   }
 
@@ -146,17 +146,19 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
     // SheenDisabled) still ends when it lifts.
     if (down && !_enabled) return;
     setState(() => _down = down);
-    _animate(down);
+    down ? _sink() : _rise();
   }
 
-  /// Moves the scale to the pressed or the resting state; with Reduce Motion the build dims instead.
-  void _animate(bool down) {
+  /// Moves the scale to the pressed state; with Reduce Motion the build dims instead.
+  void _sink() {
     if (_reduced) return;
-    if (down) {
-      _scale.animateTo(widget.pressedScale, duration: SheenMotion.pressDown, curve: SheenMotion.easeOut);
-    } else {
-      _scale.animateWith(SpringSimulation(SheenMotion.press, _scale.value, 1, _scale.velocity));
-    }
+    _scale.animateTo(widget.pressedScale, duration: SheenMotion.pressDown, curve: SheenMotion.easeOut);
+  }
+
+  /// Springs the scale back to rest; with Reduce Motion the build ends the dimming instead.
+  void _rise() {
+    if (_reduced) return;
+    _scale.animateWith(SpringSimulation(SheenMotion.press, _scale.value, 1, _scale.velocity));
   }
 
   @override
