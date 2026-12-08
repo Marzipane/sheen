@@ -60,7 +60,7 @@ nothing, three faults of a held button, initials taken from emoji, and a 0.6.21 
   position as before; a narrow field with a piece and a trailing button that left the value under 4 em stacks too.
 - In a narrow `SheenListGroup`, a `SheenRowTrailingAlign.firstLine` row whose value and trailing widget don't both
   fit the text's width gives each a line, the trailing widget 5 under the value, as the mockups set them in a narrow
-  list. The value shows whole, or ellipsized when it alone is wider than the text. Before, the trailing widget could
+  list. The value shows whole, over more lines when it alone is wider than the text. Before, the trailing widget could
   take the whole width less the 12 gap, so at text scale 3.1 on a 375-point phone a medium `SheenStatusPill` left a
   value such as "12" or a price 0 wide, in both directions. A value and a widget that fit side by side keep their
   line and their places.
