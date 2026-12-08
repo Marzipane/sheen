@@ -125,8 +125,8 @@ void main() {
         expect(pill.right, lessThanOrEqualTo(column.right));
       });
 
-      // sheen's web lists give the value and the pill a line each under the text of a narrow list (`.o-xs`: the value
-      // a block, the pill 5 under it at the start)
+      // a narrow list gives the value and the pill a line each under the text when they don't fit side by side: the
+      // value a block, the pill 5 under it at the start
       for (final value in ['12', 'AED 212.27']) {
         testWidgets('a value and a pill too wide to share a line take a line each, the value first ($value)', (
           t,

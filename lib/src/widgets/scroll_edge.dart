@@ -12,9 +12,9 @@ enum SheenScrollEdgeLook {
   soft,
 
   /// The page background, opaque, from the screen's edge to [SheenScrollEdge.hardFade] (12 points) short of the
-  /// edge's inner end, where it fades to clear: nothing that scrolls under the bar shows, as on sheen's web pages,
-  /// where the page ends before its floating bar and the bar sits on the bare background. An edge no taller than its
-  /// fade fades over its whole height.
+  /// edge's inner end, where it fades to clear: nothing that scrolls under the bar shows, as on a page whose content
+  /// ends before its floating bar and whose bar sits on the bare background. An edge no taller than its fade fades
+  /// over its whole height.
   hard,
 }
 

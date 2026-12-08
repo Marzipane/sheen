@@ -146,8 +146,8 @@ class SheenPage extends StatefulWidget {
   /// How the page covers what scrolls under its [bottom] bar.
   ///
   /// [SheenScrollEdgeLook.hard], the default, lays the page background, opaque, from the top of the bar down to the
-  /// screen's end, under a 12-point fade above the bar: nothing of the content shows under, behind or beside the bar,
-  /// as on sheen's web pages, where the page ends above its floating bar. [SheenScrollEdgeLook.soft] fades the
+  /// screen's end, under a 12-point fade above the bar: nothing of the content shows under or beside the bar,
+  /// as on a page whose content ends above its floating bar, and the glass blurs in only the rows just above its top edge. [SheenScrollEdgeLook.soft] fades the
   /// content under the bar instead, so it shows faintly there, as before sheen 0.6.22; for a page that wants its
   /// content seen through a glass bar. Scrolled to its end, the content stops 24 above the bar either way, clear of
   /// the fade.
@@ -888,7 +888,7 @@ class SheenSectionLabel extends StatelessWidget {
 
 /// A note under a group of rows: one or two lines of [SheenType.footnote] in the secondary text colour.
 ///
-/// It keeps no room of its own, as sheen's web pages set such a note (`.t-foot.o-muted.o-txt`): its text starts flush
+/// It keeps no room of its own, with no margin and no padding: its text starts flush
 /// with the edges of the cards beside it, and the page sets the gap above it as between any two blocks, such as
 /// [SheenSpace.l] (16) on a page.
 ///

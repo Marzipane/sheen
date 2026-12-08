@@ -42,7 +42,7 @@ const double _mediumInitials = 15;
 /// The initials on a face of any other size: 0.38 of its size.
 const double _initialsRatio = .38;
 
-/// The size of the initials on a face [size] points across, as sheen's web avatars set them.
+/// The size of the initials on a face [size] points across: 15 on a 40-point face, 12 on 30 and 9 on 18.
 double _initialsSize(double size) => switch (size) {
   SheenAvatarSize.xs => _xsInitials,
   SheenAvatarSize.small => _smallInitials,

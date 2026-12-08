@@ -108,7 +108,7 @@ void main() {
     testWidgets('a ${size.round()} stack keeps its 2-point ring and the figures it had', (t) async {
       await t.pumpWidget(host(_stack(size: size, overlap: null)));
       expect(_rings(t), {2});
-      // since 0.6.22 a small face sets its initials at 12, as the web's .o-avatar.sm; other sizes keep 0.38
+      // since 0.6.22 a small face sets its initials at 12, as the mockups set a 30-point face; other sizes keep 0.38
       expect(_fontOf(t, 'SL'), closeTo(size == SheenAvatarSize.small ? 12 : size * .38, .001));
       expect(_fontOf(t, '+2'), closeTo(size * .35, .001));
       expect(t.getSize(find.byType(SheenAvatarStack)).width, closeTo(size + size * .68 * 2, .001));

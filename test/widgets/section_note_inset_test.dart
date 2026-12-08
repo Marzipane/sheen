@@ -7,7 +7,7 @@ import '../helpers.dart';
 
 const _text = 'Prices include tax. The final price shows before you pay.';
 
-// sheen's web pages set a note under a group as `.t-foot.o-muted.o-txt`: no margin and no padding, flush with the
+// a note under a group keeps no margin and no padding: flush with the
 // cards beside it, the page's gap between blocks above it (16 on a page, 12 in a sheet)
 void main() {
   for (final dir in TextDirection.values) {

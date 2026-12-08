@@ -686,8 +686,8 @@ class SheenListRow extends StatelessWidget {
     ];
     final ends = value != null || trailing != null;
     // a first-line row in a narrow list: the value and the trailing widget under the text, at the start, side by side
-    // while both fit the text's width. Otherwise each takes a line, the trailing widget 5 under the value, as sheen's
-    // web lists set them (`.o-xs`). Each takes at most the text's width, so at the largest text sizes a value wider
+    // while both fit the text's width. Otherwise each takes a line, the trailing widget 5 under the value, as the
+    // mockups set them in a narrow list. Each takes at most the text's width, so at the largest text sizes a value wider
     // than that ellipsizes and a pill wraps its label instead of running past the row's end.
     Widget stacked() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
