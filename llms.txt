@@ -62,7 +62,7 @@ Springs written as Apple writes them (a duration and a bounce): `SheenMotion.pre
 
 ## Buttons
 
-`SheenPrimaryButton` for the one main action, `SheenSecondaryButton` beside it, `SheenFloatingButton` over content, `SheenTextLink` for light actions, `SheenIconButton` and `SheenButtonGroup` on bars, `SheenButtonRow` for buttons side by side under a card. Icon-only buttons require a label for screen readers. `SheenDisabled` dims an action that can't be used for now, such as a list row while the app is offline, and takes its taps and focus away. `SheenPrimaryButton.hold` acts only after the finger stays down for its `holdDuration`, for an action a stray tap must not start; `SheenPressable.holdDuration` gives any pressable the same wait before `onLongPress`.
+`SheenPrimaryButton` for the one main action, `SheenSecondaryButton` beside it, `SheenFloatingButton` over content, `SheenTextLink` for light actions, `SheenIconButton` and `SheenButtonGroup` on bars, `SheenButtonRow` for buttons side by side under a card. Icon-only buttons require a label for screen readers. `SheenDisabled` dims an action that can't be used for now, such as a list row while the app is offline, and takes its taps and focus away. `SheenPrimaryButton.hold` acts only after the finger stays down for its `holdDuration`, for an action a stray tap must not start; `SheenPressable.holdDuration` gives any pressable the same wait before `onLongPress`. TalkBack reads `SheenStrings.holdHint` with its long-press action; VoiceOver and the web read the whole sentence in `SheenStrings.holdInstruction` after the label (`SheenPressable.longPressInstruction` for any pressable).
 
 - [SheenButtonGroup](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroup-class.html): Related toolbar buttons sharing one glass capsule, such as Share and Save (Apple's guidelines: group related items).
 - [SheenButtonGroupItem](https://pub.dev/documentation/sheen/latest/sheen/SheenButtonGroupItem-class.html): One button of a SheenButtonGroup.
@@ -176,6 +176,7 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenBannerAlign](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerAlign.html): How a SheenActionBanner lines its glyph and its action link up with the text.
 - [SheenBannerFill](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerFill.html): How a SheenActionBanner fills its card.
 - [SheenBannerIcon](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerIcon.html): How a SheenActionBanner draws its glyph.
+- [SheenBannerMessageColor](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerMessageColor.html): The colour of a SheenActionBanner's message under its title.
 - [SheenCountdownPill](https://pub.dev/documentation/sheen/latest/sheen/SheenCountdownPill-class.html): A pill counting down time left, such as a hold, an offer or a one-time code: in the warning colour while time remains, red with one pulse in the last two minutes (warnAt), grey at 0:00.
 - [SheenEmptyState](https://pub.dev/documentation/sheen/latest/sheen/SheenEmptyState-class.html): An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional action. compact is the small form for sheets and side panes.
 - [SheenPillSize](https://pub.dev/documentation/sheen/latest/sheen/SheenPillSize.html): The size of a SheenStatusPill.
@@ -215,6 +216,7 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenCardSwiper](https://pub.dev/documentation/sheen/latest/sheen/SheenCardSwiper-class.html): One card at a time from a list, changed by a sideways swipe: the next card slides in from the end of the line.
 - [SheenGround](https://pub.dev/documentation/sheen/latest/sheen/SheenGround-class.html): Tells the widgets under it the colour of the surface they sit on, so a ring that sets a part apart from what it overlaps, such as the ring around each face of a SheenAvatarStack, takes that colour. SheenCard, and so SheenListGroup, places one with its fill; outside one the ground is the page's SheenColors.background.
 - [SheenImagePlaceholder](https://pub.dev/documentation/sheen/latest/sheen/SheenImagePlaceholder-class.html): A stand-in for a missing photo: a soft gradient with a glyph and an optional label.
+- [SheenInitials](https://pub.dev/documentation/sheen/latest/sheen/SheenInitials.html): How many letters of a person's name a SheenAvatar shows, for SheenAvatar.initials and SheenAvatarStack.initials in package:sheen/social.dart.
 - [SheenKeyValue](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValue-class.html): One row of a SheenKeyValueCard.
 - [SheenKeyValueCard](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueCard-class.html): A card of label and value rows with hairlines between them, such as a booking's details or a receipt.
 - [SheenKeyValueKind](https://pub.dev/documentation/sheen/latest/sheen/SheenKeyValueKind.html): What a row of a SheenKeyValueCard is within the card, such as a line of a price breakdown or its total.
@@ -250,8 +252,9 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenLinkText](https://pub.dev/documentation/sheen/latest/sheen/SheenLinkText-class.html): A paragraph in the secondary text colour with links inside it, such as "Details are in the Privacy policy."
 - [SheenPage](https://pub.dev/documentation/sheen/latest/sheen/SheenPage-class.html): A full-screen page with an iOS-style large title.
 - [SheenScrollEdge](https://pub.dev/documentation/sheen/latest/sheen/SheenScrollEdge-class.html): A soft fade of the page background under a floating bar, where a classic app would draw a bar background (the iOS 26 scroll edge effect). Place it in a Stack at the top (under a toolbar) or the bottom (under a tab or action bar).
+- [SheenScrollEdgeLook](https://pub.dev/documentation/sheen/latest/sheen/SheenScrollEdgeLook.html): How a SheenScrollEdge covers what scrolls under a floating bar, for SheenScrollEdge.look and SheenPage.bottomEdge.
 - [SheenSectionLabel](https://pub.dev/documentation/sheen/latest/sheen/SheenSectionLabel-class.html): A small upper-case label over a group of rows, such as "PERSONAL DETAILS"; a header for screen readers.
-- [SheenSectionNote](https://pub.dev/documentation/sheen/latest/sheen/SheenSectionNote-class.html): A note under a group of rows: one or two lines in the secondary text colour.
+- [SheenSectionNote](https://pub.dev/documentation/sheen/latest/sheen/SheenSectionNote-class.html): A note under a group of rows: one or two lines of SheenType.footnote in the secondary text colour.
 
 ## Travel
 
