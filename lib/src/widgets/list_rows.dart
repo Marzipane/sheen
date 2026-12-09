@@ -460,8 +460,8 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
 /// When the group is narrower than 18 times its text size (the largest text sizes, narrow phones), its rows with
 /// [SheenRowTrailingAlign.firstLine] move their values and trailing widgets under their text, all of them together.
 /// There a value and a trailing widget sit side by side while both fit the text's width; otherwise each takes a line,
-/// the trailing widget 5 under the value. Each takes at most the text's width: a longer value ellipsizes, and a
-/// [SheenStatusPill] wider than that wraps its label.
+/// the trailing widget 5 under the value. Each takes at most the text's width: a longer value wraps onto more lines,
+/// and a [SheenStatusPill] wider than that wraps its label.
 ///
 /// A row wrapped in a [SheenDisabled] dims the hairline above it with it.
 ///

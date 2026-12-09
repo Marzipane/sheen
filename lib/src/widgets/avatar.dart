@@ -131,7 +131,7 @@ class SheenAvatar extends StatelessWidget {
   );
 
   /// The zero-width non-joiner, which keeps two letters of a joining script apart.
-  static const String _nonJoiner = '‌';
+  static const String _nonJoiner = '\u200C';
 
   /// The tint for [name], from [SheenTint.all] by a stable hash (FNV-1a), the same on every platform.
   static Color tintOf(String name) {

@@ -69,6 +69,10 @@ class SheenTimelineStep {
 /// [SheenStrings.stepCurrent], [SheenStrings.stepUpcoming] or [SheenStrings.stepFailed], then its detail line and
 /// its time. Translate the words on [SheenScope.strings].
 ///
+/// Inside a [SheenSkeletonScope] every dot is the track colour with its surface ring, the current one too, and the
+/// dots and the line pulse with the scope. A step's label and detail line are blocks as wide as the text column and
+/// as tall as their lines, and its time a block of its own size, with 7-point corners. The timeline then says nothing.
+///
 /// ```dart
 /// SheenTimeline(
 ///   steps: [
@@ -93,21 +97,25 @@ class SheenTimeline extends StatelessWidget {
     final small = t.type
         .sized(t.type.footnote, _smallSize)
         .copyWith(color: t.colors.textSecondary, height: _lineHeight);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < steps.length; i++)
-          _Step(
-            key: ValueKey('sheen-timeline-step-$i'),
-            step: steps[i],
-            last: i == steps.length - 1,
-            label: t.type
-                .sized(t.type.subhead, _labelSize)
-                .copyWith(fontWeight: SheenWeight.semibold, color: t.colors.text, height: _lineHeight),
-            small: small,
-          ),
-      ],
+    // a skeleton of the timeline says nothing: the scope says its label
+    return ExcludeSemantics(
+      excluding: SheenSkeletonScope.pulseOf(context) != null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < steps.length; i++)
+            _Step(
+              key: ValueKey('sheen-timeline-step-$i'),
+              step: steps[i],
+              last: i == steps.length - 1,
+              label: t.type
+                  .sized(t.type.subhead, _labelSize)
+                  .copyWith(fontWeight: SheenWeight.semibold, color: t.colors.text, height: _lineHeight),
+              small: small,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -131,6 +139,9 @@ class _Step extends StatelessWidget {
       SheenStepState.upcoming => strings.stepUpcoming,
       SheenStepState.failed => strings.stepFailed,
     };
+    // inside a SheenSkeletonScope the label and the detail line are blocks as wide as the column, the time a block of
+    // its own size, and the dots all take the track colour with their ring
+    final pulse = SheenSkeletonScope.pulseOf(context);
     final texts = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -139,16 +150,41 @@ class _Step extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(step.label, semanticsLabel: [step.label, word].join(', '), style: label),
-              if (step.detail case final detail?) Text(detail, style: small),
+              SheenSkeletonBlock(
+                fit: SheenSkeletonFit.width,
+                child: Text(step.label, semanticsLabel: [step.label, word].join(', '), style: label),
+              ),
+              if (step.detail case final detail?)
+                SheenSkeletonBlock(
+                  fit: SheenSkeletonFit.width,
+                  child: Text(detail, style: small),
+                ),
             ],
           ),
         ),
         if (step.time case final time?) ...[
           const SizedBox(width: _columnGap),
-          Text(time, style: small.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+          SheenSkeletonBlock(
+            child: Text(time, style: small.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+          ),
         ],
       ],
+    );
+    final current = step.state == SheenStepState.current && pulse == null;
+    final marker = CustomPaint(
+      key: const ValueKey('sheen-timeline-marker'),
+      painter: _MarkerPainter(
+        dot: switch (step.state) {
+          _ when pulse != null => t.colors.track,
+          SheenStepState.done => t.colors.success,
+          SheenStepState.current => t.colors.accent,
+          SheenStepState.upcoming => t.colors.track,
+          SheenStepState.failed => t.colors.danger,
+        },
+        around: current ? t.colors.accent.withValues(alpha: _haloAlpha) : t.colors.surface,
+        aroundWidth: current ? _halo : _ring,
+        line: last ? null : t.colors.track,
+      ),
     );
     final semanticLabel = step.semanticLabel;
     return MergeSemantics(
@@ -164,22 +200,10 @@ class _Step extends StatelessWidget {
               top: 0,
               bottom: 0,
               width: _marker,
-              child: CustomPaint(
-                key: const ValueKey('sheen-timeline-marker'),
-                painter: _MarkerPainter(
-                  dot: switch (step.state) {
-                    SheenStepState.done => t.colors.success,
-                    SheenStepState.current => t.colors.accent,
-                    SheenStepState.upcoming => t.colors.track,
-                    SheenStepState.failed => t.colors.danger,
-                  },
-                  around: step.state == SheenStepState.current
-                      ? t.colors.accent.withValues(alpha: _haloAlpha)
-                      : t.colors.surface,
-                  aroundWidth: step.state == SheenStepState.current ? _halo : _ring,
-                  line: last ? null : t.colors.track,
-                ),
-              ),
+              child: switch (pulse) {
+                final pulse? => FadeTransition(opacity: pulse, child: marker),
+                null => marker,
+              },
             ),
             Padding(
               padding: EdgeInsets.only(bottom: last ? 0 : _stepGap),
