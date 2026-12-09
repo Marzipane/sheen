@@ -21,10 +21,18 @@ const double _figureMinWidth = 7 * 17;
 /// row gap.
 const double _wrapGap = SheenSpace.s;
 
+/// The size of a figure of words, such as a date and a time, and the lines it may take.
+const double _wordsSize = 16;
+const int _wordsLines = 2;
+
 /// A bottom bar on glass with a figure and one prominent action: a total and Book, a count and Continue.
 ///
 /// When [value] changes, its digits roll ([SheenRollingDigits]). The bar keeps its text at the system size, as
 /// iOS tab, navigation and tool bars do, so it stays one bar at large text sizes.
+///
+/// A figure of one number, such as a total, is 18-point bold on one line and scales down when it is too long. A
+/// figure with words between its numbers ([SheenRollingDigits.hasWords]), such as "Tue 27 Oct · 12:00 PM", is
+/// 16-point bold and wraps onto a second line, ending in an ellipsis past it; its number runs still roll.
 ///
 /// While the figure loads, put the bar in a [SheenSkeletonScope] of its own with a placeholder [value] (and
 /// [caption]): they become blocks of their own size, with 7-point corners, and the action stays as it is. A
@@ -152,16 +160,23 @@ class SheenActionBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // a new value rolls its digits; a long one scales down rather than lose its last digits
+            // a new value rolls its digits; a long number scales down rather than lose its last digits, and words
+            // wrap onto a second line
             SheenSkeletonBlock(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: SheenRollingDigits(
-                  figure ?? '',
-                  style: t.type.sized(t.type.price, 18).copyWith(color: t.colors.text, height: 1.25),
-                ),
-              ),
+              child: SheenRollingDigits.hasWords(figure ?? '')
+                  ? SheenRollingDigits(
+                      figure!,
+                      maxLines: _wordsLines,
+                      style: t.type.sized(t.type.price, _wordsSize).copyWith(color: t.colors.text, height: 1.25),
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SheenRollingDigits(
+                        figure ?? '',
+                        style: t.type.sized(t.type.price, 18).copyWith(color: t.colors.text, height: 1.25),
+                      ),
+                    ),
             ),
             if (caption != null)
               SheenSkeletonBlock(

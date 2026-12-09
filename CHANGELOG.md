@@ -2,8 +2,9 @@
 
 Every new option below defaults to the look a widget had before. Two parts come for a booking step: a row of days to
 pick from and choice cards side by side. A tonal stepper follows, with skeleton shapes for the stepper, the action
-bar's figure and the timeline, a label for the steps line and a plain card inset. Fixed lists a rolling figure that
-broke Arabic dates and the small fixes of the 0.6.22 review.
+bar's figure and the timeline, a label for the steps line and a plain card inset. Changed lists one default: an
+action bar sets a figure of words, such as a date and a time, smaller on up to two lines. Fixed lists a rolling
+figure that broke Arabic dates and the small fixes of the 0.6.22 review.
 
 - `SheenDateStrip`: a row of days to pick one from. Five days go across, 8 apart, each a tile with 16-point corners
   on the tonal fill (`SheenColors.fillTonalOnMuted`). A tile holds its weekday (12-point semibold) over its number
@@ -38,18 +39,29 @@ broke Arabic dates and the small fixes of the 0.6.22 review.
 - `SheenStepsLine.semanticLabel`: a screen reader hears it for the line as a whole, with the steps under it, such as
   "Booking steps". Null, the default, adds no node.
 - `SheenCardInset.regular`: 16 all round, for a plain card of text and controls.
+- `SheenRollingDigits.maxLines`: the most lines a text with words between its numbers takes, ending in an ellipsis.
+  `SheenRollingDigits.hasWords` tells such a text from a number.
+
+### Changed
+
+- `SheenActionBar` sets a figure with words between its numbers (`SheenRollingDigits.hasWords`), such as "Tue 27 Oct ·
+  12:00 PM", in 16-point bold on up to two lines, where it set it in 18 points on one line and scaled it down. The
+  booking mockups set a chosen slot so, with the caption under it, and the bar stays 72 high. A figure of one number,
+  such as a total, keeps its 18 points on one line. No golden scene draws such a figure.
 
 ### Fixed
 
-- `SheenRollingDigits`, and with it `SheenActionBar`'s figure, shows a text with words between its numbers whole, such
-  as "Tue 27 Oct · 12:00 PM", and changes it in place. It used to roll every character of that stretch on its own,
-  which broke the joining of Arabic letters and laid an Arabic date's words out in the wrong order. A price or a time
-  still rolls digit by digit.
+- `SheenRollingDigits` lays a text with words between its numbers out as one paragraph in the page's direction, so the
+  words keep their shaping and their order, and rolls each run of digits ("27", "12:00") over its own place. It used
+  to roll every character from the first digit to the last on its own, left to right, which broke the joining of
+  Arabic letters and swapped an Arabic date's words. A run the line breaks or the last line cuts changes in place. A
+  price or a time rolls digit by digit as before.
 - The `SheenListGroup` docs said a value under its text ellipsizes. Since 0.6.22 it wraps onto more lines, so the
   whole value shows at the largest text; the docs now say so, and 0.6.22's changelog missed it.
 - `SheenPressable` starts and ends its press feedback in two methods, with no boolean parameter. It behaves as before.
-- `SheenAvatar` writes the zero-width non-joiner it reads between Arabic initials as an escape (`‌`), and so does
-  its test. A test comment gives the web avatar's sizes in words, with no class names from the mockups.
+- `SheenAvatar` writes the zero-width non-joiner it reads between Arabic initials as an escape (`\u200C`), and so does
+  its test, and `SheenRollingDigits` writes its right-to-left ranges as escapes. A test comment gives the web
+  avatar's sizes in words, with no class names from the mockups.
 
 ## 0.6.22
 
