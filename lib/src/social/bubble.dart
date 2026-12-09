@@ -5,6 +5,16 @@ import 'package:sheen/sheen.dart';
 
 import 'strings.dart';
 
+/// The corners of a [SheenChatBubbleLook.tail] bubble, and its tail corner at the bottom on the sender's side.
+const double _tailRadius = 20;
+const double _tailCorner = 6;
+
+/// The space between a bubble's edge and its text: 13 at the sides, 9 above and below.
+const EdgeInsets _bubbleInset = EdgeInsets.symmetric(horizontal: 13, vertical: 9);
+
+/// The space between a bubble and its react button.
+const double _reactGap = 4;
+
 /// The corners of a [SheenChatBubbleLook.round] bubble.
 const double _roundRadius = 18;
 
@@ -160,14 +170,14 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
           borderRadius: round
               ? BorderRadius.circular(_roundRadius)
               : BorderRadiusDirectional.only(
-                  topStart: const Radius.circular(20),
-                  topEnd: const Radius.circular(20),
-                  bottomStart: Radius.circular(mine ? 20 : 6),
-                  bottomEnd: Radius.circular(mine ? 6 : 20),
+                  topStart: const Radius.circular(_tailRadius),
+                  topEnd: const Radius.circular(_tailRadius),
+                  bottomStart: Radius.circular(mine ? _tailRadius : _tailCorner),
+                  bottomEnd: Radius.circular(mine ? _tailCorner : _tailRadius),
                 ),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          padding: _bubbleInset,
           // a screen reader hears the message and its time as one node, the time after the text
           child: time == null
               ? message
@@ -274,7 +284,7 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (mine && button != null) ...[button, const SizedBox(width: 4)],
+        if (mine && button != null) ...[button, const SizedBox(width: _reactGap)],
         Flexible(
           child: round
               ? column
@@ -283,7 +293,7 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
                   child: column,
                 ),
         ),
-        if (!mine && button != null) ...[const SizedBox(width: 4), button],
+        if (!mine && button != null) ...[const SizedBox(width: _reactGap), button],
       ],
     );
     return Align(
