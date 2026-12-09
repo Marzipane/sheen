@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 // Flutter 3.47 deprecates this import for package:material_ui; sheen still supports 3.41, which has no material_ui.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -60,6 +58,10 @@ const double _tileGap = SheenSpace.s;
 
 /// The narrowest a tile gets before the group sets fewer across: six times the 17-point body text, at the text scale.
 const double _tileMinEms = 6, _tileEm = 17;
+
+/// How far past the line the cards' narrowest widths may reach and still fit: a hundredth of a point, for the
+/// rounding of fractional widths.
+const double _fitSlack = .01;
 
 /// The room inside a tile: 14 above, 8 at the sides and 12 below, and 4 between its leading, title and detail.
 const EdgeInsets _tilePadding = EdgeInsets.fromLTRB(SheenSpace.s, 14, SheenSpace.s, SheenSpace.m);
@@ -211,10 +213,14 @@ class SheenChoiceGroup<T> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        // three across, fewer once a card would be narrower than six times the body text
-        final third = (width - _tileGap * (_tilesAcross - 1)) / _tilesAcross;
-        final narrowest = math.max(_tileMinEms * em, third);
-        final across = math.max(1, ((width + _tileGap) / (narrowest + _tileGap)).floor());
+        // three across, fewer once a card would be narrower than six times the body text: the most cards, at most
+        // three, whose narrowest widths and gaps fit the line. Adding up, rather than dividing and rounding down, keeps
+        // a line that holds three exactly at three (a division can land a hair under 3)
+        final narrowest = _tileMinEms * em;
+        var across = _tilesAcross;
+        while (across > 1 && across * narrowest + (across - 1) * _tileGap > width + _fitSlack) {
+          across--;
+        }
         final lines = [
           for (var start = 0; start < choices.length; start += across)
             // the cards of a line as tall as the tallest; an empty cell keeps its width

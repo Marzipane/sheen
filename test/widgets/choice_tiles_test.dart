@@ -258,4 +258,63 @@ void main() {
       expect(picks, isEmpty);
     });
   });
+
+  group('SheenChoiceLook.tiles on phone widths', () {
+    /// Three cards on one line, each a third of [width] less the gaps.
+    void expectThreeAcross(WidgetTester t, double width, String reason) {
+      final rects = [for (var i = 0; i < 3; i++) t.getRect(_tile(i))];
+      for (final r in rects) {
+        expect(r.top, rects.first.top, reason: reason);
+        expect(r.width, moreOrLessEquals((width - 2 * 8) / 3, epsilon: .01), reason: reason);
+      }
+    }
+
+    // a line exactly three narrowest cards wide used to divide to a hair under 3 and set two and one: the column of a
+    // 1080-pixel Android phone at 2.625 (411.43 points less the page's 16 at each side) and of a 428-point phone
+    for (final direction in TextDirection.values) {
+      for (final width in [1080 / 2.625 - 32, 396.0]) {
+        testWidgets('three across in a ${width.toStringAsFixed(2)}-point column (${direction.name})', (t) async {
+          await t.pumpWidget(_group(width: width, direction: direction));
+          expectThreeAcross(t, width, '$width');
+        });
+      }
+
+      for (final (physical, ratio) in [(1080.0, 2.625), (1284.0, 3.0)]) {
+        final screen = physical / ratio;
+        testWidgets('three across on a page of a ${screen.toStringAsFixed(2)}-point phone (${direction.name})', (
+          t,
+        ) async {
+          t.view.devicePixelRatio = ratio;
+          t.view.physicalSize = Size(physical, 2400);
+          addTearDown(t.view.reset);
+          await t.pumpWidget(
+            host(
+              SheenPage(
+                title: 'Who',
+                children: [
+                  SheenChoiceGroup<String>(
+                    look: SheenChoiceLook.tiles,
+                    choices: _hosts(),
+                    current: 'ada',
+                    onPick: (_) {},
+                  ),
+                ],
+              ),
+              direction: direction,
+            ),
+          );
+          expect(t.takeException(), isNull);
+          final column = t.getSize(find.byType(SheenChoiceGroup<String>)).width;
+          expectThreeAcross(t, column, '$screen');
+        });
+      }
+    }
+
+    testWidgets('three across at every half point from 340 to 440', (t) async {
+      for (var width = 340.0; width <= 440; width += .5) {
+        await t.pumpWidget(_group(width: width));
+        expectThreeAcross(t, width, '$width');
+      }
+    });
+  });
 }
