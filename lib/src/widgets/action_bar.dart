@@ -26,6 +26,10 @@ const double _wrapGap = SheenSpace.s;
 /// When [value] changes, its digits roll ([SheenRollingDigits]). The bar keeps its text at the system size, as
 /// iOS tab, navigation and tool bars do, so it stays one bar at large text sizes.
 ///
+/// While the figure loads, put the bar in a [SheenSkeletonScope] of its own with a placeholder [value] (and
+/// [caption]): they become blocks of their own size, with 7-point corners, and the action stays as it is. A
+/// [SheenPage] keeps its bottom bar as it is inside the page's own scope.
+///
 /// ```dart
 /// SheenActionBar(
 ///   value: '€ 1,240',
@@ -96,14 +100,16 @@ class SheenActionBar extends StatelessWidget {
     };
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.actionBar));
     if (figure == null && leading == null) {
-      final button = SheenPrimaryButton(
-        label: actionLabel,
-        onPressed: onAction,
-        loading: loading,
-        height: buttonHeight,
-        expand: true,
-        variant: variant,
-        labelLines: labelLines,
+      final button = SheenSkeletonKeep(
+        child: SheenPrimaryButton(
+          label: actionLabel,
+          onPressed: onAction,
+          loading: loading,
+          height: buttonHeight,
+          expand: true,
+          variant: variant,
+          labelLines: labelLines,
+        ),
       );
       return _OnGlass(
         shape: shape,
@@ -127,15 +133,19 @@ class SheenActionBar extends StatelessWidget {
         },
       );
     }
-    final button = SheenPrimaryButton(
-      label: actionLabel,
-      onPressed: onAction,
-      loading: loading,
-      height: buttonHeight,
-      variant: variant,
-      labelLines: labelLines,
+    // the action stays as it is inside a SheenSkeletonScope, while the figure and its caption load
+    final button = SheenSkeletonKeep(
+      child: SheenPrimaryButton(
+        label: actionLabel,
+        onPressed: onAction,
+        loading: loading,
+        height: buttonHeight,
+        variant: variant,
+        labelLines: labelLines,
+      ),
     );
-    // the figure, or what [leading] puts in its place
+    // the figure, or what [leading] puts in its place; inside a SheenSkeletonScope the figure and the caption are
+    // blocks of their own size
     final text =
         leading ??
         Column(
@@ -143,20 +153,24 @@ class SheenActionBar extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // a new value rolls its digits; a long one scales down rather than lose its last digits
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: SheenRollingDigits(
-                figure ?? '',
-                style: t.type.sized(t.type.price, 18).copyWith(color: t.colors.text, height: 1.25),
+            SheenSkeletonBlock(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: SheenRollingDigits(
+                  figure ?? '',
+                  style: t.type.sized(t.type.price, 18).copyWith(color: t.colors.text, height: 1.25),
+                ),
               ),
             ),
             if (caption != null)
-              Text(
-                caption!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.25),
+              SheenSkeletonBlock(
+                child: Text(
+                  caption!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.25),
+                ),
               ),
           ],
         );

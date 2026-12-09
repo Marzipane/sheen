@@ -920,7 +920,37 @@ class _SegmentedControlState extends State<SheenSegmentedControl> with SingleTic
   }
 }
 
-/// Minus, value, plus: 36-point glass circles with a 44-point hit area; reaching [min] or [max] disables that side.
+/// How a [SheenStepper] draws its buttons and its value.
+///
+/// {@category Inputs}
+enum SheenStepperLook {
+  /// Glass circles 10 from the value (their 44-point hit areas 6 from it), the value in [SheenType.price] at
+  /// semibold; a side that can't step shows at [SheenOpacity.disabled].
+  glass,
+
+  /// Flat circles on the tonal fill of sheen's web stepper ([SheenColors.fillTonalOnMuted]), with no glass and no
+  /// shadow, 14 from the value, the value in [SheenType.price] (bold, tabular figures) at least two figures wide; a
+  /// side that can't step shows at 35 %.
+  tonal,
+}
+
+/// The side of a stepper's round buttons, and the room their hit area reaches past them at each side.
+const double _stepButton = 36, _stepReach = (SheenSpace.hit - _stepButton) / 2;
+
+/// The space between a glass stepper's hit areas and its value, and between a tonal stepper's circles and its value.
+const double _stepGap = 6, _stepGapTonal = 14;
+
+/// The narrowest a glass stepper's value gets.
+const double _stepValueMin = 18;
+
+/// How much of a tonal stepper's side that can't step shows.
+const double _stepOffTonal = .35;
+
+/// Minus, value, plus: 36-point circles with a 44-point hit area; reaching [min] or [max] disables that side. The
+/// circles are glass ([SheenStepperLook.glass], the default) or flat on the tonal fill ([SheenStepperLook.tonal]).
+///
+/// Inside a [SheenSkeletonScope] each circle is a round block and the value a block of its size; a side that can't
+/// step isn't dimmed, and the stepper takes no taps and says nothing.
 ///
 /// {@category Inputs}
 class SheenStepper extends StatelessWidget {
@@ -933,6 +963,7 @@ class SheenStepper extends StatelessWidget {
     required this.increaseLabel,
     this.min = 0,
     this.max = 99,
+    this.look = SheenStepperLook.glass,
   });
 
   /// The value.
@@ -953,45 +984,89 @@ class SheenStepper extends StatelessWidget {
   /// The plus button's label for screen readers.
   final String increaseLabel;
 
+  /// How the stepper draws its buttons and its value: glass ([SheenStepperLook.glass], the default) or flat on the
+  /// tonal fill ([SheenStepperLook.tonal]).
+  final SheenStepperLook look;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
-    Widget button(String icon, String label, bool enabled, int to) => Opacity(
-      opacity: enabled ? 1 : SheenOpacity.disabled,
-      child: SheenPressable(
-        onTap: enabled
-            ? () {
-                HapticFeedback.selectionClick();
-                onChanged(to);
-              }
-            : null,
-        semanticLabel: label,
-        child: SheenGlass(
-          shape: const CircleBorder(),
-          child: SizedBox.square(
-            dimension: 36,
-            child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: t.colors.text)),
+    // inside a SheenSkeletonScope the circles are round blocks and the value a block, undimmed, with no taps
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
+    final (gap, off) = switch (look) {
+      SheenStepperLook.glass => (_stepGap, SheenOpacity.disabled),
+      // the circles' hit areas reach past them, so the space between leaves the circles 14 from the value
+      SheenStepperLook.tonal => (_stepGapTonal - _stepReach, _stepOffTonal),
+    };
+    Widget button(String icon, String label, bool enabled, int to) {
+      final glyph = SizedBox.square(
+        dimension: _stepButton,
+        child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: t.colors.text)),
+      );
+      return Opacity(
+        opacity: enabled || skeleton ? 1 : off,
+        child: SheenPressable(
+          onTap: enabled
+              ? () {
+                  HapticFeedback.selectionClick();
+                  onChanged(to);
+                }
+              : null,
+          semanticLabel: label,
+          child: SheenSkeletonBlock(
+            shape: const CircleBorder(),
+            child: switch (look) {
+              SheenStepperLook.glass => SheenGlass(shape: const CircleBorder(), child: glyph),
+              SheenStepperLook.tonal => DecoratedBox(
+                decoration: ShapeDecoration(shape: const CircleBorder(), color: t.colors.fillTonalOnMuted),
+                child: glyph,
+              ),
+            },
           ),
         ),
-      ),
+      );
+    }
+
+    final number = Text(
+      '$value',
+      textAlign: TextAlign.center,
+      style: t.type.price.copyWith(color: t.colors.text),
     );
-    return Row(
+    final shown = switch (look) {
+      SheenStepperLook.glass => ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: _stepValueMin),
+        child: Text(
+          '$value',
+          textAlign: TextAlign.center,
+          style: t.type.price.copyWith(fontWeight: FontWeight.w600, color: t.colors.text),
+        ),
+      ),
+      // at least two figures wide, so the buttons stay put from 9 to 10
+      SheenStepperLook.tonal => Stack(
+        alignment: Alignment.center,
+        children: [
+          Visibility(
+            visible: false,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text('00', style: t.type.price),
+          ),
+          number,
+        ],
+      ),
+    };
+    final stepper = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         button(SheenIcons.minus, decreaseLabel, value > min, value - 1),
-        const SizedBox(width: 6),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 18),
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: t.type.price.copyWith(fontWeight: FontWeight.w600, color: t.colors.text),
-          ),
-        ),
-        const SizedBox(width: 6),
+        SizedBox(width: gap),
+        SheenSkeletonBlock(child: shown),
+        SizedBox(width: gap),
         button(SheenIcons.plus, increaseLabel, value < max, value + 1),
       ],
     );
+    return skeleton ? ExcludeSemantics(child: IgnorePointer(child: stepper)) : stepper;
   }
 }
 
