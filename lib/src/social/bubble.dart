@@ -1,11 +1,61 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 import 'strings.dart';
 
+/// The corners of a [SheenChatBubbleLook.tail] bubble, and its tail corner at the bottom on the sender's side.
+const double _tailRadius = 20;
+const double _tailCorner = 6;
+
+/// The space between a bubble's edge and its text: 13 at the sides, 9 above and below.
+const double _bubbleSide = 13;
+const double _bubbleEnds = 9;
+const EdgeInsets _bubbleInset = EdgeInsets.symmetric(horizontal: _bubbleSide, vertical: _bubbleEnds);
+
+/// The space between a bubble and its react button.
+const double _reactGap = 4;
+
+/// The corners of a [SheenChatBubbleLook.round] bubble.
+const double _roundRadius = 18;
+
+/// The share of the width it is given that a [SheenChatBubbleLook.round] bubble takes at most.
+const double _roundShare = .8;
+
+/// The size of a bubble's [SheenChatBubble.time], and the space between it and the text above it.
+const double _timeSize = 11;
+const double _timeGap = 2;
+
+/// The line height of a bubble's [SheenChatBubble.time]: the round look's, 1.3 times its size.
+const double _timeHeight = 1.3;
+
+/// How strong the text colour is for the time in their bubble. Mine sets it in the full colour on the accent, which
+/// reads at AA where 70 % of it doesn't.
+const double _theirTimeOpacity = .7;
+
+/// How a [SheenChatBubble] draws a text message.
+///
+/// {@category Social}
+enum SheenChatBubbleLook {
+  /// Corners of 20 with a tail corner of 6 at the bottom on the sender's side, the 17-point body text (1.35 line
+  /// height), their bubble on the muted surface ([SheenColors.surfaceMuted]), and at most 82 % of the screen's width
+  /// up to 440. The default.
+  tail,
+
+  /// Corners of 18 all round and no tail, the 15-point [SheenType.subhead] text (1.3 line height), their bubble on the
+  /// surface ([SheenColors.surface]), and at most 80 % of the width the bubble is given. Set the bubbles of a list 8
+  /// apart ([SheenSpace.s]).
+  round,
+}
+
 /// A message: text in a bubble (mine in the accent at the end, theirs muted at the start), or any [child] such as a
 /// [SheenShareCard], with the sender's name above it in groups and reactions under it.
+///
+/// [look] picks the bubble: [SheenChatBubbleLook.tail], the default, or [SheenChatBubbleLook.round]. A [time] sits
+/// inside the bubble under the text in either look.
+///
+/// Inside a [SheenSkeletonScope] the bubble keeps its ground, and its text and time become blocks of their own size.
 ///
 /// Reacting works the way people expect from Instagram: a double tap ([onDoubleTap], usually "like with ❤️") pops a
 /// heart over the message, a small heart button beside it ([onReact]) and a long press ([onHold]) open the emoji row,
@@ -25,6 +75,8 @@ class SheenChatBubble extends StatefulWidget {
     this.onHold,
     this.onDoubleTap,
     this.onReact,
+    this.look = SheenChatBubbleLook.tail,
+    this.time,
   }) : assert(text != null || child != null);
 
   /// The message text.
@@ -41,6 +93,15 @@ class SheenChatBubble extends StatefulWidget {
 
   /// A small line under the message ("Seen").
   final String? footer;
+
+  /// The look of a text bubble: [SheenChatBubbleLook.tail], the default, or [SheenChatBubbleLook.round]. A [child]
+  /// draws as it is in either.
+  final SheenChatBubbleLook look;
+
+  /// When the message was sent, already formatted ("9:02 AM"): an 11-point line inside the bubble, 2 under the text
+  /// and at the start of the page's direction. Theirs takes the text colour at 70 %, mine the full colour on the
+  /// accent. A screen reader hears it after the text. Null, the default, shows none, and a [child] shows none either.
+  final String? time;
 
   /// Reactions under the message, usually a [SheenReactions].
   final Widget? reactions;
@@ -88,27 +149,66 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
     final mine = widget.mine;
     final width = MediaQuery.sizeOf(context).width;
     final still = MediaQuery.disableAnimationsOf(context);
-    Widget body =
-        widget.child ??
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: mine ? t.colors.accent : t.colors.surfaceMuted,
-            borderRadius: BorderRadiusDirectional.only(
-              topStart: const Radius.circular(20),
-              topEnd: const Radius.circular(20),
-              bottomStart: Radius.circular(mine ? 20 : 6),
-              bottomEnd: Radius.circular(mine ? 6 : 20),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-            child: Text(
-              widget.text!,
-              textDirection: sheenTextDirectionOf(widget.text!),
-              style: t.type.body.copyWith(color: mine ? t.colors.onAccent : t.colors.text, height: 1.35),
-            ),
-          ),
-        );
+    final round = widget.look == SheenChatBubbleLook.round;
+    final ink = mine ? t.colors.onAccent : t.colors.text;
+    final time = widget.time;
+    final ground = switch ((mine, widget.look)) {
+      (true, _) => t.colors.accent,
+      (false, SheenChatBubbleLook.round) => t.colors.surface,
+      (false, SheenChatBubbleLook.tail) => t.colors.surfaceMuted,
+    };
+    Widget textBubble(String text) {
+      // the text, and the time under it, become blocks of their own size while a SheenSkeletonScope is above
+      final message = SheenSkeletonBlock(
+        child: Text(
+          text,
+          textDirection: sheenTextDirectionOf(text),
+          style: round ? t.type.subhead.copyWith(color: ink) : t.type.body.copyWith(color: ink, height: 1.35),
+        ),
+      );
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: ground,
+          borderRadius: round
+              ? BorderRadius.circular(_roundRadius)
+              : BorderRadiusDirectional.only(
+                  topStart: const Radius.circular(_tailRadius),
+                  topEnd: const Radius.circular(_tailRadius),
+                  bottomStart: Radius.circular(mine ? _tailRadius : _tailCorner),
+                  bottomEnd: Radius.circular(mine ? _tailCorner : _tailRadius),
+                ),
+        ),
+        child: Padding(
+          padding: _bubbleInset,
+          // a screen reader hears the message and its time as one node, the time after the text
+          child: time == null
+              ? message
+              : MergeSemantics(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      message,
+                      const SizedBox(height: _timeGap),
+                      SheenSkeletonBlock(
+                        child: Text(
+                          time,
+                          style: t.type
+                              .sized(t.type.caption, _timeSize)
+                              .copyWith(
+                                color: mine ? ink : ink.withValues(alpha: _theirTimeOpacity),
+                                height: _timeHeight,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      );
+    }
+
+    Widget body = widget.child ?? textBubble(widget.text!);
     body = GestureDetector(
       key: _body,
       onLongPress: widget.onHold ?? (widget.onReact == null ? null : () => widget.onReact!(_where())),
@@ -181,22 +281,73 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
               child: Center(child: SheenIcon(SheenIcons.heart, size: 15, color: t.colors.textSecondary)),
             ),
           );
+    // the tail look takes at most 82 % of the screen up to 440, the round look 80 % of the width it is given; the
+    // react button's room comes off either
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (mine && button != null) ...[button, const SizedBox(width: _reactGap)],
+        Flexible(
+          child: round
+              ? column
+              : ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: (width * .82).clamp(0, 440) - (button == null ? 0 : 38)),
+                  child: column,
+                ),
+        ),
+        if (!mine && button != null) ...[const SizedBox(width: _reactGap), button],
+      ],
+    );
     return Align(
       alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (mine && button != null) ...[button, const SizedBox(width: 4)],
-          Flexible(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: (width * .82).clamp(0, 440) - (button == null ? 0 : 38)),
-              child: column,
-            ),
-          ),
-          if (!mine && button != null) ...[const SizedBox(width: 4), button],
-        ],
-      ),
+      child: round ? _WidthShare(share: _roundShare, child: row) : row,
     );
+  }
+}
+
+/// Lays its child out at most [share] of the width it is given, as a width in percent does on the web. Unlike a
+/// LayoutBuilder it answers intrinsic size queries, so the bubble can sit in an IntrinsicWidth.
+class _WidthShare extends SingleChildRenderObjectWidget {
+  const _WidthShare({required this.share, super.child});
+
+  final double share;
+
+  @override
+  _RenderWidthShare createRenderObject(BuildContext context) => _RenderWidthShare(share);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderWidthShare renderObject) => renderObject.share = share;
+}
+
+class _RenderWidthShare extends RenderProxyBox {
+  _RenderWidthShare(this._share);
+
+  double _share;
+  set share(double value) {
+    if (value == _share) return;
+    _share = value;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _inner(BoxConstraints constraints) {
+    if (!constraints.hasBoundedWidth) return constraints;
+    final most = constraints.maxWidth * _share;
+    return constraints.copyWith(minWidth: constraints.minWidth.clamp(0, most), maxWidth: most);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      constraints.constrain(child?.getDryLayout(_inner(constraints)) ?? Size.zero);
+
+  @override
+  void performLayout() {
+    final box = child;
+    if (box == null) {
+      size = constraints.smallest;
+      return;
+    }
+    box.layout(_inner(constraints), parentUsesSize: true);
+    size = constraints.constrain(box.size);
   }
 }
 
