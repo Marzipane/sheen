@@ -54,8 +54,8 @@ class SheenRollingDigits extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (hasWords(text)) return _paragraph(context);
     final reduced = SheenMotion.reduced(context);
-    if (hasWords(text)) return _paragraph(context, reduced);
     final first = text.indexOf(_digit);
     final last = text.lastIndexOf(_digit);
     final before = first < 0 ? text : text.substring(0, first);
@@ -94,12 +94,15 @@ class SheenRollingDigits extends StatelessWidget {
   // The whole text as one paragraph in the page's direction, so the bidi algorithm orders its words and numbers as it
   // orders any text, with each run of digits drawn clear and a left-to-right row of rolling slots laid over its box.
   // A run that the line breaks or the last line cuts stays drawn in the paragraph, without the roll.
-  Widget _paragraph(BuildContext context, bool reduced) {
+  Widget _paragraph(BuildContext context) {
+    final reduced = SheenMotion.reduced(context);
     final direction = Directionality.of(context);
     final scaler = MediaQuery.textScalerOf(context);
     // the style a Text would draw with, given to the paragraph, the measure and the slots alike
     var drawn = DefaultTextStyle.of(context).style.merge(style);
     if (MediaQuery.boldTextOf(context)) drawn = drawn.merge(const TextStyle(fontWeight: FontWeight.bold));
+    // a run under its rolling slots: the paragraph's own colour, made clear
+    final clear = TextStyle(color: (drawn.color ?? context.sheen.colors.text).withValues(alpha: 0));
     final runs = _run.allMatches(text).toList();
     final overflow = maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis;
     return Semantics(
@@ -130,12 +133,7 @@ class SheenRollingDigits extends StatelessWidget {
           var at = 0;
           for (final (r, run) in runs.indexed) {
             if (run.start > at) spans.add(TextSpan(text: text.substring(at, run.start)));
-            spans.add(
-              TextSpan(
-                text: run[0],
-                style: boxes[r] == null ? null : const TextStyle(color: _clear),
-              ),
-            );
+            spans.add(TextSpan(text: run[0], style: boxes[r] == null ? null : clear));
             at = run.end;
           }
           if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
@@ -181,9 +179,6 @@ class SheenRollingDigits extends StatelessWidget {
 
 /// The ellipsis that ends a cut last line.
 const String _ellipsis = '…';
-
-/// A colour that draws nothing: a run's digits in the paragraph, under the slots that roll them.
-const Color _clear = Color(0x00000000);
 
 /// How far a run's box may reach past the paragraph's measured height and still count as shown.
 const double _slack = .5;

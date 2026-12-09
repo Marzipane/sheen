@@ -157,7 +157,6 @@ class SheenChoiceGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.sheen;
     // inside a SheenSkeletonScope the rows are skeletons with no check, and the group says nothing
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     return ExcludeSemantics(
@@ -167,38 +166,46 @@ class SheenChoiceGroup<T> extends StatelessWidget {
         explicitChildNodes: true,
         role: SemanticsRole.radioGroup,
         child: switch (look) {
-          SheenChoiceLook.list => _list(t, skeleton),
-          SheenChoiceLook.tiles => IgnorePointer(ignoring: skeleton, child: _tiles(context, t, skeleton)),
+          SheenChoiceLook.list => _list(context),
+          SheenChoiceLook.tiles => IgnorePointer(ignoring: skeleton, child: _tiles(context)),
         },
       ),
     );
   }
 
-  Widget _list(SheenThemeData t, bool skeleton) => SheenListGroup(
-    color: color,
-    children: [
-      for (final c in choices)
-        // one node per row: its label, its tap and its radio state
-        MergeSemantics(
-          child: Semantics(
-            inMutuallyExclusiveGroup: true,
-            checked: c.value == current,
-            child: SheenListRow(
-              title: c.title,
-              subtitle: c.detail,
-              icon: c.icon,
-              leading: c.leading,
-              titleWeight: SheenWeight.bold,
-              density: SheenRowDensity.medium,
-              trailing: Visibility.maintain(visible: c.value == current && !skeleton, child: _check(t)),
-              onTap: () => onPick(c.value),
+  /// The value drawn as current: none inside a [SheenSkeletonScope], where no row or card shows a check.
+  T? _shownCurrent(BuildContext context) => SheenSkeletonScope.pulseOf(context) == null ? current : null;
+
+  Widget _list(BuildContext context) {
+    final t = context.sheen;
+    final shown = _shownCurrent(context);
+    return SheenListGroup(
+      color: color,
+      children: [
+        for (final c in choices)
+          // one node per row: its label, its tap and its radio state
+          MergeSemantics(
+            child: Semantics(
+              inMutuallyExclusiveGroup: true,
+              checked: c.value == current,
+              child: SheenListRow(
+                title: c.title,
+                subtitle: c.detail,
+                icon: c.icon,
+                leading: c.leading,
+                titleWeight: SheenWeight.bold,
+                density: SheenRowDensity.medium,
+                trailing: Visibility.maintain(visible: shown != null && c.value == shown, child: _check(t)),
+                onTap: () => onPick(c.value),
+              ),
             ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 
-  Widget _tiles(BuildContext context, SheenThemeData t, bool skeleton) {
+  Widget _tiles(BuildContext context) {
+    final t = context.sheen;
     final ground = color ?? (SheenNested.of(context) ? t.colors.surfaceMuted : t.colors.surface);
     final em = MediaQuery.textScalerOf(context).scale(_tileEm);
     return LayoutBuilder(
@@ -218,9 +225,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
                   for (var i = 0; i < across; i++) ...[
                     if (i > 0) const SizedBox(width: _tileGap),
                     Expanded(
-                      child: start + i < choices.length
-                          ? _tile(t, start + i, ground, skeleton)
-                          : const SizedBox.shrink(),
+                      child: start + i < choices.length ? _tile(context, start + i, ground) : const SizedBox.shrink(),
                     ),
                   ],
                 ],
@@ -237,9 +242,11 @@ class SheenChoiceGroup<T> extends StatelessWidget {
     );
   }
 
-  Widget _tile(SheenThemeData t, int index, Color ground, bool skeleton) {
+  Widget _tile(BuildContext context, int index, Color ground) {
+    final t = context.sheen;
     final c = choices[index];
-    final on = c.value == current && !skeleton;
+    final shown = _shownCurrent(context);
+    final on = shown != null && c.value == shown;
     final visual =
         c.leading ??
         switch (c.icon) {

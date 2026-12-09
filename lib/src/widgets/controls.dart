@@ -946,6 +946,9 @@ const double _stepValueMin = 18;
 /// How much of a tonal stepper's side that can't step shows.
 const double _stepOffTonal = .35;
 
+/// Two figures, the room a tonal stepper keeps for its value: laid out unseen, never shown or read.
+const String _stepRoom = '00';
+
 /// Minus, value, plus: 36-point circles with a 44-point hit area; reaching [min] or [max] disables that side. The
 /// circles are glass ([SheenStepperLook.glass], the default) or flat on the tonal fill ([SheenStepperLook.tonal]).
 ///
@@ -998,7 +1001,9 @@ class SheenStepper extends StatelessWidget {
       // the circles' hit areas reach past them, so the space between leaves the circles 14 from the value
       SheenStepperLook.tonal => (_stepGapTonal - _stepReach, _stepOffTonal),
     };
-    Widget button(String icon, String label, bool enabled, int to) {
+    // the button that steps to [to]: down while it stays at [min] or above, up while it stays at [max] or below
+    Widget button(String icon, String label, int to) {
+      final enabled = to < value ? to >= min : to <= max;
       final glyph = SizedBox.square(
         dimension: _stepButton,
         child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: t.colors.text)),
@@ -1050,7 +1055,7 @@ class SheenStepper extends StatelessWidget {
             maintainSize: true,
             maintainAnimation: true,
             maintainState: true,
-            child: Text('00', style: t.type.price),
+            child: Text(_stepRoom, style: t.type.price),
           ),
           number,
         ],
@@ -1059,11 +1064,11 @@ class SheenStepper extends StatelessWidget {
     final stepper = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        button(SheenIcons.minus, decreaseLabel, value > min, value - 1),
+        button(SheenIcons.minus, decreaseLabel, value - 1),
         SizedBox(width: gap),
         SheenSkeletonBlock(child: shown),
         SizedBox(width: gap),
-        button(SheenIcons.plus, increaseLabel, value < max, value + 1),
+        button(SheenIcons.plus, increaseLabel, value + 1),
       ],
     );
     return skeleton ? ExcludeSemantics(child: IgnorePointer(child: stepper)) : stepper;
