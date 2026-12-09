@@ -1,5 +1,4 @@
 import 'package:flutter/rendering.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
@@ -194,11 +193,11 @@ void main() {
       expect(picks, ['joan', 'any']);
       expect(
         t.getSemantics(_tile(1)),
-        containsSemantics(label: 'Ada, 6 trips', isChecked: true, isInMutuallyExclusiveGroup: true, hasTapAction: true),
+        isSemantics(label: 'Ada, 6 trips', isChecked: true, isInMutuallyExclusiveGroup: true, hasTapAction: true),
       );
       expect(
         t.getSemantics(_tile(2)),
-        containsSemantics(label: 'Joan, 2 trips', isChecked: false, isInMutuallyExclusiveGroup: true),
+        isSemantics(label: 'Joan, 2 trips', isChecked: false, isInMutuallyExclusiveGroup: true),
       );
       final group = find.byWidgetPredicate((w) => w is Semantics && w.properties.role == SemanticsRole.radioGroup);
       expect(group, findsOneWidget);

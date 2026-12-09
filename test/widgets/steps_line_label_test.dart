@@ -32,7 +32,7 @@ void main() {
         });
         expect(children, hasLength(3));
         for (var i = 0; i < 3; i++) {
-          expect(children[i], containsSemantics(label: _steps[i], isSelected: i == 1));
+          expect(children[i], isSemantics(label: _steps[i], isSelected: i == 1));
         }
         handle.dispose();
       });

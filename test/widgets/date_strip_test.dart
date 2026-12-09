@@ -142,17 +142,11 @@ void main() {
       await t.pumpWidget(_strip());
       expect(
         t.getSemantics(_day(29)),
-        containsSemantics(
-          label: 'Thu 29, Full',
-          isButton: true,
-          isEnabled: false,
-          isSelected: false,
-          hasTapAction: false,
-        ),
+        isSemantics(label: 'Thu 29, Full', isButton: true, isEnabled: false, isSelected: false, hasTapAction: false),
       );
       expect(
         t.getSemantics(_day(27)),
-        containsSemantics(label: 'Tue 27', isButton: true, isEnabled: true, isSelected: true, hasTapAction: true),
+        isSemantics(label: 'Tue 27', isButton: true, isEnabled: true, isSelected: true, hasTapAction: true),
       );
       handle.dispose();
     });

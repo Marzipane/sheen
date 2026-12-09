@@ -1,3 +1,52 @@
+## 0.6.23
+
+Every new option below defaults to the look a widget had before. Two parts come for a booking step: a row of days to
+pick from and choice cards side by side. A tonal stepper follows, with skeleton shapes for the stepper, the action
+bar's figure and the timeline, a label for the steps line, a plain card inset and the small fixes of the 0.6.22
+review.
+
+- `SheenDateStrip`: a row of days to pick one from. Five days go across, 8 apart, each a tile with 16-point corners
+  on the tonal fill (`SheenColors.fillTonalOnMuted`). A tile holds its weekday (12-point semibold) over its number
+  (20-point bold, tabular figures), 8 above and 7 below, and an optional short mark under them (`markOf`, 10.5 points
+  in `SheenColors.danger`), such as "Full". The `picked` day is inverted, a day off (`isDayOff`) shows at 45 % and
+  takes no tap. More than five days scroll sideways and the row opens on the picked day; right-to-left text starts it
+  at the right. At large text sizes fewer days go across, so each keeps its words on one line. A screen reader hears
+  each day as a button (`dayLabel`, or the weekday, number and mark). Inside a `SheenSkeletonScope` each day is a
+  block of its size and corners. The app passes `weekdayLabels`, Monday first, as for `SheenDayCalendar`.
+- `SheenChoiceGroup.look` (`SheenChoiceLook`): `tiles` sets each choice on a card of its own, three across with 8
+  between them, fewer across once a card would be narrower than six times the 17-point body text at the text scale.
+  A card has 20-point corners, a 1-point ring in the separator colour and 14 above, 8 at the sides and 12 below its
+  centred content: the leading visual in a 44-point square, the title in 15-point bold and the detail in the caption
+  style. A round mark 20 across sits 10 in from the top start. The current card takes a 2-point accent ring and 6 % of
+  the accent over its ground, its mark a 6-point ring. The cards of a line are as tall as the tallest. Inside a
+  skeleton scope the cards keep their ground, ring and empty mark, and the texts and a glyph circle become blocks.
+  `list` stays the default.
+- `SheenChoice.leading`: a widget in the place of `icon`, such as a `SheenAvatar`. A tiles card centres it in a square
+  `SheenChoiceGroup.tileLeadingSize` (44) across; a list row shows it as `SheenListRow.leading`. A tiles card draws an
+  `icon` on a 44-point circle in the accent at 12 %, the glyph 18 points in the accent text colour.
+- `SheenStepper.look` (`SheenStepperLook`): `tonal` draws flat 36-point circles on the tonal fill with no glass, 14
+  from the value, and sets the value bold in tabular figures, at least two figures wide, as sheen's web stepper does.
+  A side that can't step shows at 35 %. `glass` stays the default.
+- `SheenStepper` inside a `SheenSkeletonScope`: each circle is a round block, the value a block of its size, and a
+  side that can't step isn't dimmed. Before, the stepper drew as it was.
+- `SheenActionBar` inside a `SheenSkeletonScope` of its own: the figure and the caption become blocks of their size
+  and the action stays as it is, for a total that loads. Before, the scope turned the action into a block and left the
+  figure and caption as text. A `SheenPage` still keeps its bottom bar as it is inside the page's scope.
+- `SheenTimeline` inside a `SheenSkeletonScope`: every dot takes the track colour with its surface ring, the current
+  one too, and the dots and line pulse with the scope. A step's label and detail line are blocks as wide as the text
+  column, its time a block of its size. Before, the timeline drew as it was.
+- `SheenStepsLine.semanticLabel`: a screen reader hears it for the line as a whole, with the steps under it, such as
+  "Booking steps". Null, the default, adds no node.
+- `SheenCardInset.regular`: 16 all round, for a plain card of text and controls.
+
+### Fixed
+
+- The `SheenListGroup` docs said a value under its text ellipsizes. Since 0.6.22 it wraps onto more lines, so the
+  whole value shows at the largest text; the docs now say so, and 0.6.22's changelog missed it.
+- `SheenPressable` starts and ends its press feedback in two methods, with no boolean parameter. It behaves as before.
+- `SheenAvatar` writes the zero-width non-joiner it reads between Arabic initials as an escape (`‌`), and so does
+  its test. A test comment gives the web avatar's sizes in words, with no class names from the mockups.
+
 ## 0.6.22
 
 Every new option below defaults to the look a widget had before. Changed lists three defaults that now match the
