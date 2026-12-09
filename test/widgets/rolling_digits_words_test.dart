@@ -36,7 +36,7 @@ List<String> _slotChars(WidgetTester t) => [
       in find
           .descendant(of: find.byType(SheenRollingDigits), matching: find.byWidgetPredicate((w) => w is Text))
           .evaluate())
-    if ((e.widget as Text).data case final s?) s,
+    ?(e.widget as Text).data,
 ];
 
 /// Run [i] of the text, counted from its end.
