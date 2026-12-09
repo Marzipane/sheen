@@ -2,8 +2,8 @@
 
 Every new option below defaults to the look a widget had before. Two parts come for a booking step: a row of days to
 pick from and choice cards side by side. A tonal stepper follows, with skeleton shapes for the stepper, the action
-bar's figure and the timeline, a label for the steps line, a plain card inset and the small fixes of the 0.6.22
-review.
+bar's figure and the timeline, a label for the steps line and a plain card inset. Fixed lists a rolling figure that
+broke Arabic dates and the small fixes of the 0.6.22 review.
 
 - `SheenDateStrip`: a row of days to pick one from. Five days go across, 8 apart, each a tile with 16-point corners
   on the tonal fill (`SheenColors.fillTonalOnMuted`). A tile holds its weekday (12-point semibold) over its number
@@ -41,6 +41,10 @@ review.
 
 ### Fixed
 
+- `SheenRollingDigits`, and with it `SheenActionBar`'s figure, shows a text with words between its numbers whole, such
+  as "Tue 27 Oct · 12:00 PM", and changes it in place. It used to roll every character of that stretch on its own,
+  which broke the joining of Arabic letters and laid an Arabic date's words out in the wrong order. A price or a time
+  still rolls digit by digit.
 - The `SheenListGroup` docs said a value under its text ellipsizes. Since 0.6.22 it wraps onto more lines, so the
   whole value shows at the largest text; the docs now say so, and 0.6.22's changelog missed it.
 - `SheenPressable` starts and ends its press feedback in two methods, with no boolean parameter. It behaves as before.
