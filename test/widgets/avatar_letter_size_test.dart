@@ -13,7 +13,7 @@ void main() {
     expect(const SheenAvatar().size, SheenAvatarSize.medium);
   });
 
-  // the mockups' avatar: 40 across with 15-point letters, .sm 30 with 12, .xs 18 with 9, all at weight 700
+  // the web avatar: 40 across with 15-point letters, the small one 30 with 12, the extra small one 18 with 9, all bold
   for (final (size, letters) in [
     (SheenAvatarSize.medium, 15.0),
     (SheenAvatarSize.small, 12.0),

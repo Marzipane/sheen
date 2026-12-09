@@ -21,10 +21,22 @@ const double _figureMinWidth = 7 * 17;
 /// row gap.
 const double _wrapGap = SheenSpace.s;
 
+/// The size of a figure of words, such as a date and a time, and the lines it may take.
+const double _wordsSize = 16;
+const int _wordsLines = 2;
+
 /// A bottom bar on glass with a figure and one prominent action: a total and Book, a count and Continue.
 ///
 /// When [value] changes, its digits roll ([SheenRollingDigits]). The bar keeps its text at the system size, as
 /// iOS tab, navigation and tool bars do, so it stays one bar at large text sizes.
+///
+/// A figure of one number, such as a total, is 18-point bold on one line and scales down when it is too long. A
+/// figure with words between its numbers ([SheenRollingDigits.hasWords]), such as "Tue 27 Oct · 12:00 PM", is
+/// 16-point bold and wraps onto a second line, ending in an ellipsis past it; its number runs still roll.
+///
+/// While the figure loads, put the bar in a [SheenSkeletonScope] of its own with a placeholder [value] (and
+/// [caption]): they become blocks of their own size, with 7-point corners, and the action stays as it is. A
+/// [SheenPage] keeps its bottom bar as it is inside the page's own scope.
 ///
 /// ```dart
 /// SheenActionBar(
@@ -96,14 +108,16 @@ class SheenActionBar extends StatelessWidget {
     };
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.actionBar));
     if (figure == null && leading == null) {
-      final button = SheenPrimaryButton(
-        label: actionLabel,
-        onPressed: onAction,
-        loading: loading,
-        height: buttonHeight,
-        expand: true,
-        variant: variant,
-        labelLines: labelLines,
+      final button = SheenSkeletonKeep(
+        child: SheenPrimaryButton(
+          label: actionLabel,
+          onPressed: onAction,
+          loading: loading,
+          height: buttonHeight,
+          expand: true,
+          variant: variant,
+          labelLines: labelLines,
+        ),
       );
       return _OnGlass(
         shape: shape,
@@ -127,36 +141,51 @@ class SheenActionBar extends StatelessWidget {
         },
       );
     }
-    final button = SheenPrimaryButton(
-      label: actionLabel,
-      onPressed: onAction,
-      loading: loading,
-      height: buttonHeight,
-      variant: variant,
-      labelLines: labelLines,
+    // the action stays as it is inside a SheenSkeletonScope, while the figure and its caption load
+    final button = SheenSkeletonKeep(
+      child: SheenPrimaryButton(
+        label: actionLabel,
+        onPressed: onAction,
+        loading: loading,
+        height: buttonHeight,
+        variant: variant,
+        labelLines: labelLines,
+      ),
     );
-    // the figure, or what [leading] puts in its place
+    // the figure, or what [leading] puts in its place; inside a SheenSkeletonScope the figure and the caption are
+    // blocks of their own size
     final text =
         leading ??
         Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // a new value rolls its digits; a long one scales down rather than lose its last digits
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: SheenRollingDigits(
-                figure ?? '',
-                style: t.type.sized(t.type.price, 18).copyWith(color: t.colors.text, height: 1.25),
-              ),
+            // a new value rolls its digits; a long number scales down rather than lose its last digits, and words
+            // wrap onto a second line
+            SheenSkeletonBlock(
+              child: SheenRollingDigits.hasWords(figure ?? '')
+                  ? SheenRollingDigits(
+                      figure!,
+                      maxLines: _wordsLines,
+                      style: t.type.sized(t.type.price, _wordsSize).copyWith(color: t.colors.text, height: 1.25),
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SheenRollingDigits(
+                        figure ?? '',
+                        style: t.type.sized(t.type.price, 18).copyWith(color: t.colors.text, height: 1.25),
+                      ),
+                    ),
             ),
             if (caption != null)
-              Text(
-                caption!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.25),
+              SheenSkeletonBlock(
+                child: Text(
+                  caption!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.25),
+                ),
               ),
           ],
         );

@@ -6,7 +6,7 @@ import 'package:sheen/social.dart';
 import '../helpers.dart';
 
 /// The zero-width non-joiner that keeps two Arabic initials apart.
-const _zwnj = '‌';
+const _zwnj = '\u200C';
 
 /// The fill of the circle behind the initials.
 Color _fill(WidgetTester t) => t

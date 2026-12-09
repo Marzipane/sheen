@@ -8,13 +8,14 @@ import 'package:sheen/sheen.dart';
 import '../foundation/material_bridge.dart';
 
 /// One choice of a [SheenChoiceList] or a [SheenChoiceGroup]: its [value], how it reads, a short [tag] before it (a
-/// currency's code) and an [icon].
+/// currency's code), and an [icon] or a [leading] widget.
 ///
 /// {@category Selection}
 @immutable
 class SheenChoice<T> {
   /// A choice of [value] titled [title].
-  const SheenChoice({required this.value, required this.title, this.detail, this.tag, this.icon});
+  const SheenChoice({required this.value, required this.title, this.detail, this.tag, this.icon, this.leading})
+    : assert(icon == null || leading == null, 'give icon or leading, not both');
 
   /// What picking the choice returns.
   final T value;
@@ -28,10 +29,57 @@ class SheenChoice<T> {
   /// A short code before the title, such as "EUR". A [SheenChoiceList] shows it.
   final String? tag;
 
-  /// A glyph ([SheenIcons]) on a 30-point tile before the title, as a [SheenListRow] draws it. A [SheenChoiceGroup]
-  /// shows it.
+  /// A glyph ([SheenIcons]). A [SheenChoiceGroup] shows it on a 30-point tile before the title, as a [SheenListRow]
+  /// draws it, or with [SheenChoiceLook.tiles] on a 44-point circle in the accent at 12 % over the title, the glyph
+  /// 18 points in the accent text colour.
   final String? icon;
+
+  /// A widget in the place of [icon], such as a person's [SheenAvatar]. A [SheenChoiceGroup] shows it as
+  /// [SheenListRow.leading], or with [SheenChoiceLook.tiles] centred in a square [SheenChoiceGroup.tileLeadingSize]
+  /// across over the title: give a [SheenAvatar] that size.
+  final Widget? leading;
 }
+
+/// How a [SheenChoiceGroup] draws its choices.
+///
+/// {@category Selection}
+enum SheenChoiceLook {
+  /// One grouped card with a row per choice and a check on the current one.
+  list,
+
+  /// Cards side by side, three across, each with a round mark at its top start that fills when it is the current
+  /// one: for a few choices that each show a face or a glyph, such as who does a job.
+  tiles,
+}
+
+/// The cards a [SheenChoiceLook.tiles] group sets across, at most, and the space between them, across and down.
+const int _tilesAcross = 3;
+const double _tileGap = SheenSpace.s;
+
+/// The narrowest a tile gets before the group sets fewer across: six times the 17-point body text, at the text scale.
+const double _tileMinEms = 6, _tileEm = 17;
+
+/// How far past the line the cards' narrowest widths may reach and still fit: a hundredth of a point, for the
+/// rounding of fractional widths.
+const double _fitSlack = .01;
+
+/// The room inside a tile: 14 above, 8 at the sides and 12 below, and 4 between its leading, title and detail.
+const EdgeInsets _tilePadding = EdgeInsets.fromLTRB(SheenSpace.s, 14, SheenSpace.s, SheenSpace.m);
+const double _tileItemGap = SheenSpace.xs;
+
+/// A tile's ring: 1 point in the separator colour, 2 in the accent text colour on the current one, whose card takes
+/// 6 % of the accent over its ground.
+const double _tileRing = 1, _tileRingOn = 2, _tileTint = .06;
+
+/// A tile's title: 15 points, bold, on lines 1.5 high.
+const double _tileTitle = 15, _tileTitleLine = 1.5;
+
+/// A tile's round mark: 20 across, 10 in from the top and the start, a 2-point ring in the tertiary text colour, or a
+/// 6-point ring in the accent text colour on the current one.
+const double _mark = 20, _markInset = 10, _markRing = 2, _markRingOn = 6;
+
+/// A tile's glyph circle: the accent at 12 %, and the glyph's size.
+const double _iconTint = .12, _iconGlyph = 18;
 
 /// The check on the current choice of a [SheenChoiceList] and a [SheenChoiceGroup]: 18 points in the accent text
 /// colour.
@@ -49,6 +97,21 @@ Widget _check(SheenThemeData t) => SheenIcon(SheenIcons.check, size: 18, stroke:
 /// [color] sets the card's ground, such as [SheenColors.sheet] for a sort list that sits on a sheet's own ground with
 /// hairlines between its rows, as sheen's web filter sheets draw it.
 ///
+/// That is [SheenChoiceLook.list], the default. With [look] [SheenChoiceLook.tiles] each choice is a card of its own,
+/// three across with 8 between them, across and down, and fewer across once a card would be narrower than six times
+/// the 17-point body text at the text scale. The cards of a line are as tall as the tallest. A card has 20-point
+/// corners on the group's ground, a 1-point ring in the separator colour, and 14 above, 8 at the sides and 12 below
+/// its content: centred, with 4 between them, its [SheenChoice.leading] or [SheenChoice.icon] in a square
+/// [tileLeadingSize] across, its title in 15-point bold on lines 1.5 high and its detail under it in
+/// [SheenType.caption] in the secondary text colour. A round mark 20 across sits 10 in from its top and start, with a
+/// 2-point ring in the tertiary text colour. The current card takes a 2-point ring in the accent text colour and 6 %
+/// of the accent over its ground, and its mark a 6-point ring in the accent text colour. In right-to-left text the
+/// cards run from the right and the mark sits at the top right.
+///
+/// Inside a [SheenSkeletonScope] the rows (or the cards) are skeletons with no check, the cards keep their ground,
+/// ring and empty mark, a glyph circle is a round block and the title and detail are blocks of their own size; the
+/// group takes no taps and says nothing.
+///
 /// ```dart
 /// SheenChoiceGroup<String>(
 ///   current: method,
@@ -63,7 +126,18 @@ Widget _check(SheenThemeData t) => SheenIcon(SheenIcons.check, size: 18, stroke:
 /// {@category Selection}
 class SheenChoiceGroup<T> extends StatelessWidget {
   /// A group of [choices] with [current] checked.
-  const SheenChoiceGroup({super.key, required this.choices, required this.onPick, this.current, this.color});
+  const SheenChoiceGroup({
+    super.key,
+    required this.choices,
+    required this.onPick,
+    this.current,
+    this.color,
+    this.look = SheenChoiceLook.list,
+  });
+
+  /// The side of the square a [SheenChoiceLook.tiles] card sets its [SheenChoice.leading] or [SheenChoice.icon] in:
+  /// 44 points. Give a [SheenAvatar] this size.
+  static const double tileLeadingSize = 44;
 
   /// The choices, in the order to show them.
   final List<SheenChoice<T>> choices;
@@ -74,13 +148,17 @@ class SheenChoiceGroup<T> extends StatelessWidget {
   /// Called with the tapped choice's value.
   final ValueChanged<T> onPick;
 
-  /// The group's ground, handed to its [SheenListGroup.color]. When null, the default, the group keeps the card's own:
-  /// [SheenColors.surface] on a page and [SheenColors.surfaceMuted] inside a sheet ([SheenNested]).
+  /// The group's ground, handed to its [SheenListGroup.color], or each card's with [SheenChoiceLook.tiles]. When
+  /// null, the default, the group keeps the card's own: [SheenColors.surface] on a page and
+  /// [SheenColors.surfaceMuted] inside a sheet ([SheenNested]).
   final Color? color;
+
+  /// How the group draws its choices: rows in one card ([SheenChoiceLook.list], the default) or cards side by side
+  /// ([SheenChoiceLook.tiles]).
+  final SheenChoiceLook look;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.sheen;
     // inside a SheenSkeletonScope the rows are skeletons with no check, and the group says nothing
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     return ExcludeSemantics(
@@ -89,26 +167,202 @@ class SheenChoiceGroup<T> extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         role: SemanticsRole.radioGroup,
-        child: SheenListGroup(
-          color: color,
+        child: switch (look) {
+          SheenChoiceLook.list => _list(context),
+          SheenChoiceLook.tiles => IgnorePointer(ignoring: skeleton, child: _tiles(context)),
+        },
+      ),
+    );
+  }
+
+  /// The value drawn as current: none inside a [SheenSkeletonScope], where no row or card shows a check.
+  T? _shownCurrent(BuildContext context) => SheenSkeletonScope.pulseOf(context) == null ? current : null;
+
+  Widget _list(BuildContext context) {
+    final t = context.sheen;
+    final shown = _shownCurrent(context);
+    return SheenListGroup(
+      color: color,
+      children: [
+        for (final c in choices)
+          // one node per row: its label, its tap and its radio state
+          MergeSemantics(
+            child: Semantics(
+              inMutuallyExclusiveGroup: true,
+              checked: c.value == current,
+              child: SheenListRow(
+                title: c.title,
+                subtitle: c.detail,
+                icon: c.icon,
+                leading: c.leading,
+                titleWeight: SheenWeight.bold,
+                density: SheenRowDensity.medium,
+                trailing: Visibility.maintain(visible: shown != null && c.value == shown, child: _check(t)),
+                onTap: () => onPick(c.value),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _tiles(BuildContext context) {
+    final t = context.sheen;
+    final ground = color ?? (SheenNested.of(context) ? t.colors.surfaceMuted : t.colors.surface);
+    final em = MediaQuery.textScalerOf(context).scale(_tileEm);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        // three across, fewer once a card would be narrower than six times the body text: the most cards, at most
+        // three, whose narrowest widths and gaps fit the line. Adding up, rather than dividing and rounding down, keeps
+        // a line that holds three exactly at three (a division can land a hair under 3)
+        final narrowest = _tileMinEms * em;
+        var across = _tilesAcross;
+        while (across > 1 && across * narrowest + (across - 1) * _tileGap > width + _fitSlack) {
+          across--;
+        }
+        final lines = [
+          for (var start = 0; start < choices.length; start += across)
+            // the cards of a line as tall as the tallest; an empty cell keeps its width
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < across; i++) ...[
+                    if (i > 0) const SizedBox(width: _tileGap),
+                    Expanded(
+                      child: start + i < choices.length ? _tile(context, start + i, ground) : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final c in choices)
-              // one node per row: its label, its tap and its radio state
-              MergeSemantics(
-                child: Semantics(
-                  inMutuallyExclusiveGroup: true,
-                  checked: c.value == current,
-                  child: SheenListRow(
-                    title: c.title,
-                    subtitle: c.detail,
-                    icon: c.icon,
-                    titleWeight: SheenWeight.bold,
-                    density: SheenRowDensity.medium,
-                    trailing: Visibility.maintain(visible: c.value == current && !skeleton, child: _check(t)),
-                    onTap: () => onPick(c.value),
+            for (var i = 0; i < lines.length; i++) ...[if (i > 0) const SizedBox(height: _tileGap), lines[i]],
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _tile(BuildContext context, int index, Color ground) {
+    final t = context.sheen;
+    final c = choices[index];
+    final shown = _shownCurrent(context);
+    final on = shown != null && c.value == shown;
+    final visual =
+        c.leading ??
+        switch (c.icon) {
+          final icon? => SheenSkeletonBlock(
+            shape: const CircleBorder(),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: const CircleBorder(),
+                color: t.colors.accent.withValues(alpha: _iconTint),
+              ),
+              child: SizedBox.square(
+                dimension: tileLeadingSize,
+                child: Center(
+                  child: SheenIcon(icon, size: _iconGlyph, color: t.colors.accentText),
+                ),
+              ),
+            ),
+          ),
+          null => null,
+        };
+    final lines = <Widget>[
+      if (visual != null)
+        SizedBox.square(
+          dimension: tileLeadingSize,
+          child: Center(child: visual),
+        ),
+      SheenSkeletonBlock(
+        child: Text(
+          c.title,
+          textAlign: TextAlign.center,
+          style: t.type
+              .sized(t.type.subhead, _tileTitle)
+              .copyWith(fontWeight: SheenWeight.bold, height: _tileTitleLine, color: t.colors.text),
+        ),
+      ),
+      if (c.detail case final detail?)
+        SheenSkeletonBlock(
+          child: Text(
+            detail,
+            textAlign: TextAlign.center,
+            style: t.type.caption.copyWith(color: t.colors.textSecondary),
+          ),
+        ),
+    ];
+    // one node per card: its label, its tap and its radio state. The card's ground takes the taps; the content over it
+    // only draws, so the cards of a line stretch to one height whatever their content
+    return MergeSemantics(
+      child: Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: on,
+        child: Stack(
+          alignment: AlignmentDirectional.topCenter,
+          children: [
+            Positioned.fill(
+              child: SheenPressable(
+                onTap: () => onPick(c.value),
+                pressedScale: 1,
+                minSize: 0,
+                semanticLabel: [c.title, ?c.detail].join(', '),
+                child: SizedBox.expand(
+                  child: DecoratedBox(
+                    key: ValueKey('sheen-choice-tile-$index'),
+                    decoration: ShapeDecoration(
+                      color: on ? Color.alphaBlend(t.colors.accent.withValues(alpha: _tileTint), ground) : ground,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(SheenRadius.group),
+                        side: on
+                            ? BorderSide(color: t.colors.accentText, width: _tileRingOn)
+                            : BorderSide(color: t.colors.separator, width: _tileRing),
+                      ),
+                    ),
                   ),
                 ),
               ),
+            ),
+            PositionedDirectional(
+              top: _markInset,
+              start: _markInset,
+              child: IgnorePointer(
+                child: SizedBox.square(
+                  key: const ValueKey('sheen-choice-tile-mark'),
+                  dimension: _mark,
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      shape: CircleBorder(
+                        side: on
+                            ? BorderSide(color: t.colors.accentText, width: _markRingOn)
+                            : BorderSide(color: t.colors.textTertiary, width: _markRing),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            IgnorePointer(
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: _tilePadding,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < lines.length; i++) ...[
+                        if (i > 0) const SizedBox(height: _tileItemGap),
+                        lines[i],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

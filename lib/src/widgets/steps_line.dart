@@ -14,10 +14,19 @@ import 'package:sheen/sheen.dart';
 /// and current steps too, and hides its check or number. A bar's label is a block as wide as its bar at the label's
 /// line height, even an empty label; a dot's label is a block of its own size. The line then says nothing.
 ///
+/// A screen reader hears each step on its own, the current one selected. With [semanticLabel] the steps sit in a
+/// group of their own that says it first, such as "Booking steps".
+///
 /// {@category Navigation}
 class SheenStepsLine extends StatelessWidget {
   /// A steps line over [steps].
-  const SheenStepsLine({super.key, required this.steps, required this.current, this.look = SheenStepsLook.dots});
+  const SheenStepsLine({
+    super.key,
+    required this.steps,
+    required this.current,
+    this.look = SheenStepsLook.dots,
+    this.semanticLabel,
+  });
 
   /// The step labels.
   final List<String> steps;
@@ -27,6 +36,9 @@ class SheenStepsLine extends StatelessWidget {
 
   /// How the line draws its steps: numbered dots (the default) or bars.
   final SheenStepsLook look;
+
+  /// What a screen reader hears for the line as a whole, before its steps; none when null.
+  final String? semanticLabel;
 
   static const double _dot = 20, _dotGap = 6, _gap = 8, _minLine = 12;
 
@@ -52,14 +64,20 @@ class SheenStepsLine extends StatelessWidget {
   SheenStepState _stateOf(int i) => SheenStepState.of(i, current);
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    // a skeleton of the line says nothing: the scope says its label
-    excluding: SheenSkeletonScope.pulseOf(context) != null,
-    child: switch (look) {
+  Widget build(BuildContext context) {
+    final line = switch (look) {
       SheenStepsLook.dots => _dots(context),
       SheenStepsLook.bars => _bars(context),
-    },
-  );
+    };
+    return ExcludeSemantics(
+      // a skeleton of the line says nothing: the scope says its label
+      excluding: SheenSkeletonScope.pulseOf(context) != null,
+      child: switch (semanticLabel) {
+        final label? => Semantics(container: true, explicitChildNodes: true, label: label, child: line),
+        null => line,
+      },
+    );
+  }
 
   Widget _bars(BuildContext context) {
     final t = context.sheen;

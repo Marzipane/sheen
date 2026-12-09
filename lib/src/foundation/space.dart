@@ -63,6 +63,9 @@ abstract final class SheenCardInset {
   /// A dense card, such as a row of faces over a button: [SheenSpace.ml] (14 pt) at the sides, [SheenSpace.m]
   /// (12 pt) above and below.
   static const EdgeInsets tight = EdgeInsets.symmetric(horizontal: SheenSpace.ml, vertical: SheenSpace.m);
+
+  /// A plain card of text and controls: [SheenSpace.l] (16 pt) all round.
+  static const EdgeInsets regular = EdgeInsets.all(SheenSpace.l);
 }
 
 /// Corner radii. Capsules use height / 2; a nested corner uses the outer radius minus the inset.

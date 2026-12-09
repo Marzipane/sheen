@@ -129,7 +129,7 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
   }
 
   // A new holdDuration makes new recognizers (see build), and the old tap recognizer cancels its tap while the tree is
-  // locked, where _press can't set state. End the press here, so that cancel finds nothing left to end.
+  // locked, where _pressUp can't set state. End the press here, so that cancel finds nothing left to end.
   @override
   void didUpdateWidget(SheenPressable oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -140,13 +140,19 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
     }
   }
 
-  void _press(bool down) {
-    if (!_live || _down == down) return;
-    // A disabled press starts no feedback, but one that turned disabled while the finger was down (loading, a
-    // SheenDisabled) still ends when it lifts.
-    if (down && !_enabled) return;
-    setState(() => _down = down);
-    down ? _sink() : _rise();
+  /// The finger went down: the press starts its feedback. A disabled press starts none.
+  void _pressDown() {
+    if (!_live || _down || !_enabled) return;
+    setState(() => _down = true);
+    _sink();
+  }
+
+  /// The finger lifted or the tap was cancelled: the press ends its feedback, even one that turned disabled while the
+  /// finger was down (loading, a SheenDisabled).
+  void _pressUp() {
+    if (!_live || !_down) return;
+    setState(() => _down = false);
+    _rise();
   }
 
   /// Moves the scale to the pressed state; with Reduce Motion the build dims instead.
@@ -174,9 +180,9 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
     TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
       () => TapGestureRecognizer(debugOwner: this),
       (tap) => tap
-        ..onTapDown = ((_) => _press(true))
-        ..onTapUp = ((_) => _press(false))
-        ..onTapCancel = (() => _press(false))
+        ..onTapDown = ((_) => _pressDown())
+        ..onTapUp = ((_) => _pressUp())
+        ..onTapCancel = (() => _pressUp())
         ..onTap = _enabled ? widget.onTap : null,
     ),
     LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
@@ -224,9 +230,9 @@ class _SheenPressableState extends State<SheenPressable> with SingleTickerProvid
           ? GestureDetector(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: !_enabled,
-              onTapDown: (_) => _press(true),
-              onTapUp: (_) => _press(false),
-              onTapCancel: () => _press(false),
+              onTapDown: (_) => _pressDown(),
+              onTapUp: (_) => _pressUp(),
+              onTapCancel: () => _pressUp(),
               onTap: _enabled ? widget.onTap : null,
               onLongPress: _enabled ? widget.onLongPress : null,
               child: content,
