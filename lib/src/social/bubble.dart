@@ -10,7 +10,9 @@ const double _tailRadius = 20;
 const double _tailCorner = 6;
 
 /// The space between a bubble's edge and its text: 13 at the sides, 9 above and below.
-const EdgeInsets _bubbleInset = EdgeInsets.symmetric(horizontal: 13, vertical: 9);
+const double _bubbleSide = 13;
+const double _bubbleEnds = 9;
+const EdgeInsets _bubbleInset = EdgeInsets.symmetric(horizontal: _bubbleSide, vertical: _bubbleEnds);
 
 /// The space between a bubble and its react button.
 const double _reactGap = 4;
