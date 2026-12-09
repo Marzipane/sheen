@@ -1,5 +1,8 @@
 ## 0.6.24
 
+Every new option below defaults to the look a widget had before. Two parts come for a chat screen: a round bubble
+with its time inside, and a glyph on an action bar's button.
+
 - `SheenChatBubble.look` (`SheenChatBubbleLook`): `round` draws a text bubble with 18-point corners all round and no
   tail, its text in 15 points (`SheenType.subhead`, 1.3 line height), theirs on the surface (`SheenColors.surface`)
   and mine on the accent, at most 80 % of the width the bubble is given. `tail` stays the default.
