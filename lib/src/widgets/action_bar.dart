@@ -60,6 +60,7 @@ class SheenActionBar extends StatelessWidget {
     this.leading,
     this.variant = SheenPrimaryVariant.glass,
     this.labelLines = SheenLabelLines.one,
+    this.actionIcon,
   });
 
   /// The figure, already formatted (a total, a count); null for a bar that holds only its action.
@@ -70,6 +71,10 @@ class SheenActionBar extends StatelessWidget {
 
   /// The label of the action button.
   final String actionLabel;
+
+  /// A glyph before the action's label ([SheenIcons]), such as a microphone on "Message", as
+  /// [SheenPrimaryButton.icon] draws it. Null, the default, draws none. While [loading], the spinner takes its place.
+  final String? actionIcon;
 
   /// Called by the action button; null disables it.
   final VoidCallback? onAction;
@@ -111,6 +116,7 @@ class SheenActionBar extends StatelessWidget {
       final button = SheenSkeletonKeep(
         child: SheenPrimaryButton(
           label: actionLabel,
+          icon: actionIcon,
           onPressed: onAction,
           loading: loading,
           height: buttonHeight,
@@ -145,6 +151,7 @@ class SheenActionBar extends StatelessWidget {
     final button = SheenSkeletonKeep(
       child: SheenPrimaryButton(
         label: actionLabel,
+        icon: actionIcon,
         onPressed: onAction,
         loading: loading,
         height: buttonHeight,

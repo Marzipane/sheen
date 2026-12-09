@@ -1,3 +1,16 @@
+## 0.6.24
+
+- `SheenChatBubble.look` (`SheenChatBubbleLook`): `round` draws a text bubble with 18-point corners all round and no
+  tail, its text in 15 points (`SheenType.subhead`, 1.3 line height), theirs on the surface (`SheenColors.surface`)
+  and mine on the accent, at most 80 % of the width the bubble is given. `tail` stays the default.
+- `SheenChatBubble.time`: when the message was sent, an 11-point line inside the bubble, 2 under the text and at the
+  start of the page's direction. Theirs takes the text colour at 70 %, mine the full colour on the accent. A screen
+  reader hears the message and its time as one node. Before, only `footer` showed a line, under the bubble.
+- `SheenChatBubble` inside a `SheenSkeletonScope`: the bubble keeps its ground, and its text and time become blocks of
+  their own size. Before, it drew as it was.
+- `SheenActionBar.actionIcon`: a glyph before the action's label, such as a microphone on "Message", drawn as
+  `SheenPrimaryButton.icon` draws it. A spinner takes its place while the bar loads.
+
 ## 0.6.23
 
 Every new option below defaults to the look a widget had before. Two parts come for a booking step: a row of days to
