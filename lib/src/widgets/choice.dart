@@ -10,12 +10,23 @@ import '../foundation/material_bridge.dart';
 /// One choice of a [SheenChoiceList] or a [SheenChoiceGroup]: its [value], how it reads, a short [tag] before it (a
 /// currency's code), and an [icon] or a [leading] widget.
 ///
+/// A choice that can't be picked for now, such as an address outside the area served or a session with no seat left,
+/// is [enabled] false, with its [reason] in a few words.
+///
 /// {@category Selection}
 @immutable
 class SheenChoice<T> {
   /// A choice of [value] titled [title].
-  const SheenChoice({required this.value, required this.title, this.detail, this.tag, this.icon, this.leading})
-    : assert(icon == null || leading == null, 'give icon or leading, not both');
+  const SheenChoice({
+    required this.value,
+    required this.title,
+    this.detail,
+    this.tag,
+    this.icon,
+    this.leading,
+    this.enabled = true,
+    this.reason,
+  }) : assert(icon == null || leading == null, 'give icon or leading, not both');
 
   /// What picking the choice returns.
   final T value;
@@ -38,6 +49,51 @@ class SheenChoice<T> {
   /// [SheenListRow.leading], or with [SheenChoiceLook.tiles] centred in a square [SheenChoiceGroup.tileLeadingSize]
   /// across over the title: give a [SheenAvatar] that size.
   final Widget? leading;
+
+  /// Whether the choice can be picked; true, the default. A choice that can't is drawn at [SheenOpacity.disabled], as
+  /// a [SheenDisabled] draws its child, never shows the check or the current card's ring, takes no tap, and a screen
+  /// reader hears it as disabled. Its [reason] says why.
+  final bool enabled;
+
+  /// Why the choice can't be picked for now, such as "Not covered yet": the line under the title in place of
+  /// [detail], and what a screen reader hears after the title, while [enabled] is false. A choice that can be picked
+  /// doesn't show it. Null keeps [detail] under the title of a choice that can't be picked too.
+  final String? reason;
+}
+
+/// The line under a choice's title: its [SheenChoice.reason] while it can't be picked, else its [SheenChoice.detail].
+String? _lineOf<T>(SheenChoice<T> c) => c.enabled ? c.detail : c.reason ?? c.detail;
+
+/// What a screen reader hears for a choice: its title, then the line under it.
+String _labelOf<T>(SheenChoice<T> c) => [c.title, ?_lineOf(c)].join(', ');
+
+/// A row after the choices of a [SheenChoiceGroup], in the same card, that does something rather than pick a value,
+/// such as "Add a new address" or "See all 8". The group draws it as it draws a choice's row, its [icon] or [leading]
+/// at the start and its title in bold, and ends it with a chevron where a choice has its check. A tap calls [onTap],
+/// not the group's [SheenChoiceGroup.onPick].
+///
+/// {@category Selection}
+@immutable
+class SheenChoiceAction {
+  /// An action titled [title] that calls [onTap].
+  const SheenChoiceAction({required this.title, required this.onTap, this.detail, this.icon, this.leading})
+    : assert(icon == null || leading == null, 'give icon or leading, not both');
+
+  /// What the action does, such as "Add a new address".
+  final String title;
+
+  /// A second line under the title.
+  final String? detail;
+
+  /// A glyph ([SheenIcons]) on a 30-point tile before the title, such as [SheenIcons.plus], as a choice's row draws
+  /// its [SheenChoice.icon].
+  final String? icon;
+
+  /// A widget in the place of [icon], shown as [SheenListRow.leading].
+  final Widget? leading;
+
+  /// Called on a tap.
+  final VoidCallback onTap;
 }
 
 /// How a [SheenChoiceGroup] draws its choices.
@@ -97,6 +153,13 @@ Widget _check(SheenThemeData t) => SheenIcon(SheenIcons.check, size: 18, stroke:
 /// [color] sets the card's ground, such as [SheenColors.sheet] for a sort list that sits on a sheet's own ground with
 /// hairlines between its rows, as sheen's web filter sheets draw it.
 ///
+/// A choice that can't be picked ([SheenChoice.enabled] false) shows its [SheenChoice.reason] under its title, takes
+/// no tap and shows no check, and leaves no room for one, as a disabled radio hides its check on sheen's web pages. It
+/// and the hairline above it are drawn at [SheenOpacity.disabled], as a [SheenDisabled] row is, and a screen reader
+/// hears it as a disabled radio button. [actions] end the card with rows that do something rather than pick a value,
+/// such as "Add a new address": each is drawn as a choice's row is, with a chevron in the check's place, and is a
+/// button of its own to a screen reader.
+///
 /// That is [SheenChoiceLook.list], the default. With [look] [SheenChoiceLook.tiles] each choice is a card of its own,
 /// three across with 8 between them, across and down, and fewer across once a card would be narrower than six times
 /// the 17-point body text at the text scale. The cards of a line are as tall as the tallest. A card has 20-point
@@ -106,11 +169,13 @@ Widget _check(SheenThemeData t) => SheenIcon(SheenIcons.check, size: 18, stroke:
 /// [SheenType.caption] in the secondary text colour. A round mark 20 across sits 10 in from its top and start, with a
 /// 2-point ring in the tertiary text colour. The current card takes a 2-point ring in the accent text colour and 6 %
 /// of the accent over its ground, and its mark a 6-point ring in the accent text colour. In right-to-left text the
-/// cards run from the right and the mark sits at the top right.
+/// cards run from the right and the mark sits at the top right. A card that can't be picked is drawn at
+/// [SheenOpacity.disabled] with its mark empty and its [SheenChoice.reason] under the title. [actions] are for the
+/// list look only.
 ///
 /// Inside a [SheenSkeletonScope] the rows (or the cards) are skeletons with no check, the cards keep their ground,
-/// ring and empty mark, a glyph circle is a round block and the title and detail are blocks of their own size; the
-/// group takes no taps and says nothing.
+/// ring and empty mark, a glyph circle is a round block and the title and detail are blocks of their own size; a
+/// choice that can't be picked is drawn as the others are. The group takes no taps and says nothing.
 ///
 /// ```dart
 /// SheenChoiceGroup<String>(
@@ -133,6 +198,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
     this.current,
     this.color,
     this.look = SheenChoiceLook.list,
+    this.actions = const [],
   });
 
   /// The side of the square a [SheenChoiceLook.tiles] card sets its [SheenChoice.leading] or [SheenChoice.icon] in:
@@ -157,8 +223,13 @@ class SheenChoiceGroup<T> extends StatelessWidget {
   /// ([SheenChoiceLook.tiles]).
   final SheenChoiceLook look;
 
+  /// Rows after the choices, in the same card, that do something rather than pick a value, such as "Add a new
+  /// address"; none by default. [SheenChoiceLook.list] only.
+  final List<SheenChoiceAction> actions;
+
   @override
   Widget build(BuildContext context) {
+    assert(look == SheenChoiceLook.list || actions.isEmpty, 'only the list look draws actions');
     // inside a SheenSkeletonScope the rows are skeletons with no check, and the group says nothing
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     return ExcludeSemantics(
@@ -181,26 +252,63 @@ class SheenChoiceGroup<T> extends StatelessWidget {
   Widget _list(BuildContext context) {
     final t = context.sheen;
     final shown = _shownCurrent(context);
+    // a skeleton draws a choice that can't be picked as it draws the others
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     return SheenListGroup(
       color: color,
       children: [
         for (final c in choices)
-          // one node per row: its label, its tap and its radio state
-          MergeSemantics(
-            child: Semantics(
-              inMutuallyExclusiveGroup: true,
-              checked: c.value == current,
-              child: SheenListRow(
-                title: c.title,
-                subtitle: c.detail,
-                icon: c.icon,
-                leading: c.leading,
-                titleWeight: SheenWeight.bold,
-                density: SheenRowDensity.medium,
-                trailing: Visibility.maintain(visible: shown != null && c.value == shown, child: _check(t)),
-                onTap: () => onPick(c.value),
+          if (c.enabled || skeleton)
+            // one node per row: its label, its tap and its radio state
+            MergeSemantics(
+              child: Semantics(
+                inMutuallyExclusiveGroup: true,
+                checked: c.value == current,
+                child: SheenListRow(
+                  title: c.title,
+                  subtitle: c.detail,
+                  icon: c.icon,
+                  leading: c.leading,
+                  titleWeight: SheenWeight.bold,
+                  density: SheenRowDensity.medium,
+                  trailing: Visibility.maintain(visible: shown != null && c.value == shown, child: _check(t)),
+                  onTap: () => onPick(c.value),
+                ),
+              ),
+            )
+          else
+            // dimmed with the hairline above it, no tap and no check, and no room kept for one; one node that a
+            // screen reader hears as a disabled radio button, its reason after its title
+            SheenDisabled(
+              child: MergeSemantics(
+                child: Semantics(
+                  inMutuallyExclusiveGroup: true,
+                  checked: false,
+                  enabled: false,
+                  label: _labelOf(c),
+                  child: ExcludeSemantics(
+                    child: SheenListRow(
+                      title: c.title,
+                      subtitle: _lineOf(c),
+                      icon: c.icon,
+                      leading: c.leading,
+                      titleWeight: SheenWeight.bold,
+                      density: SheenRowDensity.medium,
+                    ),
+                  ),
+                ),
               ),
             ),
+        for (final a in actions)
+          // a button of its own, with a chevron where a choice has its check
+          SheenListRow(
+            title: a.title,
+            subtitle: a.detail,
+            icon: a.icon,
+            leading: a.leading,
+            titleWeight: SheenWeight.bold,
+            density: SheenRowDensity.medium,
+            onTap: a.onTap,
           ),
       ],
     );
@@ -252,7 +360,9 @@ class SheenChoiceGroup<T> extends StatelessWidget {
     final t = context.sheen;
     final c = choices[index];
     final shown = _shownCurrent(context);
-    final on = shown != null && c.value == shown;
+    // a skeleton draws a card that can't be picked as it draws the others; live, such a card is never the current one
+    final off = !c.enabled && SheenSkeletonScope.pulseOf(context) == null;
+    final on = !off && shown != null && c.value == shown;
     final visual =
         c.leading ??
         switch (c.icon) {
@@ -288,7 +398,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
               .copyWith(fontWeight: SheenWeight.bold, height: _tileTitleLine, color: t.colors.text),
         ),
       ),
-      if (c.detail case final detail?)
+      if ((off ? _lineOf(c) : c.detail) case final detail?)
         SheenSkeletonBlock(
           child: Text(
             detail,
@@ -299,7 +409,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
     ];
     // one node per card: its label, its tap and its radio state. The card's ground takes the taps; the content over it
     // only draws, so the cards of a line stretch to one height whatever their content
-    return MergeSemantics(
+    final card = MergeSemantics(
       child: Semantics(
         inMutuallyExclusiveGroup: true,
         checked: on,
@@ -311,7 +421,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
                 onTap: () => onPick(c.value),
                 pressedScale: 1,
                 minSize: 0,
-                semanticLabel: [c.title, ?c.detail].join(', '),
+                semanticLabel: off ? _labelOf(c) : [c.title, ?c.detail].join(', '),
                 child: SizedBox.expand(
                   child: DecoratedBox(
                     key: ValueKey('sheen-choice-tile-$index'),
@@ -367,6 +477,8 @@ class SheenChoiceGroup<T> extends StatelessWidget {
         ),
       ),
     );
+    // dimmed, with no tap, and read as disabled
+    return off ? SheenDisabled(child: card) : card;
   }
 }
 
@@ -419,6 +531,9 @@ Future<T?> showSheenChoiceSheet<T>(
 ///
 /// A list longer than [filterFrom] gets a filter field that matches the title, the detail or the tag. While nothing
 /// is typed, [suggested] values come first under [suggestedLabel], then the whole list under [allLabel], then [note].
+///
+/// A choice that can't be picked ([SheenChoice.enabled] false) is drawn at [SheenOpacity.disabled] with its
+/// [SheenChoice.reason] under its title, takes no tap and is never ticked, and a screen reader hears it as disabled.
 ///
 /// {@category Selection}
 class SheenChoiceList<T> extends StatefulWidget {
@@ -588,46 +703,53 @@ class _SheenChoiceListState<T> extends State<SheenChoiceList<T>> {
                 );
               }
               final c = item as SheenChoice<T>;
-              final on = c.value == w.current;
-              return SheenPressable(
+              // a choice that can't be picked is never ticked
+              final on = c.enabled && c.value == w.current;
+              final line = _lineOf(c);
+              final row = SheenPressable(
                 pressedScale: 1,
                 selected: on,
-                semanticLabel: [c.title, if (c.detail != null) c.detail!].join(', '),
+                semanticLabel: _labelOf(c),
                 onTap: () => w.onPick(c.value),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 50),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    child: Row(
-                      children: [
-                        if (c.tag != null) ...[
-                          SizedBox(
-                            width: 44,
-                            child: Text(
-                              c.tag!,
-                              style: t.type
-                                  .sized(t.type.footnote, 13)
-                                  .copyWith(color: t.colors.textSecondary, fontWeight: FontWeight.w600),
+                // the row says its label once: the texts in it stay quiet
+                child: ExcludeSemantics(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 50),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      child: Row(
+                        children: [
+                          if (c.tag != null) ...[
+                            SizedBox(
+                              width: 44,
+                              child: Text(
+                                c.tag!,
+                                style: t.type
+                                    .sized(t.type.footnote, 13)
+                                    .copyWith(color: t.colors.textSecondary, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(c.title, style: t.type.body.copyWith(color: t.colors.text)),
+                                if (line != null)
+                                  Text(line, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          if (on) _check(t),
                         ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(c.title, style: t.type.body.copyWith(color: t.colors.text)),
-                              if (c.detail != null)
-                                Text(c.detail!, style: t.type.footnote.copyWith(color: t.colors.textSecondary)),
-                            ],
-                          ),
-                        ),
-                        if (on) _check(t),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               );
+              // dimmed, with no tap, and read as disabled
+              return c.enabled ? row : SheenDisabled(child: row);
             },
           ),
         ),

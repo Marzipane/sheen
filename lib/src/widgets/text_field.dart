@@ -10,9 +10,9 @@ import 'package:sheen/sheen.dart';
 
 import '../foundation/material_bridge.dart';
 
-/// A labelled text field: the label above, a 50-point field with 14-point corners and a hairline ring; focused, a
-/// 2-point accent ring; with an [error], a red ring and the message under it. With [look] [SheenFieldLook.inset] the
-/// label sits inside the box, over the value.
+/// A labelled text field: the label above, a 50-point field with 14-point corners; with an [error], a red ring and the
+/// message under it. With [look] [SheenFieldLook.inset] the label sits inside the box, over the value. A focused field
+/// draws no ring and no halo, in either look: the caret shows where the typing goes.
 ///
 /// A fixed piece before the text, such as a country code, goes in [leading]. A password hides its text ([obscureText])
 /// and can carry a show/hide button in [trailing]; a picker field
@@ -164,16 +164,15 @@ class SheenTextField extends StatefulWidget {
 /// {@category Inputs}
 enum SheenFieldLook {
   /// The label above the box in 13-point footnote type, 6 over a box at least 50 high with 14-point corners: on the
-  /// page ground a card with its shadow in light, in a sheet the muted surface; focused, a 2-point ring in the accent
-  /// text colour; with an error, a red ring.
+  /// page ground a card with its shadow in light, in a sheet the muted surface, and a 1-point ring in the separator
+  /// colour with a [SheenTextField.fill]; with an error, a red ring. Focus changes nothing on the box.
   above,
 
   /// The label inside the box, over the value, as sheen's web fields set it: one box with 10 above and below and 16 at
   /// the sides, 16-point corners, [SheenColors.surface] (or [SheenTextField.fill]) and a 1-point ring in
   /// [SheenColors.separator]. The label is 12.5-point semibold in the secondary text colour, 2 over the 17-point value,
-  /// both at a 1.5 line height. Focused, the ring is 1.5 points in the accent text colour with a 4-point halo of the
-  /// accent at 24 % around the box, and the label takes the accent text colour. With an error the ring is 2 points in
-  /// [SheenColors.danger], with no halo. A tap anywhere on the box focuses the field.
+  /// both at a 1.5 line height. Focused, the label takes the accent text colour, and the box keeps its ring, with no
+  /// halo. With an error the ring is 2 points in [SheenColors.danger]. A tap anywhere on the box focuses the field.
   ///
   /// Inside a [SheenSkeletonScope] the box keeps its fill and ring. The label, the value and a [SheenTextField.hint]
   /// are blocks as wide as the box's text column at their lines' height, a [SheenTextField.leading] piece is a block
@@ -193,11 +192,8 @@ const double _insetRadius = 16, _insetLabelGap = 2;
 /// The size of a [SheenFieldLook.inset] label, and the line height of its label and value (sheen's web pages set 1.5).
 const double _insetLabelSize = 12.5, _insetLineHeight = 1.5;
 
-/// The ring of a [SheenFieldLook.inset] box at rest, focused and with an error.
-const double _insetRing = 1, _insetFocusRing = 1.5, _insetErrorRing = 2;
-
-/// The halo around a focused [SheenFieldLook.inset] box, and how much of the accent it takes.
-const double _halo = 4, _haloAlpha = .24;
+/// The ring of a [SheenFieldLook.inset] box, focused or not, and with an error.
+const double _insetRing = 1, _insetErrorRing = 2;
 
 class _SheenTextFieldState extends State<SheenTextField> {
   late FocusNode _focus = widget.focusNode ?? FocusNode();
@@ -240,8 +236,8 @@ class _SheenTextFieldState extends State<SheenTextField> {
     final hasError = widget.error != null && widget.error!.isNotEmpty;
     final errorRing = t.isDark ? const Color(0xFFFF6B6B) : t.colors.danger;
     final errorText = t.isDark ? const Color(0xFFFF8A8A) : t.colors.danger;
-    // at rest the field looks like the surfaces beside it: on the page ground a white card (its shadow in light), in a
-    // sheet the flat nested grey; focus and errors draw a ring
+    // the field looks like the surfaces beside it: on the page ground a white card (its shadow in light), in a sheet the
+    // flat nested grey. Only an error draws a ring of its own: a text field never draws a focus ring
     final nested = SheenNested.of(context);
     final lines = widget.maxLines != 1 || (widget.minLines ?? 1) > 1;
     final inset = widget.look == SheenFieldLook.inset;
@@ -337,25 +333,14 @@ class _SheenTextFieldState extends State<SheenTextField> {
         excludeFromSemantics: true,
         onTap: widget.enabled ? _tapBox : null,
         // a DecoratedBox, not a Container: the ring lies over the padding, as an inset box-shadow does, so the box
-        // keeps its size when the ring thickens on focus or an error
+        // keeps its size when an error thickens the ring
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: widget.fill ?? t.colors.surface,
-            // the halo goes with the focus ring; an error's ring stands alone, as on sheen's web fields
-            shadows: _focus.hasFocus && !hasError
-                ? [
-                    BoxShadow(
-                      color: t.colors.accent.withValues(alpha: _haloAlpha),
-                      spreadRadius: _halo,
-                    ),
-                  ]
-                : null,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(_insetRadius),
               side: hasError
                   ? BorderSide(color: t.colors.danger, width: _insetErrorRing)
-                  : _focus.hasFocus
-                  ? BorderSide(color: t.colors.accentText, width: _insetFocusRing)
                   : BorderSide(color: t.colors.separator, width: _insetRing),
             ),
           ),
@@ -376,8 +361,6 @@ class _SheenTextFieldState extends State<SheenTextField> {
     } else {
       final ring = hasError
           ? BorderSide(color: errorRing, width: 1.5)
-          : _focus.hasFocus
-          ? BorderSide(color: t.colors.accentText, width: 2)
           : widget.fill != null
           ? BorderSide(color: t.colors.separator, width: 1)
           : BorderSide.none;

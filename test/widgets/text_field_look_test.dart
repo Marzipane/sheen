@@ -92,17 +92,18 @@ void main() {
         expect(value.color, c.text);
       });
 
-      testWidgets('focused: a 1.5 ring in the accent text colour, a 4-point halo of the accent at 24 %, the label in '
-          'the accent text colour ($b)', (t) async {
+      testWidgets('focused: no focus ring and no halo, the 1-point separator ring stays, the label in the accent text '
+          'colour ($b)', (t) async {
         final node = FocusNode();
         addTearDown(node.dispose);
         await t.pumpWidget(_field(look: SheenFieldLook.inset, focusNode: node, brightness: b));
         node.requestFocus();
         await t.pump();
         final c = _colors(b);
-        expect(_ring(t).color, c.accentText);
-        expect(_ring(t).width, 1.5);
-        expect(_decoration(t).shadows, [BoxShadow(color: c.accent.withValues(alpha: .24), spreadRadius: 4)]);
+        expect(node.hasFocus, isTrue);
+        expect(_ring(t).color, c.separator);
+        expect(_ring(t).width, 1);
+        expect(_decoration(t).shadows, anyOf(isNull, isEmpty));
         expect(t.widget<Text>(find.text('From')).style!.color, c.accentText);
       });
 
