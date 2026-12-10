@@ -45,7 +45,10 @@ enum SheenSkeletonFit {
 /// room, as a round block and its title, message and action as blocks of their own size. A [SheenTextField] or a
 /// [SheenPasswordField] with its label inside the box ([SheenFieldLook.inset]) keeps its box, fill and ring, and draws
 /// its label, value and hint as blocks as wide as the box's text column. In a [SheenPage]'s bar, which otherwise stays
-/// as it is, an empty [SheenPage.barTitle] or [SheenPage.barDetail] is a block at its line's height.
+/// as it is, an empty [SheenPage.barTitle] or [SheenPage.barDetail] is a block at its line's height. A
+/// [SheenChoiceGroup] draws its rows as skeleton rows with no check, or its cards with their ground, ring and empty
+/// mark. A `SheenChatBubble` (in `package:sheen/social.dart`) keeps its ground, draws its text and time as blocks of
+/// their own size and its react button as a round block, and takes no long press, double tap or react tap.
 ///
 /// The blocks pulse down to 55 % opacity and back every [SheenMotion.pulse] (1.4 seconds), and hold still with Reduce
 /// Motion.

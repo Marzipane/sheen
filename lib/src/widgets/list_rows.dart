@@ -88,6 +88,19 @@ enum SheenRowTrailingAlign {
   firstLine,
 }
 
+/// Whether a tappable [SheenListRow] ends with a chevron.
+///
+/// {@category Content}
+enum SheenRowChevron {
+  /// A chevron at the end, 16 points in the tertiary text colour, that mirrors in right-to-left text: the row opens a
+  /// page. The default.
+  shown,
+
+  /// No chevron: the row ends on its text, its value or its trailing widget, as the rows of a list of messages do. The
+  /// text takes the chevron's room.
+  none,
+}
+
 /// The space between the parts of a [SheenRowTrailingAlign.firstLine] row, across: the tile, the text, the value or
 /// trailing widget and the chevron.
 const double _firstLineGap = SheenSpace.m;
@@ -519,7 +532,7 @@ class SheenListGroup extends StatelessWidget {
 /// [trailingAlign] [SheenRowTrailingAlign.firstLine] the value or trailing widget ends the title's line instead.
 ///
 /// A row with a [tone] is an action rather than a setting, such as Sign out in [SheenTone.danger]: its title takes the
-/// tone's colour and it has no chevron.
+/// tone's colour and it has no chevron. [chevron] [SheenRowChevron.none] leaves the chevron off any tappable row.
 ///
 /// {@category Content}
 class SheenListRow extends StatelessWidget {
@@ -545,6 +558,7 @@ class SheenListRow extends StatelessWidget {
     this.density = SheenRowDensity.compact,
     this.trailingAlign = SheenRowTrailingAlign.center,
     this.valueFigures = SheenFigures.proportional,
+    this.chevron = SheenRowChevron.shown,
   }) : assert(icon == null || leading == null, 'give icon or leading, not both');
 
   /// The title.
@@ -621,6 +635,10 @@ class SheenListRow extends StatelessWidget {
   /// row after the text; [SheenRowTrailingAlign.firstLine] ends the title's line with them.
   final SheenRowTrailingAlign trailingAlign;
 
+  /// Whether a tappable row ends with a chevron: [SheenRowChevron.shown], the default, or [SheenRowChevron.none]. A
+  /// row with a [tone], a static row and a row whose [trailing] widget sits centred have none either way.
+  final SheenRowChevron chevron;
+
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
@@ -675,11 +693,13 @@ class SheenListRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [titleLine, subtitleLine],
           );
-    final chevron = SheenIcon(SheenIcons.chevron, size: 16, stroke: 2, color: t.colors.textTertiary);
+    final arrow = SheenIcon(SheenIcons.chevron, size: 16, stroke: 2, color: t.colors.textTertiary);
     final chevronSlot = [
       SizedBox(width: gap),
-      if (skeleton) Visibility.maintain(visible: false, child: chevron) else chevron,
+      if (skeleton) Visibility.maintain(visible: false, child: arrow) else arrow,
     ];
+    // a tappable row that is no action ends with the chevron, unless it is left off
+    final chevroned = onTap != null && tone == null && chevron == SheenRowChevron.shown;
     final ends = value != null || trailing != null;
     // a first-line row in a narrow list: the value and the trailing widget under the text, at the start, side by side
     // while both fit the text's width. Otherwise each takes a line, the trailing widget 5 under the value, as the
@@ -772,14 +792,10 @@ class SheenListRow extends StatelessWidget {
               Expanded(child: text),
               if (firstLine) ...[
                 // on a first-line row the chevron follows the value or trailing widget, centred on the row
-                if (onTap != null && tone == null) ...chevronSlot,
+                if (chevroned) ...chevronSlot,
               ] else ...[
                 if (value != null) ...[SizedBox(width: gap), cappedValue],
-                if (trailing != null) ...[
-                  SizedBox(width: gap),
-                  quiet(trailing!),
-                ] else if (onTap != null && tone == null)
-                  ...chevronSlot,
+                if (trailing != null) ...[SizedBox(width: gap), quiet(trailing!)] else if (chevroned) ...chevronSlot,
               ],
             ],
           ),
