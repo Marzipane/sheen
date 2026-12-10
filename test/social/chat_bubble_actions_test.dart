@@ -47,7 +47,7 @@ void main() {
           expect(data.hasAction(SemanticsAction.longPress), isTrue);
           // the time's text sits in the same node
           expect(t.getSemantics(find.text('9:02 AM')), same(node));
-          t.binding.pipelineOwner.semanticsOwner!.performAction(node.id, SemanticsAction.longPress);
+          node.owner!.performAction(node.id, SemanticsAction.longPress);
           await t.pump();
           expect(held, 1);
           expect(t.takeException(), isNull);
@@ -64,7 +64,7 @@ void main() {
       await t.pumpWidget(_chat(SheenChatBubble(look: look, text: 'hello', time: '9:02 AM', onReact: reacted.add)));
       final node = t.getSemantics(find.text('hello'));
       expect(node.getSemanticsData().hasAction(SemanticsAction.longPress), isTrue);
-      t.binding.pipelineOwner.semanticsOwner!.performAction(node.id, SemanticsAction.longPress);
+      node.owner!.performAction(node.id, SemanticsAction.longPress);
       await t.pump();
       expect(reacted, hasLength(1));
       h.dispose();

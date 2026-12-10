@@ -261,6 +261,34 @@ void main() {
       );
       h.dispose();
     });
+
+    for (final dir in TextDirection.values) {
+      testWidgets('in a box taller than its cards, the group is as tall as its cards (${dir.name})', (t) async {
+        await t.pumpWidget(
+          host(
+            SizedBox(
+              width: 360,
+              height: 600,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SheenChoiceGroup<String>(
+                  look: SheenChoiceLook.tiles,
+                  choices: _places,
+                  current: 'home',
+                  onPick: (_) {},
+                ),
+              ),
+            ),
+            direction: dir,
+          ),
+        );
+        expect(t.takeException(), isNull);
+        final group = t.getRect(find.byType(SheenChoiceGroup<String>));
+        final last = t.getRect(tile(2));
+        expect(group.height, lessThan(600));
+        expect(group.bottom, moreOrLessEquals(last.bottom, epsilon: .01));
+      });
+    }
   });
 
   group('SheenChoice.enabled false in a SheenChoiceList', () {

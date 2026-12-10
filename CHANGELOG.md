@@ -1,3 +1,49 @@
+## 0.6.25
+
+Every new option below defaults to the look a widget had before. Two parts come for a list of choices: a choice you
+can't pick, with its reason, and action rows at the end of the group. A list row can leave its chevron off. Changed
+lists one default: a focused text field draws no ring. Fixed lists the findings of the 0.6.23 and 0.6.24 reviews.
+
+- `SheenChoice.enabled` and `SheenChoice.reason`: a choice with `enabled` false, such as an address outside the area
+  served, draws at `SheenOpacity.disabled` as a `SheenDisabled` does, takes no tap and never shows the check or the
+  current card's ring, even as the current value. Its `reason` ("Not covered yet") takes the place of `detail` under
+  the title. A screen reader hears a disabled radio button, its reason after its title. In a `SheenChoiceGroup` list
+  the row keeps no room for the check, as a disabled radio on sheen's web pages hides its check, and the hairline above
+  it dims with it; a tiles card keeps its mark empty. `SheenChoiceList` dims the row and leaves it unticked. Inside a
+  `SheenSkeletonScope` the choice draws as the others do.
+- `SheenChoiceGroup.actions` (`SheenChoiceAction`): rows after the choices, in the same card, for "Add a new address"
+  or "See all 8". Each row has the choices' glyph tile, its title in bold and a chevron in the check's place, and calls
+  its own `onTap`, never `onPick`. A screen reader hears a button. Only the `list` look draws them.
+- `SheenListRow.chevron` (`SheenRowChevron`): `none` leaves the chevron off a tappable row, so the row ends on its
+  text, value or first-line pill, as a list of messages does, and the text takes the chevron's room. `shown` stays the
+  default.
+
+### Changed
+
+- `SheenTextField` draws no focus ring and no halo in either look: the caret shows where the typing goes. The `above`
+  box keeps its rest look while focused (the shadow card, or the 1-point separator ring with a `fill`); the `inset`
+  box keeps its 1-point separator ring, and its label still turns to the accent text colour. An error still draws its
+  red ring. Before, focus drew a 2-point accent ring (`above`), or a 1.5-point accent ring with a 4-point halo of the
+  accent at 24 % (`inset`).
+
+### Fixed
+
+- `SheenChatBubble` with a `time`: a screen reader's long press reaches the message again. The node that reads the
+  text and its time now sits over the gestures, so it carries the long-press action (0.6.24 review, medium).
+- `SheenChatBubble` inside a `SheenSkeletonScope` takes no long press, double tap or react tap and says nothing; its
+  react button draws as a round block. `SheenSkeletonScope`'s docs now name the bubble and `SheenChoiceGroup`.
+- A `round` `SheenChatBubble` answers its intrinsic widths for the share of the width it takes, so in an
+  `IntrinsicWidth` its text keeps the lines it takes alone. Before, it wrapped.
+- `SheenRollingDigits` with words between its numbers: in a width the text must fill, such as an `Expanded` in
+  right-to-left text, each rolling run stays over its words. Before, the runs drew at the start of the box while the
+  words sat at its end (0.6.23 review, medium). A run the ellipsis cuts stays drawn in the paragraph without the roll,
+  where before it rolled whole over the ellipsis. The text answers its intrinsic sizes, so it can sit in an
+  `IntrinsicWidth`, where before it threw.
+- `SheenChoiceList` reads each row's label once. Before, a screen reader heard the label and then the row's texts
+  again.
+- A `tiles` `SheenChoiceGroup` in a box taller than its cards, such as an `Align`, is as tall as its cards. Before, it
+  took the box's whole height.
+
 ## 0.6.24
 
 Every new option below defaults to the look a widget had before. Two parts come for a chat screen: a round bubble

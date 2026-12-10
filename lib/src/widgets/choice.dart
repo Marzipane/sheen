@@ -346,7 +346,9 @@ class SheenChoiceGroup<T> extends StatelessWidget {
               ),
             ),
         ];
+        // as tall as its lines of cards, in a box of any height
         return Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < lines.length; i++) ...[if (i > 0) const SizedBox(height: _tileGap), lines[i]],
