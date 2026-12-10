@@ -180,39 +180,38 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
         ),
         child: Padding(
           padding: _bubbleInset,
-          // a screen reader hears the message and its time as one node, the time after the text
           child: time == null
               ? message
-              : MergeSemantics(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      message,
-                      const SizedBox(height: _timeGap),
-                      SheenSkeletonBlock(
-                        child: Text(
-                          time,
-                          style: t.type
-                              .sized(t.type.caption, _timeSize)
-                              .copyWith(
-                                color: mine ? ink : ink.withValues(alpha: _theirTimeOpacity),
-                                height: _timeHeight,
-                              ),
-                        ),
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    message,
+                    const SizedBox(height: _timeGap),
+                    SheenSkeletonBlock(
+                      child: Text(
+                        time,
+                        style: t.type
+                            .sized(t.type.caption, _timeSize)
+                            .copyWith(
+                              color: mine ? ink : ink.withValues(alpha: _theirTimeOpacity),
+                              height: _timeHeight,
+                            ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
         ),
       );
     }
 
+    // inside a SheenSkeletonScope the message takes no long press, double tap or react tap, and says nothing
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     Widget body = widget.child ?? textBubble(widget.text!);
     body = GestureDetector(
       key: _body,
-      onLongPress: widget.onHold ?? (widget.onReact == null ? null : () => widget.onReact!(_where())),
-      onDoubleTap: widget.onDoubleTap == null ? null : _doubleTap,
+      onLongPress: skeleton ? null : widget.onHold ?? (widget.onReact == null ? null : () => widget.onReact!(_where())),
+      onDoubleTap: skeleton || widget.onDoubleTap == null ? null : _doubleTap,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -243,6 +242,9 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
         ],
       ),
     );
+    // a screen reader hears a text message and its time as one node, the time after the text, with the long press
+    // and double tap the bubble takes: the node sits over the gestures, so their actions are on it
+    if (time != null && widget.child == null) body = MergeSemantics(child: body);
     final column = Column(
       crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -271,14 +273,18 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
     final button = widget.onReact == null
         ? null
         : SheenPressable(
-            onTap: () => widget.onReact!(_where()),
+            onTap: skeleton ? null : () => widget.onReact!(_where()),
             semanticLabel: SheenSocialStrings.of(context).react,
             minSize: 44,
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(color: t.colors.surfaceMuted, shape: BoxShape.circle),
-              child: Center(child: SheenIcon(SheenIcons.heart, size: 15, color: t.colors.textSecondary)),
+            // a round block inside a SheenSkeletonScope
+            child: SheenSkeletonBlock(
+              shape: const CircleBorder(),
+              child: Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(color: t.colors.surfaceMuted, shape: BoxShape.circle),
+                child: Center(child: SheenIcon(SheenIcons.heart, size: 15, color: t.colors.textSecondary)),
+              ),
             ),
           );
     // the tail look takes at most 82 % of the screen up to 440, the round look 80 % of the width it is given; the
@@ -298,9 +304,12 @@ class _SheenChatBubbleState extends State<SheenChatBubble> with SingleTickerProv
         if (!mine && button != null) ...[const SizedBox(width: _reactGap), button],
       ],
     );
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: round ? _WidthShare(share: _roundShare, child: row) : row,
+    return ExcludeSemantics(
+      excluding: skeleton,
+      child: Align(
+        alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+        child: round ? _WidthShare(share: _roundShare, child: row) : row,
+      ),
     );
   }
 }
@@ -334,6 +343,26 @@ class _RenderWidthShare extends RenderProxyBox {
     final most = constraints.maxWidth * _share;
     return constraints.copyWith(minWidth: constraints.minWidth.clamp(0, most), maxWidth: most);
   }
+
+  /// The width that lays the child out at [width]: the child takes [_share] of what it is given.
+  double _whole(double width) => width / _share;
+
+  /// The width the child is laid out at in a box [width] wide.
+  double _part(double width) => width.isFinite ? width * _share : width;
+
+  // the intrinsic widths are the child's over the share, so a box that sizes the bubble to them, such as an
+  // IntrinsicWidth, gives its child the whole width it asked for; the heights are the child's at its share of the width
+  @override
+  double computeMinIntrinsicWidth(double height) => _whole(child?.getMinIntrinsicWidth(height) ?? 0);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _whole(child?.getMaxIntrinsicWidth(height) ?? 0);
+
+  @override
+  double computeMinIntrinsicHeight(double width) => child?.getMinIntrinsicHeight(_part(width)) ?? 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => child?.getMaxIntrinsicHeight(_part(width)) ?? 0;
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>
