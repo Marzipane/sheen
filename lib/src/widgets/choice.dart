@@ -597,6 +597,13 @@ class SheenChoiceList<T> extends StatefulWidget {
   State<SheenChoiceList<T>> createState() => _SheenChoiceListState<T>();
 }
 
+/// A [SheenChoiceList] row: at least 50 high, with 20 at the sides and 8 above and below.
+const double _listRowHeight = 50;
+const EdgeInsets _listRowPadding = EdgeInsets.symmetric(horizontal: SheenSpace.xl, vertical: SheenSpace.s);
+
+/// A [SheenChoiceList] row's tag: a column 44 wide, in 13-point semibold, 8 before the title.
+const double _tagWidth = 44, _tagSize = 13;
+
 class _SheenChoiceListState<T> extends State<SheenChoiceList<T>> {
   final TextEditingController _query = TextEditingController();
 
@@ -716,22 +723,22 @@ class _SheenChoiceListState<T> extends State<SheenChoiceList<T>> {
                 // the row says its label once: the texts in it stay quiet
                 child: ExcludeSemantics(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 50),
+                    constraints: const BoxConstraints(minHeight: _listRowHeight),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      padding: _listRowPadding,
                       child: Row(
                         children: [
                           if (c.tag != null) ...[
                             SizedBox(
-                              width: 44,
+                              width: _tagWidth,
                               child: Text(
                                 c.tag!,
                                 style: t.type
-                                    .sized(t.type.footnote, 13)
-                                    .copyWith(color: t.colors.textSecondary, fontWeight: FontWeight.w600),
+                                    .sized(t.type.footnote, _tagSize)
+                                    .copyWith(color: t.colors.textSecondary, fontWeight: SheenWeight.semibold),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: SheenSpace.s),
                           ],
                           Expanded(
                             child: Column(
