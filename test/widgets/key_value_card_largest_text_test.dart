@@ -50,4 +50,30 @@ void main() {
       expect(t.getRect(find.text(value)).top, t.getRect(find.text(label)).top);
     }
   });
+
+  for (final look in [SheenKeyValueLook.tight, SheenKeyValueLook.price]) {
+    testWidgets('at the largest text a ${look.name} card measures its values in the weight it draws them', (t) async {
+      // the semibold value is wider than the regular one: at some width only the semibold one runs out of room
+      final split = <String>[];
+      for (var width = 300.0; width <= 400; width += 2) {
+        await t.pumpWidget(
+          host(
+            SingleChildScrollView(
+              child: SizedBox(
+                width: width,
+                child: SheenKeyValueCard(
+                  look: look,
+                  rows: const [SheenKeyValue('Service fee', 'AED 7.10'), SheenKeyValue('VAT 5%', 'AED 10.11')],
+                ),
+              ),
+            ),
+            textScale: largestTextScale,
+            theme: phoneFontTheme,
+          ),
+        );
+        split.addAll(wordsSplit(t, find.byType(SheenKeyValueCard)).map((word) => '$word at $width'));
+      }
+      expect(split, isEmpty);
+    });
+  }
 }

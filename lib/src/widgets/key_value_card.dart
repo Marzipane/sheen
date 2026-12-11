@@ -189,16 +189,17 @@ class SheenKeyValueCard extends StatelessWidget {
                 SheenKeyValueKind.regular || SheenKeyValueKind.total => t.colors.text,
                 SheenKeyValueKind.sub => t.colors.textSecondary,
               });
+    // a value's size and weight, which its width is measured in too
+    TextStyle valueStyle(SheenKeyValueKind kind) => styleOf(kind).copyWith(
+      // a total keeps its bold
+      fontWeight: tight && kind != SheenKeyValueKind.total ? SheenWeight.semibold : null,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     Widget value(SheenKeyValue r) => Text(
       r.value,
       textDirection: sheenTextDirectionOf(r.value),
       textAlign: rtl ? TextAlign.left : TextAlign.right,
-      style: styleOf(r.kind).copyWith(
-        color: valueColor(r),
-        // a total keeps its bold
-        fontWeight: tight && r.kind != SheenKeyValueKind.total ? SheenWeight.semibold : null,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+      style: valueStyle(r.kind).copyWith(color: valueColor(r)),
     );
     Widget label(SheenKeyValue r) {
       final block = SheenSkeletonBlock(
@@ -249,7 +250,7 @@ class SheenKeyValueCard extends StatelessWidget {
                           labelWidth:
                               (r.kind == SheenKeyValueKind.sub ? _subIndent : 0) +
                               textWidths(context, r.label, styleOf(r.kind)).line,
-                          valueWord: textWidths(context, r.value, styleOf(r.kind)).longestWord,
+                          valueWord: textWidths(context, r.value, valueStyle(r.kind)).longestWord,
                           // a value reads in its own direction ("965 ft" in an Arabic app) and keeps to the far side
                           value: r.was == null && !skeleton
                               ? value(r)
