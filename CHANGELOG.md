@@ -6,6 +6,8 @@ Test formatting and one analyzer note; no API change.
   0.6.27 a new import came between them, so the newest Flutter reported the deprecation and pub.dev scored the
   package 150 of 160.
 - One test file is formatted as the lowest supported Flutter (3.41.5) formats it.
+- `SheenTextField`'s API page says what 0.6.27 changed: a tap outside lets go of the keyboard, a scrolling drag and a
+  tap on the field's own box keep it. llms.txt said so already; now the generated file matches it.
 
 ## 0.6.27
 

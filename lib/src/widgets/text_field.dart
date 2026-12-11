@@ -13,7 +13,9 @@ import '../foundation/material_bridge.dart';
 
 /// A labelled text field: the label above, a 50-point field with 14-point corners; with an [error], a red ring and the
 /// message under it. With [look] [SheenFieldLook.inset] the label sits inside the box, over the value. A focused field
-/// draws no ring and no halo, in either look: the caret shows where the typing goes.
+/// draws no ring and no halo, in either look: the caret shows where the typing goes. A tap outside the field, with a
+/// finger as with a mouse, lets go of its keyboard; a drag that scrolls keeps it, and a tap on the field's own box,
+/// prefix or trailing button keeps the focus.
 ///
 /// A fixed piece before the text, such as a country code, goes in [leading]. A password hides its text ([obscureText])
 /// and can carry a show/hide button in [trailing]; a picker field
