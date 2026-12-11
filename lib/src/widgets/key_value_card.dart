@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 import '../travel/deal.dart';
+import 'beside_or_under.dart';
 
 /// What a row of a [SheenKeyValueCard] is within the card, such as a line of a price breakdown or its total.
 ///
@@ -315,27 +316,12 @@ class _LabelAndValue extends StatelessWidget {
   final double valueWord;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final room = constraints.maxWidth - labelWidth - _labelGap;
-      if (valueWord <= room) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            label,
-            const SizedBox(width: _labelGap),
-            Expanded(child: value),
-          ],
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          label,
-          const SizedBox(height: _stackGap),
-          Align(alignment: AlignmentDirectional.centerEnd, child: value),
-        ],
-      );
-    },
+  Widget build(BuildContext context) => BesideOrUnder(
+    start: label,
+    end: value,
+    needs: labelWidth + _labelGap + valueWord,
+    rest: BesideRest.end,
+    gap: _labelGap,
+    stackGap: _stackGap,
   );
 }

@@ -1,0 +1,265 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+/// Which of the two parts of a [BesideOrUnder] takes the room the other leaves on their shared line.
+enum BesideRest {
+  /// The start part takes the room the end part leaves.
+  start,
+
+  /// The end part takes the room the start part leaves.
+  end,
+}
+
+/// The two slots of a [BesideOrUnder].
+enum BesideOrUnderPart {
+  /// The part at the start, or on top.
+  start,
+
+  /// The part at the end, or under the start part.
+  end,
+}
+
+/// Two parts side by side while the width is at least [needs], else [start] across the width with [end] under it,
+/// [stackGap] lower, at the end. Beside each other, the part [rest] names takes the room the other leaves, [gap] away
+/// from it; their tops line up, or their [baseline]s when one is given.
+///
+/// A [LayoutBuilder] can't answer intrinsic sizes, so an [IntrinsicHeight] or [IntrinsicWidth] around one fails; this
+/// answers them. Not exported: [SheenKeyValueCard] and [SheenSectionLabel] lay out with it.
+class BesideOrUnder extends SlottedMultiChildRenderObjectWidget<BesideOrUnderPart, RenderBox> {
+  /// Lays out [start] and [end] side by side or one under the other.
+  const BesideOrUnder({
+    super.key,
+    required this.start,
+    required this.end,
+    required this.needs,
+    required this.rest,
+    required this.gap,
+    required this.stackGap,
+    this.baseline,
+  });
+
+  /// The part at the start, or on top.
+  final Widget start;
+
+  /// The part at the end, or under [start] at the end.
+  final Widget end;
+
+  /// The least width at which the two parts stay side by side.
+  final double needs;
+
+  /// The part that takes the room left on a shared line.
+  final BesideRest rest;
+
+  /// The room between the parts side by side.
+  final double gap;
+
+  /// The room between [start] and [end] under it. It may be negative, so that the padding at [start]'s foot and at
+  /// [end]'s top, such as a link's tap area, overlap.
+  final double stackGap;
+
+  /// The baseline the parts line up on side by side; their tops when null.
+  final TextBaseline? baseline;
+
+  @override
+  Iterable<BesideOrUnderPart> get slots => BesideOrUnderPart.values;
+
+  @override
+  Widget childForSlot(BesideOrUnderPart slot) => switch (slot) {
+    BesideOrUnderPart.start => start,
+    BesideOrUnderPart.end => end,
+  };
+
+  @override
+  RenderBesideOrUnder createRenderObject(BuildContext context) => RenderBesideOrUnder()
+    ..needs = needs
+    ..rest = rest
+    ..gap = gap
+    ..stackGap = stackGap
+    ..baseline = baseline
+    ..textDirection = Directionality.of(context);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderBesideOrUnder renderObject) => renderObject
+    ..needs = needs
+    ..rest = rest
+    ..gap = gap
+    ..stackGap = stackGap
+    ..baseline = baseline
+    ..textDirection = Directionality.of(context);
+}
+
+/// Where a [RenderBesideOrUnder] puts its parts.
+typedef _Placement = ({Size size, Offset start, Offset end, BoxConstraints startConstraints});
+
+/// Lays out a [BesideOrUnder].
+class RenderBesideOrUnder extends RenderBox with SlottedContainerRenderObjectMixin<BesideOrUnderPart, RenderBox> {
+  double _needs = 0;
+  set needs(double value) {
+    if (value == _needs) return;
+    _needs = value;
+    markNeedsLayout();
+  }
+
+  BesideRest _rest = BesideRest.end;
+  set rest(BesideRest value) {
+    if (value == _rest) return;
+    _rest = value;
+    markNeedsLayout();
+  }
+
+  double _gap = 0;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  double _stackGap = 0;
+  set stackGap(double value) {
+    if (value == _stackGap) return;
+    _stackGap = value;
+    markNeedsLayout();
+  }
+
+  TextBaseline? _baseline;
+  set baseline(TextBaseline? value) {
+    if (value == _baseline) return;
+    _baseline = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection = TextDirection.ltr;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _start => childForSlot(BesideOrUnderPart.start)!;
+  RenderBox get _end => childForSlot(BesideOrUnderPart.end)!;
+
+  bool _beside(double width) => width >= _needs;
+
+  _Placement _place(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild,
+    double? Function(RenderBox child, BoxConstraints constraints, TextBaseline baseline) baselineOf,
+  ) {
+    assert(constraints.hasBoundedWidth, 'BesideOrUnder needs a bounded width');
+    final width = constraints.maxWidth;
+    final rtl = _textDirection == TextDirection.rtl;
+    double x(double from, double w) => rtl ? width - from - w : from;
+    if (!_beside(width)) {
+      final startConstraints = BoxConstraints.tightFor(width: width);
+      final start = layoutChild(_start, startConstraints);
+      final end = layoutChild(_end, BoxConstraints(maxWidth: width));
+      final endTop = start.height + _stackGap;
+      return (
+        size: constraints.constrain(Size(width, math.max(start.height, endTop + end.height))),
+        start: Offset.zero,
+        end: Offset(x(width - end.width, end.width), endTop),
+        startConstraints: startConstraints,
+      );
+    }
+    final natural = _rest == BesideRest.end ? _start : _end;
+    final rest = _rest == BesideRest.end ? _end : _start;
+    final naturalConstraints = BoxConstraints(maxWidth: width);
+    final naturalSize = layoutChild(natural, naturalConstraints);
+    final restConstraints = BoxConstraints.tightFor(width: math.max(0, width - naturalSize.width - _gap));
+    final restSize = layoutChild(rest, restConstraints);
+    final (startSize, endSize) = _rest == BesideRest.end ? (naturalSize, restSize) : (restSize, naturalSize);
+    final (startConstraints, endConstraints) = _rest == BesideRest.end
+        ? (naturalConstraints, restConstraints)
+        : (restConstraints, naturalConstraints);
+    var startTop = 0.0, endTop = 0.0;
+    if (_baseline case final baseline?) {
+      final startBase = baselineOf(_start, startConstraints, baseline) ?? startSize.height;
+      final endBase = baselineOf(_end, endConstraints, baseline) ?? endSize.height;
+      final line = math.max(startBase, endBase);
+      startTop = line - startBase;
+      endTop = line - endBase;
+    }
+    final height = math.max(startTop + startSize.height, endTop + endSize.height);
+    return (
+      size: constraints.constrain(Size(width, height)),
+      start: Offset(x(0, startSize.width), startTop),
+      end: Offset(x(width - endSize.width, endSize.width), endTop),
+      startConstraints: startConstraints,
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _place(constraints, ChildLayoutHelper.dryLayoutChild, (c, box, b) => c.getDryBaseline(box, b)).size;
+
+  @override
+  double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline) {
+    final placement = _place(constraints, ChildLayoutHelper.dryLayoutChild, (c, box, b) => c.getDryBaseline(box, b));
+    final distance = _start.getDryBaseline(placement.startConstraints, baseline);
+    return distance == null ? null : distance + placement.start.dy;
+  }
+
+  @override
+  void performLayout() {
+    final placement = _place(
+      constraints,
+      ChildLayoutHelper.layoutChild,
+      (c, _, b) => c.getDistanceToBaseline(b, onlyReal: true),
+    );
+    size = placement.size;
+    (_start.parentData! as BoxParentData).offset = placement.start;
+    (_end.parentData! as BoxParentData).offset = placement.end;
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final distance = _start.getDistanceToActualBaseline(baseline);
+    return distance == null ? null : distance + (_start.parentData! as BoxParentData).offset.dy;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      math.max(_start.getMinIntrinsicWidth(double.infinity), _end.getMinIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => math.max(
+    _needs,
+    _start.getMaxIntrinsicWidth(double.infinity) + _gap + _end.getMaxIntrinsicWidth(double.infinity),
+  );
+
+  /// The height a dry layout at [width] takes, at its widest when [width] is unbounded: side by side on a baseline,
+  /// the line sits where the parts' baselines say.
+  double _heightAt(double width) => _place(
+    BoxConstraints(maxWidth: width.isFinite ? width : getMaxIntrinsicWidth(double.infinity)),
+    ChildLayoutHelper.dryLayoutChild,
+    (c, box, b) => c.getDryBaseline(box, b),
+  ).size.height;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _heightAt(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _heightAt(width);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(child, offset + (child.parentData! as BoxParentData).offset);
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in children.toList().reversed) {
+      final hit = result.addWithPaintOffset(
+        offset: (child.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, transformed) => child.hitTest(result, position: transformed),
+      );
+      if (hit) return true;
+    }
+    return false;
+  }
+}
