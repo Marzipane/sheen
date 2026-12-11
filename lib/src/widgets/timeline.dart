@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
+
+import 'beside_or_under.dart';
 
 /// The width of a [SheenTimeline]'s marker column, which holds the dots and the line between them.
 const double _marker = 22;
@@ -63,7 +67,8 @@ class SheenTimelineStep {
 /// track colour and a failed one the danger colour. A 2-point line in the track colour joins the dots, and each dot
 /// but the current one keeps a 3-point ring of the surface colour that cuts the line. Labels are 15-point semibold,
 /// the detail line and the time 13 points in the secondary text colour, and steps sit 16 apart. In right-to-left text
-/// the dots sit at the right.
+/// the dots sit at the right. When the longest word of a step's label or detail line would not fit beside its time, as
+/// at the largest text sizes, the time goes under them, at the end.
 ///
 /// A screen reader hears each step once: its label with its state's word after it, from [SheenStrings.stepDone],
 /// [SheenStrings.stepCurrent], [SheenStrings.stepUpcoming] or [SheenStrings.stepFailed], then its detail line and
@@ -142,32 +147,46 @@ class _Step extends StatelessWidget {
     // inside a SheenSkeletonScope the label and the detail line are blocks as wide as the column, the time a block of
     // its own size, and the dots all take the track colour with their ring
     final pulse = SheenSkeletonScope.pulseOf(context);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SheenSkeletonBlock(
+          fit: SheenSkeletonFit.width,
+          child: Text(step.label, semanticsLabel: [step.label, word].join(', '), style: label),
+        ),
+        if (step.detail case final detail?)
+          SheenSkeletonBlock(
+            fit: SheenSkeletonFit.width,
+            child: Text(detail, style: small),
+          ),
+      ],
+    );
+    final timeStyle = small.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     final texts = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(width: _marker + _columnGap),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SheenSkeletonBlock(
-                fit: SheenSkeletonFit.width,
-                child: Text(step.label, semanticsLabel: [step.label, word].join(', '), style: label),
-              ),
-              if (step.detail case final detail?)
-                SheenSkeletonBlock(
-                  fit: SheenSkeletonFit.width,
-                  child: Text(detail, style: small),
-                ),
-            ],
-          ),
+          child: switch (step.time) {
+            null => words,
+            // the label and the detail keep their words whole: the time sits beside them while their longest word
+            // fits, and under them, at the end, at the largest text sizes where it would not
+            final time => BesideOrUnder(
+              start: words,
+              end: SheenSkeletonBlock(child: Text(time, style: timeStyle)),
+              needs:
+                  math.max(
+                    textWidths(context, step.label, label).longestWord,
+                    step.detail == null ? 0 : textWidths(context, step.detail!, small).longestWord,
+                  ) +
+                  _columnGap +
+                  textWidths(context, time, timeStyle).line,
+              rest: BesideRest.start,
+              gap: _columnGap,
+              stackGap: 0,
+            ),
+          },
         ),
-        if (step.time case final time?) ...[
-          const SizedBox(width: _columnGap),
-          SheenSkeletonBlock(
-            child: Text(time, style: small.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-          ),
-        ],
       ],
     );
     final current = step.state == SheenStepState.current && pulse == null;

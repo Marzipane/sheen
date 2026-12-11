@@ -15,6 +15,9 @@ final _widgets = <String, Widget>{
     weekdayLabels: const ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
     onDay: (_) {},
   ),
+  'SheenTimeline with times': const SheenTimeline(
+    steps: [SheenTimelineStep('Refund approved', state: SheenStepState.done, detail: 'By Finance', time: 'Sat 3 Oct')],
+  ),
   'SheenEmptyState with an action': SheenEmptyState(
     icon: SheenIcons.calendar,
     title: 'No times on Sunday',
