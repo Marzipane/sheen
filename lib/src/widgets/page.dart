@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
 
 import 'beside_or_under.dart';
+import 'toast_reach.dart';
 
 /// The space between a bar title capsule that fills the bar ([SheenBarTitleFit.fill], [SheenBarTitleFit.fillToEnd])
 /// and the button places beside it.
@@ -207,12 +209,22 @@ class _SheenPageState extends State<SheenPage> {
   /// The bottom bar's height as last laid out; null before its first layout.
   double? _barHeight;
 
+  /// The bottom edge of a toast shown with [SheenToastContent.clear], in the page's coordinates, and the route it was
+  /// shown from; null while none shows.
+  ({ModalRoute<Object?>? route, double bottom})? _toast;
+
+  /// How far the content moves down, as last built, to keep clear of the toast in [_toast].
+  double _toastRoom = 0;
+
   ScrollController get _controller => widget.controller ?? (_own ??= ScrollController());
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_onScroll);
+    ToastReach.shown.addListener(_toastMoved);
+    // a toast shown from this route may show already: the page measures it once it has laid out
+    if (ToastReach.current != null) WidgetsBinding.instance.addPostFrameCallback((_) => _toastMoved());
   }
 
   @override
@@ -231,6 +243,7 @@ class _SheenPageState extends State<SheenPage> {
 
   @override
   void dispose() {
+    ToastReach.shown.removeListener(_toastMoved);
     _controller.removeListener(_onScroll);
     _own?.dispose();
     super.dispose();
@@ -238,11 +251,30 @@ class _SheenPageState extends State<SheenPage> {
 
   void _onScroll() {
     final c = _controller;
-    // the large title starts under the room a refresh holds open and the block above it, if any
-    final room = _refresh.currentState?._room ?? 0;
+    // the large title starts under the room a refresh holds open, the room kept clear of a toast and the block above
+    // it, if any
+    final room = (_refresh.currentState?._room ?? 0) + _toastRoom;
     final above = (_above.currentContext?.findRenderObject() as RenderBox?)?.size.height ?? 0;
     final collapsed = c.hasClients && c.offset > room + above + _collapseAt;
     if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
+  }
+
+  /// A toast that keeps the content clear came, moved or went: the page takes where it ends, in its own coordinates.
+  void _toastMoved() {
+    if (!mounted) return;
+    // told while the tree builds, such as by a SheenToast.hide in a dispose: the page takes it after this frame
+    if (WidgetsBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _toastMoved());
+      return;
+    }
+    final reach = ToastReach.current;
+    final box = context.findRenderObject();
+    final toast = reach == null || box is! RenderBox || !box.hasSize
+        ? null
+        : (route: reach.route, bottom: reach.bottom - box.localToGlobal(Offset.zero).dy);
+    if (toast == _toast) return;
+    setState(() => _toast = toast);
+    _roomChanged();
   }
 
   // the refresh room opened or closed without a scroll: place the small title again after layout
@@ -287,7 +319,8 @@ class _SheenPageState extends State<SheenPage> {
     final inset = context.contentInset;
     final w = widget;
     final title = w.title;
-    final canGoBack = w.onBack != null || (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
+    final route = ModalRoute.of(context);
+    final canGoBack = w.onBack != null || (route?.impliesAppBarDismissal ?? false);
     final fills = w.barTitle != null && w.barTitleFit != SheenBarTitleFit.text;
     // the room the bar title keeps at each side for the buttons: a button and the gap beside a capsule that fills the
     // bar, 52 around a centred one; fillToEnd gives the end's room back when no trailing control takes it
@@ -296,6 +329,9 @@ class _SheenPageState extends State<SheenPage> {
     // the bottom bar and the margin under it, 72 high at least, so that a taller bar keeps the last rows clear of it
     final bar = _barMargin + math.max(_barMinHeight, _barHeight ?? 0);
     final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : bar + _barClear);
+    // a toast shown from this page's route with SheenToastContent.clear: the content starts SheenSpace.l under it
+    final toast = _toast;
+    _toastRoom = toast != null && toast.route == route ? math.max(0, toast.bottom + SheenSpace.l - top) : 0;
     final items = <Widget>[
       if (w.aboveTitle case final above?)
         KeyedSubtree(
@@ -344,7 +380,8 @@ class _SheenPageState extends State<SheenPage> {
         ),
       ),
     );
-    final list = switch ((w.centered, w.onRefresh)) {
+    // the scroll view, its content starting [start] below the page's top
+    Widget scroll(double start) => switch ((w.centered, w.onRefresh)) {
       // a skeleton has nothing to refresh
       (_, final refresh?) when SheenSkeletonScope.pulseOf(context) == null => Semantics(
         container: true,
@@ -354,7 +391,7 @@ class _SheenPageState extends State<SheenPage> {
           // a short page, the centered block and Android pull too
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           slivers: [
-            _PullToRefresh(key: _refresh, top: top, onRefresh: refresh, onRoom: _roomChanged),
+            _PullToRefresh(key: _refresh, top: start, onRefresh: refresh, onRoom: _roomChanged),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(inset, 0, inset, w.centered == null ? end : 0),
               sliver: SliverList(delegate: SliverChildListDelegate(items)),
@@ -365,20 +402,27 @@ class _SheenPageState extends State<SheenPage> {
       ),
       (null, _) => ListView(
         controller: _controller,
-        padding: EdgeInsets.fromLTRB(inset, top, inset, end),
+        padding: EdgeInsets.fromLTRB(inset, start, inset, end),
         children: items,
       ),
       (final Widget block, _) => CustomScrollView(
         controller: _controller,
         slivers: [
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(inset, top, inset, 0),
+            padding: EdgeInsets.fromLTRB(inset, start, inset, 0),
             sliver: SliverList(delegate: SliverChildListDelegate(items)),
           ),
           fill(block),
         ],
       ),
     };
+    // the content moves clear of a toast as the toast comes in, and back as it goes
+    final list = TweenAnimationBuilder<double>(
+      tween: Tween(end: _toastRoom),
+      duration: SheenMotion.reduced(context) ? Duration.zero : SheenMotion.snappySettle,
+      curve: SheenMotion.easeOut,
+      builder: (context, room, _) => scroll(top + room),
+    );
     // the bar, its buttons and the bottom bar stay as they are inside a SheenSkeletonScope; a bar title or detail the
     // page doesn't know yet (empty) is left to the scope, which draws it as a block in the capsule
     Widget keep(Widget child) => SheenSkeletonKeep(child: child);
