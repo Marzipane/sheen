@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 import 'capsule_action.dart';
+import 'toast_reach.dart';
 
 /// Where a [SheenToast] shows.
 ///
@@ -40,6 +41,21 @@ enum SheenToastWidth {
   /// A card across the page between its 16-point side insets, as sheen's web toasts are: 18-point corners, 12 above and
   /// below the text and 14 at the sides, the message filling the room after the glyph.
   fill,
+}
+
+/// What a [SheenToast] does to the page it was shown from.
+///
+/// {@category Feedback}
+enum SheenToastContent {
+  /// The toast lies over the page, and what it covers stays under it until it closes.
+  under,
+
+  /// The page keeps its content clear of the toast. The [SheenPage] of the route the toast was shown from starts its
+  /// content [SheenSpace.l] under the toast's bottom edge while the toast shows, and moves it back when the toast
+  /// closes. A page whose content starts lower than that already keeps it where it is. The content moves as the toast
+  /// comes in, on [SheenMotion.easeOut] over [SheenMotion.snappySettle], or in one step with Reduce Motion. Other
+  /// pages, and a screen without a [SheenPage], lie under the toast as with [under].
+  clear,
 }
 
 /// The space between a page's bar and a toast placed under it ([SheenToastPlacement.belowBar]).
@@ -101,6 +117,10 @@ abstract final class SheenToast {
   /// [SheenBannerAction.link] draws a [SheenTextLink] with no fill: the label at 13 points, semibold, in
   /// [SheenColors.accentText], 8 at each side, in a tap area of at least [SheenSpace.hit], such as Undo after a list
   /// was cleared.
+  ///
+  /// [content] [SheenToastContent.clear] has the [SheenPage] that [context] sits in move its content clear of the
+  /// toast while it shows, such as a page whose first block says what the toast is about. With
+  /// [SheenToastContent.under], the default, the toast lies over the page.
   static bool show(
     BuildContext context,
     String message, {
@@ -113,21 +133,26 @@ abstract final class SheenToast {
     SheenToastEdge edge = SheenToastEdge.plain,
     SheenToastWidth width = SheenToastWidth.content,
     SheenBannerAction action = SheenBannerAction.button,
+    SheenToastContent content = SheenToastContent.under,
   }) {
     assert((actionLabel == null) == (onAction == null), 'SheenToast.show: give actionLabel and onAction together');
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null || !overlay.mounted || message.trim().isEmpty) return false;
-    hide();
+    // the page keeps its content where it is until the new toast says where it ends, so it moves once
+    _remove();
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
+    final route = ModalRoute.of(context);
     final act = onAction == null
         ? null
         : () {
             hide();
             onAction();
           };
-    final entry = OverlayEntry(
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
       builder: (_) => themes.wrap(
         _SheenToastView(
+          entry: entry,
           message: message,
           tone: tone,
           icon: icon,
@@ -138,6 +163,8 @@ abstract final class SheenToast {
           edge: edge,
           width: width,
           action: action,
+          content: content,
+          route: route,
         ),
       ),
     );
@@ -160,8 +187,14 @@ abstract final class SheenToast {
     return true;
   }
 
-  /// Removes the toast shown, if any.
+  /// Removes the toast shown, if any; a page that kept its content clear of it moves the content back.
   static void hide() {
+    ToastReach.shown.value = null;
+    _remove();
+  }
+
+  /// Removes the toast shown, if any, and leaves the page's content where it is.
+  static void _remove() {
     _timer?.cancel();
     _timer = null;
     _lifecycle?.dispose();
@@ -212,6 +245,7 @@ double _lineWidth(String text, TextStyle style, TextScaler scaler, TextDirection
 
 class _SheenToastView extends StatefulWidget {
   const _SheenToastView({
+    required this.entry,
     required this.message,
     required this.tone,
     required this.icon,
@@ -222,7 +256,12 @@ class _SheenToastView extends StatefulWidget {
     required this.edge,
     required this.width,
     required this.action,
+    required this.content,
+    required this.route,
   });
+
+  /// The overlay entry the toast shows in.
+  final OverlayEntry entry;
 
   final String message;
   final SheenTone tone;
@@ -234,6 +273,11 @@ class _SheenToastView extends StatefulWidget {
   final SheenToastEdge edge;
   final SheenToastWidth width;
   final SheenBannerAction action;
+  final SheenToastContent content;
+
+  /// The route of the context the toast was shown from: the page in it keeps its content clear of a
+  /// [SheenToastContent.clear] toast.
+  final ModalRoute<Object?>? route;
 
   @override
   State<_SheenToastView> createState() => _SheenToastViewState();
@@ -243,10 +287,28 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
   late final AnimationController _in = AnimationController(vsync: this, duration: const Duration(milliseconds: 260))
     ..forward();
 
+  /// The toast's box where it rests, without its entrance's slide: its bottom edge is where the toast ends.
+  final GlobalKey _box = GlobalKey();
+
   @override
   void dispose() {
     _in.dispose();
     super.dispose();
+  }
+
+  /// Tells the pages where a [SheenToastContent.clear] toast ends, after a frame laid it out; a toast that lies over the
+  /// page tells them none does. A toast already replaced or hidden tells nothing.
+  void _reached() {
+    if (!mounted || SheenToast._entry != widget.entry) return;
+    final box = _box.currentContext?.findRenderObject();
+    ToastReach.shown.value = switch (widget.content) {
+      SheenToastContent.clear when box is RenderBox && box.hasSize => (
+        route: widget.route,
+        entry: widget.entry,
+        bottom: box.localToGlobal(Offset(0, box.size.height)).dy,
+      ),
+      _ => null,
+    };
   }
 
   Widget _action(String label) => switch (widget.action) {
@@ -351,6 +413,8 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
         child: glass,
       ),
     };
+    // where the toast ends, once this frame has laid it out
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reached());
     return Positioned(
       left: SheenSpace.l,
       right: SheenSpace.l,
@@ -359,6 +423,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
       child: DefaultTextStyle(
         style: base,
         child: Center(
+          key: _box,
           child: FadeTransition(
             opacity: curve,
             child: SlideTransition(
