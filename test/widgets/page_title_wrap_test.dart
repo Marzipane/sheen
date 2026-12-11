@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
@@ -24,23 +21,6 @@ const short = 'My day';
 /// One word wider than a 375-point phone even at the smallest size a large title takes.
 const huge = 'Pneumonoultramicroscopicsilicovolcanoconiosis';
 
-Future<void> loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT']!;
-  final roboto = FontLoader('Roboto');
-  for (final weight in ['Regular', 'Medium', 'Bold']) {
-    final bytes = File('$root/bin/cache/artifacts/material_fonts/Roboto-$weight.ttf').readAsBytesSync();
-    roboto.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await roboto.load();
-  final arabic = FontLoader('Noto Sans Arabic')
-    ..addFont(Future.value(ByteData.sublistView(File('test/fonts/NotoSansArabic-Bold.ttf').readAsBytesSync())));
-  await arabic.load();
-}
-
-final theme = SheenThemeData.of(
-  Brightness.light,
-).copyWith(type: SheenType.material.withFamily('Roboto', fallback: const ['Noto Sans Arabic']));
-
 /// The room a 375-point phone gives the large title: the page's 16-point insets and the title's 4 at each side.
 const line = 375.0 - 2 * 16 - 2 * 4;
 
@@ -60,7 +40,7 @@ Future<RenderParagraph> titleOn375(
   await t.pumpWidget(
     host(
       SheenPage(title: title, children: const [Text('Row')]),
-      theme: theme,
+      theme: phoneFontTheme,
       textScale: scale,
       direction: direction,
     ),
@@ -79,10 +59,10 @@ List<Set<double>> wordLines(RenderParagraph p, String title) => [
 ];
 
 /// The size the large title is set at.
-double sizeOf(RenderParagraph p) => p.textScaler.scale(theme.type.largeTitle.fontSize!);
+double sizeOf(RenderParagraph p) => p.textScaler.scale(phoneFontTheme.type.largeTitle.fontSize!);
 
 void main() {
-  setUpAll(loadFonts);
+  setUpAll(loadPhoneFonts);
 
   for (final (word, direction) in [(en, TextDirection.ltr), (ar, TextDirection.rtl)]) {
     testWidgets('at the largest text a word wider than the phone stays whole on one line, ${direction.name}', (
@@ -91,8 +71,8 @@ void main() {
       final p = await titleOn375(t, word, direction: direction);
       expect(wordLines(p, word), [hasLength(1)], reason: 'the word is drawn on one line, not broken across two');
       // set smaller, but no smaller than the word needs: it takes nearly the whole line
-      expect(sizeOf(p), lessThan(theme.type.largeTitle.fontSize! * largest));
-      expect(sizeOf(p), greaterThan(theme.type.title.fontSize!));
+      expect(sizeOf(p), lessThan(phoneFontTheme.type.largeTitle.fontSize! * largest));
+      expect(sizeOf(p), greaterThan(phoneFontTheme.type.title.fontSize!));
       expect(p.getMaxIntrinsicWidth(double.infinity), inInclusiveRange(line * .95, line));
       expect(p.maxLines, isNull);
     });
@@ -131,14 +111,14 @@ void main() {
     expect(p.textScaler, TextScaler.noScaling);
     expect(p.maxLines, isNull);
     expect(p.overflow, TextOverflow.clip);
-    final style = theme.type.largeTitle;
+    final style = phoneFontTheme.type.largeTitle;
     expect(p.size.height, closeTo(style.fontSize! * style.height!, 1), reason: 'one line');
   });
 
   testWidgets('a word too wide even at the smallest size ends in an ellipsis on one line, heard whole', (t) async {
     final semantics = t.ensureSemantics();
     final p = await titleOn375(t, huge, scale: 1);
-    expect(sizeOf(p), theme.type.title.fontSize, reason: "no smaller than a title's size");
+    expect(sizeOf(p), phoneFontTheme.type.title.fontSize, reason: "no smaller than a title's size");
     expect(p.maxLines, 1);
     expect(p.overflow, TextOverflow.ellipsis);
     expect(p.didExceedMaxLines, isTrue);

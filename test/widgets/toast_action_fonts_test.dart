@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
@@ -23,23 +20,6 @@ const arLong = (
   action: 'أعيدي المحاولة',
 );
 
-Future<void> loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT']!;
-  final roboto = FontLoader('Roboto');
-  for (final weight in ['Regular', 'Medium', 'Bold']) {
-    final bytes = File('$root/bin/cache/artifacts/material_fonts/Roboto-$weight.ttf').readAsBytesSync();
-    roboto.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await roboto.load();
-  final arabic = FontLoader('Noto Sans Arabic')
-    ..addFont(Future.value(ByteData.sublistView(File('test/fonts/NotoSansArabic-Bold.ttf').readAsBytesSync())));
-  await arabic.load();
-}
-
-final theme = SheenThemeData.of(
-  Brightness.light,
-).copyWith(type: SheenType.material.withFamily('Roboto', fallback: const ['Noto Sans Arabic']));
-
 /// Shows a toast on a 360 wide phone and returns where its parts are.
 Future<({Rect toast, Rect message, Rect action, bool cut})> toastOn360(
   WidgetTester t,
@@ -60,7 +40,7 @@ Future<({Rect toast, Rect message, Rect action, bool cut})> toastOn360(
       ),
       direction: direction,
       textScale: scale,
-      theme: theme,
+      theme: phoneFontTheme,
     ),
   );
   await t.tap(find.text('show'));
@@ -77,7 +57,7 @@ Future<({Rect toast, Rect message, Rect action, bool cut})> toastOn360(
 }
 
 void main() {
-  setUpAll(loadFonts);
+  setUpAll(loadPhoneFonts);
   tearDown(SheenToast.hide);
 
   for (final (name, short, longer, direction) in [

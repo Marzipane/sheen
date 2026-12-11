@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
@@ -33,3 +36,23 @@ Widget host(
     ),
   ),
 );
+
+/// Loads the fonts a phone draws text in: Roboto from the Flutter SDK and Noto Sans Arabic (test/fonts). The test font
+/// draws every glyph a square, wider than real text, so tests of where text wraps load these first.
+Future<void> loadPhoneFonts() async {
+  final root = Platform.environment['FLUTTER_ROOT']!;
+  final roboto = FontLoader('Roboto');
+  for (final weight in ['Regular', 'Medium', 'Bold']) {
+    final bytes = File('$root/bin/cache/artifacts/material_fonts/Roboto-$weight.ttf').readAsBytesSync();
+    roboto.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await roboto.load();
+  final arabic = FontLoader('Noto Sans Arabic')
+    ..addFont(Future.value(ByteData.sublistView(File('test/fonts/NotoSansArabic-Bold.ttf').readAsBytesSync())));
+  await arabic.load();
+}
+
+/// The light theme set in the fonts [loadPhoneFonts] loads.
+final phoneFontTheme = SheenThemeData.of(
+  Brightness.light,
+).copyWith(type: SheenType.material.withFamily('Roboto', fallback: const ['Noto Sans Arabic']));
