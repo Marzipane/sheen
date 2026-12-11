@@ -308,9 +308,14 @@ class _WrapRow extends SlottedMultiChildRenderObjectWidget<_WrapSlot, RenderBox>
     required this.trailing,
     required this.minText,
     required this.textDirection,
+    this.leadingGap = SheenSpace.m,
+    this.trailingGap = SheenSpace.m,
   });
 
   final Widget leading, text, trailing;
+
+  /// The room between the leading widget and the text, and between the text and the trailing widget beside it.
+  final double leadingGap, trailingGap;
 
   /// The least width the text keeps beside the trailing widget.
   final double minText;
@@ -328,12 +333,15 @@ class _WrapRow extends SlottedMultiChildRenderObjectWidget<_WrapSlot, RenderBox>
   };
 
   @override
-  _RenderWrapRow createRenderObject(BuildContext context) => _RenderWrapRow(minText, textDirection);
+  _RenderWrapRow createRenderObject(BuildContext context) =>
+      _RenderWrapRow(minText, textDirection, leadingGap, trailingGap);
 
   @override
   void updateRenderObject(BuildContext context, _RenderWrapRow renderObject) => renderObject
     ..minText = minText
-    ..textDirection = textDirection;
+    ..textDirection = textDirection
+    ..leadingGap = leadingGap
+    ..trailingGap = trailingGap;
 }
 
 /// Where a [_RenderWrapRow] puts its parts, and the constraints of its text.
@@ -344,7 +352,21 @@ typedef _WrapLayout = ({Size size, Offset leading, Offset text, Offset trailing,
 /// the trailing widget moves to a line of its own, [_wrapGap] under the first line and at its end, and the text takes
 /// the room up to the row's end.
 class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_WrapSlot, RenderBox> {
-  _RenderWrapRow(this._minText, this._textDirection);
+  _RenderWrapRow(this._minText, this._textDirection, this._leadingGap, this._trailingGap);
+
+  double _leadingGap;
+  set leadingGap(double value) {
+    if (value == _leadingGap) return;
+    _leadingGap = value;
+    markNeedsLayout();
+  }
+
+  double _trailingGap;
+  set trailingGap(double value) {
+    if (value == _trailingGap) return;
+    _trailingGap = value;
+    markNeedsLayout();
+  }
 
   double _minText;
   set minText(double value) {
@@ -370,9 +392,9 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
     final loose = BoxConstraints(maxWidth: width, maxHeight: constraints.maxHeight);
     final lead = layoutChild(_leading, loose);
     final end = layoutChild(_trailing, loose);
-    final beside = width - lead.width - SheenSpace.m - SheenSpace.m - end.width;
+    final beside = width - lead.width - _leadingGap - _trailingGap - end.width;
     final wrap = beside < _minText;
-    final textWidth = math.max(0.0, wrap ? width - lead.width - SheenSpace.m : beside);
+    final textWidth = math.max(0.0, wrap ? width - lead.width - _leadingGap : beside);
     final textConstraints = BoxConstraints.tightFor(width: textWidth).enforce(loose);
     final text = layoutChild(_text, textConstraints);
     final first = math.max(lead.height, text.height);
@@ -384,7 +406,7 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
     return (
       size: size,
       leading: Offset(x(0, lead.width), (line - lead.height) / 2),
-      text: Offset(x(lead.width + SheenSpace.m, textWidth), (line - text.height) / 2),
+      text: Offset(x(lead.width + _leadingGap, textWidth), (line - text.height) / 2),
       trailing: Offset(x(width - end.width, end.width), wrap ? first + _wrapGap : (line - end.height) / 2),
       textConstraints: textConstraints,
     );
@@ -417,26 +439,26 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
 
   @override
   double computeMinIntrinsicWidth(double height) => math.max(
-    _leading.getMinIntrinsicWidth(height) + SheenSpace.m + _text.getMinIntrinsicWidth(height),
+    _leading.getMinIntrinsicWidth(height) + _leadingGap + _text.getMinIntrinsicWidth(height),
     _trailing.getMinIntrinsicWidth(height),
   );
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
       _leading.getMaxIntrinsicWidth(height) +
-      SheenSpace.m +
+      _leadingGap +
       _text.getMaxIntrinsicWidth(height) +
-      SheenSpace.m +
+      _trailingGap +
       _trailing.getMaxIntrinsicWidth(height);
 
   double _intrinsicHeight(double width, double Function(RenderBox child, double width) height) {
     final lead = _leading.getMaxIntrinsicWidth(double.infinity);
     final end = _trailing.getMaxIntrinsicWidth(double.infinity);
-    final beside = width - lead - SheenSpace.m - SheenSpace.m - end;
+    final beside = width - lead - _leadingGap - _trailingGap - end;
     final wrap = beside < _minText;
     final first = math.max(
       height(_leading, lead),
-      height(_text, math.max(0, wrap ? width - lead - SheenSpace.m : beside)),
+      height(_text, math.max(0, wrap ? width - lead - _leadingGap : beside)),
     );
     return wrap ? first + _wrapGap + height(_trailing, end) : math.max(first, height(_trailing, end));
   }
@@ -559,6 +581,7 @@ class SheenListRow extends StatelessWidget {
     this.trailingAlign = SheenRowTrailingAlign.center,
     this.valueFigures = SheenFigures.proportional,
     this.chevron = SheenRowChevron.shown,
+    this.trailingWrap = SheenTrailingWrap.inline,
   }) : assert(icon == null || leading == null, 'give icon or leading, not both');
 
   /// The title.
@@ -610,6 +633,14 @@ class SheenListRow extends StatelessWidget {
   /// The figures of the [value]: [SheenFigures.proportional], the default, as the body text sets them, or
   /// [SheenFigures.tabular] for counts, times and amounts that should line up from row to row.
   final SheenFigures valueFigures;
+
+  /// What a [trailing] widget does when the row runs short of room, as on a [SheenTileRow]:
+  /// [SheenTrailingWrap.inline], the default, keeps it at the row's end and narrows the text;
+  /// [SheenTrailingWrap.wrap] keeps it there while the text keeps 5.5 times the row's text size beside it, and moves it
+  /// under the text, at the end, otherwise, as at the largest text sizes, where a switch beside its title would leave
+  /// the title room for a few letters a line. It applies to a row with a [trailing] widget and no [value] whose ends
+  /// centre on the row ([SheenRowTrailingAlign.center]).
+  final SheenTrailingWrap trailingWrap;
 
   /// On a deal, the usual [value] struck through under it, as a hotel room shows it ("AED 18,930").
   final String? wasValue;
@@ -780,25 +811,42 @@ class SheenListRow extends StatelessWidget {
           constraints: BoxConstraints(minHeight: minHeight),
           padding: EdgeInsets.symmetric(horizontal: side, vertical: top),
           decoration: BoxDecoration(color: pressed ? t.colors.text.withValues(alpha: .06) : null),
-          child: Row(
-            children: [
-              if (icon case final name?) ...[
-                quiet(_glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape)),
-                SizedBox(width: gap),
-              ] else if (leading case final lead?) ...[
-                _leadingSlot(lead),
-                SizedBox(width: gap),
+          child: switch (trailing) {
+            final end? when trailingWrap == SheenTrailingWrap.wrap && !firstLine && value == null => _WrapRow(
+              leading: switch ((icon, leading)) {
+                (final name?, _) => quiet(
+                  _glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape),
+                ),
+                (_, final lead?) => _leadingSlot(lead),
+                _ => const SizedBox.shrink(),
+              },
+              leadingGap: icon != null || leading != null ? gap : 0,
+              text: text,
+              trailing: quiet(end),
+              trailingGap: gap,
+              minText: _wrapEms * em,
+              textDirection: Directionality.of(context),
+            ),
+            _ => Row(
+              children: [
+                if (icon case final name?) ...[
+                  quiet(_glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape)),
+                  SizedBox(width: gap),
+                ] else if (leading case final lead?) ...[
+                  _leadingSlot(lead),
+                  SizedBox(width: gap),
+                ],
+                Expanded(child: text),
+                if (firstLine) ...[
+                  // on a first-line row the chevron follows the value or trailing widget, centred on the row
+                  if (chevroned) ...chevronSlot,
+                ] else ...[
+                  if (value != null) ...[SizedBox(width: gap), cappedValue],
+                  if (trailing != null) ...[SizedBox(width: gap), quiet(trailing!)] else if (chevroned) ...chevronSlot,
+                ],
               ],
-              Expanded(child: text),
-              if (firstLine) ...[
-                // on a first-line row the chevron follows the value or trailing widget, centred on the row
-                if (chevroned) ...chevronSlot,
-              ] else ...[
-                if (value != null) ...[SizedBox(width: gap), cappedValue],
-                if (trailing != null) ...[SizedBox(width: gap), quiet(trailing!)] else if (chevroned) ...chevronSlot,
-              ],
-            ],
-          ),
+            ),
+          },
         );
       },
     );
