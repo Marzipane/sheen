@@ -1,3 +1,15 @@
+## 0.6.29
+
+Two more layouts hold at the largest text sizes. At the default size and smaller nothing moves.
+
+### Fixed
+
+- `SheenKeyValueCard`: in the tight and price looks a value's longest word is measured in the semibold weight it is
+  drawn in. Before, a value could take the line beside its label by the regular weight's width and then break inside a
+  word ("AED 7.1 / 6").
+- `SheenTimeline`: a step's time goes under its label and detail line, at the end, when their longest word would not
+  fit beside it. Before, the label broke inside its words ("Refun / d app / roved").
+
 ## 0.6.28
 
 Test formatting and one analyzer note; no API change.
