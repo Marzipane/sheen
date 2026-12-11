@@ -1,3 +1,9 @@
+## Unreleased
+
+- Fixed: a tap anywhere in a `SheenTextField`'s box focuses it in the above look too, as it already did in the inset
+  look. The box is 50 points tall and its value line sits in its middle, so a tap on the strip above or below the
+  value, or on a `leading` prefix such as a calling code, did nothing.
+
 ## 0.6.25
 
 Every new option below defaults to the look a widget had before. Two parts come for a list of choices: a choice you

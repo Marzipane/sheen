@@ -327,6 +327,31 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('SheenTextField: a tap anywhere in the plain box focuses the field, as on the inset box', (t) async {
+    await t.pumpWidget(
+      app(
+        SizedBox(
+          width: 300,
+          child: SheenTextField(label: 'Mobile number', placeholder: '50 000 0100', leading: const Text('+971')),
+        ),
+      ),
+    );
+    EditableText value() => t.widget<EditableText>(find.byType(EditableText));
+    // The box is 50 tall and the value line sits in its middle: the strip above the value is box, not value.
+    final line = t.getRect(find.byType(EditableText));
+    final box = t.getRect(find.ancestor(of: find.byType(EditableText), matching: find.byType(Container)).first);
+    expect(box.top, lessThan(line.top - 4));
+    await t.tapAt(Offset(box.center.dx, box.top + 3));
+    await t.pump();
+    expect(value().focusNode.hasFocus, isTrue);
+
+    value().focusNode.unfocus();
+    await t.pump();
+    await t.tap(find.text('+971'));
+    await t.pump();
+    expect(value().focusNode.hasFocus, isTrue);
+  });
+
   testWidgets('SheenDateRangeCalendar: Monday first; past days are off; check-in and check-out', (t) async {
     final picked = <DateTime>[];
     await t.pumpWidget(

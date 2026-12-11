@@ -217,7 +217,7 @@ class _SheenTextFieldState extends State<SheenTextField> {
 
   void _onFocus() => setState(() {});
 
-  /// A tap on an inset box outside the value: focuses the field, as a tap on the value does, and tells [SheenTextField.onTap].
+  /// A tap on the box outside the value: focuses the field, as a tap on the value does, and tells [SheenTextField.onTap].
   void _tapBox() {
     _focus.requestFocus();
     widget.onTap?.call();
@@ -364,23 +364,30 @@ class _SheenTextFieldState extends State<SheenTextField> {
           : widget.fill != null
           ? BorderSide(color: t.colors.separator, width: 1)
           : BorderSide.none;
-      box = Container(
-        constraints: const BoxConstraints(minHeight: 50),
-        padding: EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: lines
-              ? _linesInset
-              : widget.hint == null
-              ? 0
-              : SheenSpace.s,
+      // the box is taller than its value line, so a tap above or below the value, or on a leading prefix, is a tap on
+      // the field, as in the inset box
+      box = GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
+        onTap: widget.enabled ? _tapBox : null,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 50),
+          padding: EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: lines
+                ? _linesInset
+                : widget.hint == null
+                ? 0
+                : SheenSpace.s,
+          ),
+          alignment: AlignmentDirectional.centerStart,
+          decoration: ShapeDecoration(
+            color: widget.fill ?? (nested ? t.colors.surfaceMuted : t.colors.surface),
+            shadows: widget.fill != null || nested || t.isDark ? null : SheenCard.lightShadow,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.field), side: ring),
+          ),
+          child: value,
         ),
-        alignment: AlignmentDirectional.centerStart,
-        decoration: ShapeDecoration(
-          color: widget.fill ?? (nested ? t.colors.surfaceMuted : t.colors.surface),
-          shadows: widget.fill != null || nested || t.isDark ? null : SheenCard.lightShadow,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.field), side: ring),
-        ),
-        child: value,
       );
     }
     // inside a SheenSkeletonScope the above look's box is a block of its size, and the label above it and the error
