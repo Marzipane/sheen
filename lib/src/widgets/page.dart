@@ -844,44 +844,73 @@ class SheenSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final style = t.type.footnote;
+    final labelStyle = style.copyWith(
+      color: t.colors.textSecondary,
+      fontWeight: FontWeight.w600,
+      letterSpacing: switch (Directionality.of(context)) {
+        TextDirection.ltr => _sectionLabelTracking * style.fontSize!,
+        // spaced letters would pull joined scripts, such as Arabic, apart
+        TextDirection.rtl => 0,
+      },
+    );
     final label = Semantics(
       header: true,
       // inside a SheenSkeletonScope, a block as wide as the line
       child: SheenSkeletonBlock(
         fit: SheenSkeletonFit.width,
-        child: Text(
-          text.toUpperCase(),
-          style: style.copyWith(
-            color: t.colors.textSecondary,
-            fontWeight: FontWeight.w600,
-            letterSpacing: switch (Directionality.of(context)) {
-              TextDirection.ltr => _sectionLabelTracking * style.fontSize!,
-              // spaced letters would pull joined scripts, such as Arabic, apart
-              TextDirection.rtl => 0,
-            },
-          ),
-        ),
+        child: Text(text.toUpperCase(), style: labelStyle),
       ),
     );
     final action = actionLabel;
     if (action == null) return Padding(padding: EdgeInsetsDirectional.fromSTEB(4, top, 4, 8), child: label);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        Expanded(
-          child: Padding(padding: EdgeInsetsDirectional.fromSTEB(4, top, 0, 8), child: label),
-        ),
-        // The link's tap area takes in the space above and below the label, so it reaches SheenSpace.hit without
-        // moving the line; a smaller [top] leaves the line a little lower instead.
-        SheenTextLink(
-          label: action,
-          onPressed: onAction,
-          size: t.type.footnote.fontSize!,
-          weight: SheenWeight.regular,
-          padding: EdgeInsetsDirectional.fromSTEB(SheenSpace.m, top, 0, 8),
-        ),
-      ],
+    Widget link(EdgeInsetsGeometry padding) => SheenTextLink(
+      label: action,
+      onPressed: onAction,
+      size: style.fontSize!,
+      weight: SheenWeight.regular,
+      padding: padding,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // the label keeps its words whole: while its longest word fits beside the link, they share the line; at the
+        // largest text sizes, where it would not, the link goes under the label, at the end
+        final scaler = MediaQuery.textScalerOf(context);
+        final direction = Directionality.of(context);
+        double width(String text, TextStyle style, {bool longestWord = false}) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+            textDirection: direction,
+            textScaler: scaler,
+          )..layout();
+          final width = longestWord ? painter.minIntrinsicWidth : painter.maxIntrinsicWidth;
+          painter.dispose();
+          return width;
+        }
+
+        final linkWidth = SheenSpace.m + width(action, style.copyWith(fontWeight: SheenWeight.regular));
+        final room = box.maxWidth - 4 - linkWidth;
+        if (width(text.toUpperCase(), labelStyle, longestWord: true) <= room) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Padding(padding: EdgeInsetsDirectional.fromSTEB(4, top, 0, 8), child: label),
+              ),
+              // The link's tap area takes in the space above and below the label, so it reaches SheenSpace.hit
+              // without moving the line; a smaller [top] leaves the line a little lower instead.
+              link(EdgeInsetsDirectional.fromSTEB(SheenSpace.m, top, 0, 8)),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(padding: EdgeInsetsDirectional.fromSTEB(4, top, 4, 0), child: label),
+            Align(alignment: AlignmentDirectional.centerEnd, child: link(const EdgeInsets.only(bottom: 8))),
+          ],
+        );
+      },
     );
   }
 }
