@@ -54,4 +54,9 @@ void main() {
     await t.pumpWidget(host(_page(), theme: phoneFontTheme));
     expect(t.getSize(find.byType(SheenSecondaryButton)).width, 280);
   });
+
+  testWidgets('below the default size an empty state\'s action keeps its 280 point width', (t) async {
+    await t.pumpWidget(host(_page(), textScale: .85, theme: phoneFontTheme));
+    expect(t.getSize(find.byType(SheenSecondaryButton)).width, 280);
+  });
 }

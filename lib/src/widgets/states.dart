@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
@@ -86,8 +88,8 @@ class _Slide extends GradientTransform {
 /// The space between an empty state's text and its action.
 const double _actionGap = 18;
 
-/// The widest an empty state's action grows at the default text size. It grows with the text size, so a larger text
-/// keeps as many words to a line, up to the width the page gives.
+/// The widest an empty state's action grows at the default text size and below. It grows with a larger text size, so
+/// a larger text keeps as many words to a line, up to the width the page gives.
 const double _actionWidth = 280;
 
 /// How much of its tone a toned empty state's circle lays down: 14 % for success and danger, 16 % for warning.
@@ -254,7 +256,9 @@ class SheenEmptyState extends StatelessWidget {
         if (action != null) ...[
           const SizedBox(height: _actionGap),
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.textScalerOf(context).scale(_actionWidth)),
+            constraints: BoxConstraints(
+              maxWidth: math.max(_actionWidth, MediaQuery.textScalerOf(context).scale(_actionWidth)),
+            ),
             child: SheenSkeletonBlock(
               child: SizedBox(width: double.infinity, child: action),
             ),
