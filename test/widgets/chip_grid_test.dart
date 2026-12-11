@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
@@ -67,6 +68,35 @@ void main() {
     expect(f.map((r) => r.top).toSet(), hasLength(3), reason: 'nine chips on three rows of three');
     expect(f[0].width, (360 - 32 - 2 * 8) / 3);
     expect(f[3].left, 16, reason: 'the fourth chip starts the second row');
+  });
+
+  testWidgets('never more cells across than the widest label fits: every time shows in full', (t) async {
+    // at twice the size a time is too wide for three cells of 360 but two still hold it
+    await t.pumpWidget(host(grid(), textScale: 2));
+    for (final l in _times) {
+      expect(t.renderObject<RenderParagraph>(find.text(l)).didExceedMaxLines, isFalse, reason: '$l is cut');
+    }
+    final f = faces(t);
+    expect(f.map((r) => r.top).toSet(), hasLength(5), reason: 'nine chips on five rows of two');
+    expect(f[0].width, (360 - 32 - 8) / 2);
+    expect(f[2].left, 16, reason: 'the third chip starts the second row');
+  });
+
+  testWidgets('a label too wide for any cell takes a whole row', (t) async {
+    await t.pumpWidget(host(grid(), textScale: 4));
+    final f = faces(t);
+    expect(f.map((r) => r.top).toSet(), hasLength(9), reason: 'one chip a row');
+    expect(f[0].width, 360 - 32);
+  });
+
+  testWidgets('inside a parent that asks its intrinsic height, the grid gives its rows', (t) async {
+    await t.pumpWidget(host(IntrinsicHeight(child: grid())));
+    expect(t.takeException(), isNull);
+    final f = faces(t);
+    expect(
+      t.getSize(find.byType(IntrinsicHeight)).height,
+      moreOrLessEquals(f.last.bottom - f.first.top + 8, epsilon: .5),
+    );
   });
 
   testWidgets('a single column never drops to none', (t) async {

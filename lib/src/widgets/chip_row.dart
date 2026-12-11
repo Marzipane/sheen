@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 import 'chip_cell.dart';
+import 'chip_grid.dart';
 
 /// How a [SheenChipRow] lays out chips that do not fit its width.
 ///
@@ -22,7 +23,8 @@ enum SheenChipLayout {
   /// centres its label, with no room at the capsule's sides and figures of one width ([SheenFigures.tabular]), so a
   /// long label takes the whole capsule and times line up. The capsules sit [SheenChipRow.spacing] apart across and
   /// down. At the largest text sizes
-  /// ([SheenType.isLargeText]) the grid takes one column fewer. For a set of like choices, such as start times.
+  /// ([SheenType.isLargeText]) the grid takes one column fewer, and it never takes more columns than its widest chip
+  /// fits, down to one, so every label shows in full. For a set of like choices, such as start times.
   grid,
 }
 
@@ -61,8 +63,8 @@ class SheenChipRow extends StatefulWidget {
   /// One scrolling line (the default), as many lines as the chips need, or a grid of equal cells.
   final SheenChipLayout layout;
 
-  /// The cells across a [SheenChipLayout.grid]: 4 by default, one fewer at the largest text sizes, and never fewer
-  /// than one. The other layouts ignore it.
+  /// The cells across a [SheenChipLayout.grid]: 4 by default, one fewer at the largest text sizes, fewer when the widest
+  /// chip would not fit a cell, and never fewer than one. The other layouts ignore it.
   final int columns;
 
   /// The space before the first chip and after the last.
@@ -92,31 +94,18 @@ class _SheenChipRowState extends State<SheenChipRow> {
     return false;
   }
 
-  /// The chips in rows of equal cells, [SheenChipRow.columns] across or one fewer at the largest text sizes.
+  /// The chips in rows of equal cells, [SheenChipRow.columns] across or one fewer at the largest text sizes, and fewer
+  /// still when the widest chip would not fit a cell.
   Widget _grid(BuildContext context) {
     final large = SheenType.isLargeText(MediaQuery.textScalerOf(context));
-    final across = math.max(1, large ? widget.columns - 1 : widget.columns);
     // the capsules sit [spacing] apart down too: the boxes of two rows already keep the room around their capsules
-    final down = math.max(0.0, widget.spacing - SheenChipCellScope.room);
-    final cells = widget.children;
     return Padding(
       padding: widget.padding,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var first = 0; first < cells.length; first += across) ...[
-            if (first > 0) SizedBox(height: down),
-            Row(
-              children: [
-                for (var i = first; i < first + across; i++) ...[
-                  if (i > first) SizedBox(width: widget.spacing),
-                  Expanded(child: i < cells.length ? SheenChipCellScope(child: cells[i]) : const SizedBox.shrink()),
-                ],
-              ],
-            ),
-          ],
-        ],
+      child: ChipGrid(
+        most: math.max(1, large ? widget.columns - 1 : widget.columns),
+        across: widget.spacing,
+        down: math.max(0.0, widget.spacing - SheenChipCellScope.room),
+        children: [for (final c in widget.children) SheenChipCellScope(child: c)],
       ),
     );
   }
