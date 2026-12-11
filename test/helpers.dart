@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
 
 /// Hosts [child] the way an app without Material would: a plain WidgetsApp with a SheenScope, the text direction,
@@ -56,3 +58,22 @@ Future<void> loadPhoneFonts() async {
 final phoneFontTheme = SheenThemeData.of(
   Brightness.light,
 ).copyWith(type: SheenType.material.withFamily('Roboto', fallback: const ['Noto Sans Arabic']));
+
+/// iOS's largest accessibility text size, about 3.1 times the default (Settings › Accessibility › Larger Text).
+const largestTextScale = 3.1;
+
+/// The words that the paragraphs under [within] split across lines, as "word" strings; none when every word keeps to
+/// one line.
+List<String> wordsSplit(WidgetTester t, Finder within) => [
+  for (final paragraph in t.renderObjectList<RenderParagraph>(
+    find.descendant(of: within, matching: find.byWidgetPredicate((w) => w is RichText)),
+  ))
+    for (final word in RegExp(r'\S+').allMatches(paragraph.text.toPlainText()))
+      if (paragraph
+              .getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end))
+              .map((box) => box.top.round())
+              .toSet()
+              .length >
+          1)
+        word.group(0)!,
+];

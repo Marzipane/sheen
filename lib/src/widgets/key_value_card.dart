@@ -243,27 +243,24 @@ class SheenKeyValueCard extends StatelessWidget {
                       minSize: look == SheenKeyValueLook.price && r.onTap == null ? 0 : SheenSpace.hit,
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: rowPad),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            label(r),
-                            const SizedBox(width: 12),
-                            // a value reads in its own direction ("965 ft" in an Arabic app) and keeps to the far side
-                            Expanded(
-                              child: r.was == null && !skeleton
-                                  ? value(r)
-                                  // on a deal the usual value struck under it, as a hotel room shows it; a skeleton's
-                                  // blocks keep to the far side at their own width
-                                  : Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        SheenSkeletonBlock(child: value(r)),
-                                        if (r.was case final was?)
-                                          SheenSkeletonBlock(child: SheenWasPrice(was, size: 13)),
-                                      ],
-                                    ),
-                            ),
-                          ],
+                        child: _LabelAndValue(
+                          label: label(r),
+                          labelWidth:
+                              (r.kind == SheenKeyValueKind.sub ? _subIndent : 0) +
+                              _width(context, r.label, styleOf(r.kind)),
+                          valueWord: _width(context, r.value, styleOf(r.kind), longestWord: true),
+                          // a value reads in its own direction ("965 ft" in an Arabic app) and keeps to the far side
+                          value: r.was == null && !skeleton
+                              ? value(r)
+                              // on a deal the usual value struck under it, as a hotel room shows it; a skeleton's
+                              // blocks keep to the far side at their own width
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    SheenSkeletonBlock(child: value(r)),
+                                    if (r.was case final was?) SheenSkeletonBlock(child: SheenWasPrice(was, size: 13)),
+                                  ],
+                                ),
                         ),
                       ),
                     ),
@@ -280,4 +277,65 @@ class SheenKeyValueCard extends StatelessWidget {
     );
     return skeleton ? ExcludeSemantics(child: IgnorePointer(child: card)) : card;
   }
+}
+
+/// The gap between a row's label and its value.
+const double _labelGap = 12;
+
+/// The gap between a label and the value under it, when the value goes under its label.
+const double _stackGap = 2;
+
+/// How wide [text] sets in [style] at the context's text scale: on one line, or its longest word.
+double _width(BuildContext context, String text, TextStyle style, {bool longestWord = false}) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+    // text with no letters (an amount) takes the page's direction, as its Text does
+    textDirection: sheenTextDirectionOf(text) ?? Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final width = longestWord ? painter.minIntrinsicWidth : painter.maxIntrinsicWidth;
+  painter.dispose();
+  return width;
+}
+
+/// A row's label at the start and its value in the room left at the far side, the value wrapping between its words.
+/// When that room is narrower than the value's longest word, as at the largest text sizes, the value goes under its
+/// label at the far side instead, so no word breaks inside.
+class _LabelAndValue extends StatelessWidget {
+  const _LabelAndValue({required this.label, required this.labelWidth, required this.value, required this.valueWord});
+
+  final Widget label;
+
+  /// The label's width on one line.
+  final double labelWidth;
+
+  final Widget value;
+
+  /// The width of the value's longest word.
+  final double valueWord;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final room = constraints.maxWidth - labelWidth - _labelGap;
+      if (valueWord <= room) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            label,
+            const SizedBox(width: _labelGap),
+            Expanded(child: value),
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          label,
+          const SizedBox(height: _stackGap),
+          Align(alignment: AlignmentDirectional.centerEnd, child: value),
+        ],
+      );
+    },
+  );
 }
