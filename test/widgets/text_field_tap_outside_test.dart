@@ -23,18 +23,22 @@ Widget _page(FocusNode node, {int? maxLines = 1, TextInputType? keyboard}) => ho
 
 void main() {
   for (final (name, lines, keyboard) in [('a notes field', null, null), ('a number field', 1, TextInputType.number)]) {
-    testWidgets('$name lets go of the keyboard when a finger taps outside it', (tester) async {
-      final node = FocusNode();
-      addTearDown(node.dispose);
-      await tester.pumpWidget(_page(node, maxLines: lines, keyboard: keyboard));
-      await tester.tap(find.byType(EditableText));
-      await tester.pump();
-      expect(node.hasFocus, isTrue);
+    testWidgets(
+      '$name lets go of the keyboard when a finger taps outside it',
+      (tester) async {
+        final node = FocusNode();
+        addTearDown(node.dispose);
+        await tester.pumpWidget(_page(node, maxLines: lines, keyboard: keyboard));
+        await tester.tap(find.byType(EditableText));
+        await tester.pump();
+        expect(node.hasFocus, isTrue);
 
-      await tester.tap(find.byKey(const Key('outside')));
-      await tester.pump();
+        await tester.tap(find.byKey(const Key('outside')));
+        await tester.pump();
 
-      expect(node.hasFocus, isFalse);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+        expect(node.hasFocus, isFalse);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
   }
 }

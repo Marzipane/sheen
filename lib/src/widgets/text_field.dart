@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 // Flutter 3.47 deprecates this import for package:material_ui; sheen still supports 3.41, which has no material_ui.
 // ignore: deprecated_member_use
-import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

@@ -1,3 +1,12 @@
+## 0.6.28
+
+Test formatting and one analyzer note; no API change.
+
+- `SheenTextField`'s file keeps its note that silences the Material import's deprecation on the import it is for. In
+  0.6.27 a new import came between them, so the newest Flutter reported the deprecation and pub.dev scored the
+  package 150 of 160.
+- One test file is formatted as the lowest supported Flutter (3.41.5) formats it.
+
 ## 0.6.27
 
 Changed lists one default: a text field lets go of its keyboard on a tap outside it. Fixed lists one finding: a tap
