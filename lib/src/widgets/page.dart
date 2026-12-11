@@ -874,27 +874,14 @@ class SheenSectionLabel extends StatelessWidget {
     );
     // the label keeps its words whole: while its longest word fits beside the link, they share the line; at the largest
     // text sizes, where it would not, the link goes under the label, at the end
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    double width(String text, TextStyle style, {bool longestWord = false}) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
-        textDirection: direction,
-        textScaler: scaler,
-      )..layout();
-      final width = longestWord ? painter.minIntrinsicWidth : painter.maxIntrinsicWidth;
-      painter.dispose();
-      return width;
-    }
-
-    final linkWidth = SheenSpace.m + width(action, style.copyWith(fontWeight: SheenWeight.regular));
+    final linkWidth = SheenSpace.m + textWidths(context, action, style.copyWith(fontWeight: SheenWeight.regular)).line;
     return BesideOrUnder(
       start: Padding(padding: EdgeInsetsDirectional.fromSTEB(4, top, 0, 8), child: label),
       // The link's tap area takes in the space above and below the label, so it reaches SheenSpace.hit without moving
       // the line; a smaller [top] leaves the line a little lower instead. Under the label, its tap area starts where
       // the label's ends.
       end: link(EdgeInsetsDirectional.fromSTEB(SheenSpace.m, top, 0, 8)),
-      needs: 4 + width(text.toUpperCase(), labelStyle, longestWord: true) + linkWidth,
+      needs: 4 + textWidths(context, text.toUpperCase(), labelStyle).longestWord + linkWidth,
       rest: BesideRest.start,
       gap: 0,
       stackGap: -8,

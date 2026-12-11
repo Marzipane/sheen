@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:sheen/sheen.dart';
 
 /// Which of the two parts of a [BesideOrUnder] takes the room the other leaves on their shared line.
 enum BesideRest {
@@ -262,4 +263,18 @@ class RenderBesideOrUnder extends RenderBox with SlottedContainerRenderObjectMix
     }
     return false;
   }
+}
+
+/// How wide [text] sets in [style] at the context's text scale: on one line, and its longest word, the least it takes
+/// without breaking inside a word. The widths a [BesideOrUnder]'s [BesideOrUnder.needs] is made of.
+({double line, double longestWord}) textWidths(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+    // text with no letters (an amount) takes the page's direction, as its Text does
+    textDirection: sheenTextDirectionOf(text) ?? Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final widths = (line: painter.maxIntrinsicWidth, longestWord: painter.minIntrinsicWidth);
+  painter.dispose();
+  return widths;
 }
