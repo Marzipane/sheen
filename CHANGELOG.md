@@ -1,3 +1,21 @@
+## 0.6.26
+
+The largest text sizes (iOS goes to about 3.1 times the default) no longer break words inside: rows and labels make
+room by putting a part on a line of its own, and chips grow with their labels. At the default size and smaller nothing
+moves, and every new option defaults to the look a widget had before.
+
+- `SheenKeyValueCard`: a row whose value can't keep its longest word beside its label puts the value under the label,
+  at the far side, in every look. Before, the label kept its line and the value broke letter by letter ("AE / D / 19 /
+  5.0 / 0"). A row that fits keeps its value beside its label, wrapping between words, as before.
+- `SheenChip`: a labelled chip grows with its label, keeping the room above and below it, so a label at a larger text
+  size no longer clips at the capsule's top and foot. A chip with a glyph alone keeps its size.
+- `SheenListRow.trailingWrap` (`SheenTrailingWrap`): `wrap` keeps a trailing widget, such as a switch, at the row's end
+  while the text keeps 5.5 times the row's text size beside it, as a `SheenTileRow` does, and moves it under the text,
+  at the end, otherwise. `inline` stays the default. It applies to a row with a trailing widget and no value whose
+  ends centre on the row.
+- `SheenSectionLabel`: a label with an action keeps both on one line while the label's longest word fits beside the
+  action; otherwise the action goes under the label, at the end. Before, the label broke inside its words ("TOD / AY").
+
 ## 0.6.25
 
 Every new option below defaults to the look a widget had before. Two parts come for a list of choices: a choice you

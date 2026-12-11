@@ -166,7 +166,7 @@ Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, chi
 /// its text, such as a [SheenStatusScreen]'s details.
 const TextAlign _textAlign = TextAlign.start;
 
-/// What a [SheenTileRow] does with its [SheenTileRow.trailing] widget when the row runs short of room.
+/// What a [SheenTileRow] or a [SheenListRow] does with its trailing widget when the row runs short of room.
 ///
 /// {@category Content}
 enum SheenTrailingWrap {

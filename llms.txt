@@ -242,7 +242,7 @@ Cards, grouped lists with tinted glyph tiles, accordions, key-value cards, a car
 - [SheenStat](https://pub.dev/documentation/sheen/latest/sheen/SheenStat-class.html): One figure of a SheenStatRow: a value over its label.
 - [SheenStatRow](https://pub.dev/documentation/sheen/latest/sheen/SheenStatRow-class.html): Figures side by side on tiles of equal width, such as the totals at the top of a summary.
 - [SheenTileRow](https://pub.dev/documentation/sheen/latest/sheen/SheenTileRow-class.html): The head of a card that names one thing, such as a booking: a glyph tile at the start, as a SheenListRow has, or a leading widget in its place, then a caption, the title and a subtitle line, and an optional trailing widget, such as a SheenStatusPill. All of it centres on the row. A card often holds a SheenButtonRow under it. With trailingWrap SheenTrailingWrap.wrap the trailing widget moves under the row when the text runs short of room.
-- [SheenTrailingWrap](https://pub.dev/documentation/sheen/latest/sheen/SheenTrailingWrap.html): What a SheenTileRow does with its SheenTileRow.trailing widget when the row runs short of room.
+- [SheenTrailingWrap](https://pub.dev/documentation/sheen/latest/sheen/SheenTrailingWrap.html): What a SheenTileRow or a SheenListRow does with its trailing widget when the row runs short of room.
 
 ## Layout
 
