@@ -15,6 +15,10 @@ moves, and every new option defaults to the look a widget had before.
   ends centre on the row.
 - `SheenSectionLabel`: a label with an action keeps both on one line while the label's longest word fits beside the
   action; otherwise the action goes under the label, at the end. Before, the label broke inside its words ("TOD / AY").
+- `SheenDayCalendar`: a day's figure keeps to one line and shrinks to fit its cell. Before, at the largest size a
+  two-digit day broke into two lines and its cell showed one digit.
+- `SheenEmptyState`: the action's 280-point width grows with the text size, up to the page's width, so a label that
+  takes two lines at a larger size no longer ends in an ellipsis.
 
 ## 0.6.25
 
