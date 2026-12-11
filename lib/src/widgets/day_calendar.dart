@@ -127,14 +127,20 @@ class SheenDayCalendar extends StatelessWidget {
               ),
               child: CustomPaint(
                 painter: marked ? _MarkPainter(t.colors.accent) : null,
+                // at a large text size a figure shrinks to fit its cell rather than break across lines or overflow it
                 child: Center(
-                  child: Text(
-                    '${day.day}',
-                    style: isOn
-                        ? dayStyle.copyWith(color: t.colors.background, fontWeight: SheenWeight.bold)
-                        : off
-                        ? dayStyle.copyWith(color: t.colors.textTertiary)
-                        : dayStyle,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${day.day}',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: isOn
+                          ? dayStyle.copyWith(color: t.colors.background, fontWeight: SheenWeight.bold)
+                          : off
+                          ? dayStyle.copyWith(color: t.colors.textTertiary)
+                          : dayStyle,
+                    ),
                   ),
                 ),
               ),
