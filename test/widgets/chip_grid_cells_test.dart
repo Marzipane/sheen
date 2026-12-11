@@ -37,11 +37,11 @@ void main() {
       });
 
       testWidgets('the capsule keeps no room at its sides: a long label spans it edge to edge', (t) async {
-        // 200 across, three gaps of 8: cells of 44, narrower than the label
-        await t.pumpWidget(host(_row(SheenChipLayout.grid, ['09:00–09:30', '10:00'], width: 200, size: size)));
+        // 120 across, narrower than the label: the grid drops to one cell a row, and the label still fills the capsule
+        await t.pumpWidget(host(_row(SheenChipLayout.grid, ['09:00–09:30', '10:00'], width: 120, size: size)));
         final face = _faceOf(t, '09:00–09:30');
         final label = t.getRect(find.text('09:00–09:30'));
-        expect(face.width, (200 - 3 * 8) / 4);
+        expect(face.width, 120);
         expect(label.left, face.left);
         expect(label.right, face.right);
       });
@@ -49,7 +49,7 @@ void main() {
       testWidgets('right to left, the long label spans the capsule as well', (t) async {
         await t.pumpWidget(
           host(
-            _row(SheenChipLayout.grid, ['09:00–09:30', '10:00'], width: 200, size: size),
+            _row(SheenChipLayout.grid, ['09:00–09:30', '10:00'], width: 120, size: size),
             direction: TextDirection.rtl,
           ),
         );
