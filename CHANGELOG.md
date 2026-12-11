@@ -1,6 +1,7 @@
 ## 0.6.27
 
-Changed lists one default: a text field lets go of its keyboard on a tap outside it.
+Changed lists one default: a text field lets go of its keyboard on a tap outside it. Fixed lists one finding: a tap
+in the above look's box missed the field.
 
 ### Changed
 
@@ -8,6 +9,13 @@ Changed lists one default: a text field lets go of its keyboard on a tap outside
   Flutter keeps the keyboard up when a finger taps outside a field on a phone, and a number pad or a notes keyboard
   has no key that closes it, so before this a person had no way to put it away on iOS. A tap on another field moves
   the focus there as before.
+
+### Fixed
+
+- A tap anywhere in a `SheenTextField`'s box focuses it in the above look too, as it already did in the inset look.
+  The box is 50 points tall and its value line sits in its middle, so a tap on the strip above or below the value, or
+  on a `leading` prefix such as a calling code, did nothing.
+
 ## 0.6.26
 
 The largest text sizes (iOS goes to about 3.1 times the default) no longer break words inside: rows and labels make
