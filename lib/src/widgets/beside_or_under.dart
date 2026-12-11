@@ -5,6 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 /// Which of the two parts of a [BesideOrUnder] takes the room the other leaves on their shared line.
+///
+/// Not exported: sheen's own widgets lay out with it.
+///
+/// {@category Layout}
 enum BesideRest {
   /// The start part takes the room the end part leaves.
   start,
@@ -14,7 +18,7 @@ enum BesideRest {
 }
 
 /// The two slots of a [BesideOrUnder].
-enum BesideOrUnderPart {
+enum _Part {
   /// The part at the start, or on top.
   start,
 
@@ -28,7 +32,9 @@ enum BesideOrUnderPart {
 ///
 /// A [LayoutBuilder] can't answer intrinsic sizes, so an [IntrinsicHeight] or [IntrinsicWidth] around one fails; this
 /// answers them. Not exported: [SheenKeyValueCard] and [SheenSectionLabel] lay out with it.
-class BesideOrUnder extends SlottedMultiChildRenderObjectWidget<BesideOrUnderPart, RenderBox> {
+///
+/// {@category Layout}
+class BesideOrUnder extends StatelessWidget {
   /// Lays out [start] and [end] side by side or one under the other.
   const BesideOrUnder({
     super.key,
@@ -64,38 +70,48 @@ class BesideOrUnder extends SlottedMultiChildRenderObjectWidget<BesideOrUnderPar
   final TextBaseline? baseline;
 
   @override
-  Iterable<BesideOrUnderPart> get slots => BesideOrUnderPart.values;
+  Widget build(BuildContext context) => _Slots(this);
+}
+
+/// A [BesideOrUnder]'s two parts in the slots its render object lays out.
+class _Slots extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
+  const _Slots(this.layout);
+
+  final BesideOrUnder layout;
 
   @override
-  Widget childForSlot(BesideOrUnderPart slot) => switch (slot) {
-    BesideOrUnderPart.start => start,
-    BesideOrUnderPart.end => end,
+  Iterable<_Part> get slots => _Part.values;
+
+  @override
+  Widget childForSlot(_Part slot) => switch (slot) {
+    _Part.start => layout.start,
+    _Part.end => layout.end,
   };
 
   @override
-  RenderBesideOrUnder createRenderObject(BuildContext context) => RenderBesideOrUnder()
-    ..needs = needs
-    ..rest = rest
-    ..gap = gap
-    ..stackGap = stackGap
-    ..baseline = baseline
+  _RenderBesideOrUnder createRenderObject(BuildContext context) => _RenderBesideOrUnder()
+    ..needs = layout.needs
+    ..rest = layout.rest
+    ..gap = layout.gap
+    ..stackGap = layout.stackGap
+    ..baseline = layout.baseline
     ..textDirection = Directionality.of(context);
 
   @override
-  void updateRenderObject(BuildContext context, RenderBesideOrUnder renderObject) => renderObject
-    ..needs = needs
-    ..rest = rest
-    ..gap = gap
-    ..stackGap = stackGap
-    ..baseline = baseline
+  void updateRenderObject(BuildContext context, _RenderBesideOrUnder renderObject) => renderObject
+    ..needs = layout.needs
+    ..rest = layout.rest
+    ..gap = layout.gap
+    ..stackGap = layout.stackGap
+    ..baseline = layout.baseline
     ..textDirection = Directionality.of(context);
 }
 
-/// Where a [RenderBesideOrUnder] puts its parts.
+/// Where a [_RenderBesideOrUnder] puts its parts.
 typedef _Placement = ({Size size, Offset start, Offset end, BoxConstraints startConstraints});
 
 /// Lays out a [BesideOrUnder].
-class RenderBesideOrUnder extends RenderBox with SlottedContainerRenderObjectMixin<BesideOrUnderPart, RenderBox> {
+class _RenderBesideOrUnder extends RenderBox with SlottedContainerRenderObjectMixin<_Part, RenderBox> {
   double _needs = 0;
   set needs(double value) {
     if (value == _needs) return;
@@ -138,8 +154,8 @@ class RenderBesideOrUnder extends RenderBox with SlottedContainerRenderObjectMix
     markNeedsLayout();
   }
 
-  RenderBox get _start => childForSlot(BesideOrUnderPart.start)!;
-  RenderBox get _end => childForSlot(BesideOrUnderPart.end)!;
+  RenderBox get _start => childForSlot(_Part.start)!;
+  RenderBox get _end => childForSlot(_Part.end)!;
 
   bool _beside(double width) => width >= _needs;
 
