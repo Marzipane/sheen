@@ -189,10 +189,15 @@ class SheenChip extends StatelessWidget {
     final t = context.sheen;
     final fg = selected ? t.colors.background : t.colors.text;
     final cell = SheenChipCellScope.of(context);
-    final (height, side, labelSize) = switch (size) {
+    final (base, side, labelSize) = switch (size) {
       SheenChipSize.regular => (_chipHeight, _chipSide, _chipLabel),
       SheenChipSize.small => (_chipHeightSmall, _chipSideSmall, _chipLabelSmall),
     };
+    // a labelled capsule grows with its label at larger text sizes, keeping the room above and below it, so the
+    // words never clip; a glyph-only chip keeps its size, as its glyph does
+    final height = _glyphOnly
+        ? base
+        : base + math.max(0.0, MediaQuery.textScalerOf(context).scale(labelSize) - labelSize);
     // a grid cell sets its content edge to edge, with no room at the sides, and its figures of one width, so a column
     // of times lines up
     final content = _glyphOnly
