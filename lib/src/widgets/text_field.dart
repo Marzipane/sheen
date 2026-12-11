@@ -300,6 +300,9 @@ class _SheenTextFieldState extends State<SheenTextField> {
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
                 onTap: widget.onTap,
+                // Flutter lets a phone's finger tap outside keep the keyboard; a number pad and a notes keyboard have no key
+                // that closes them, so the tap outside does.
+                onTapOutside: (_) => _focus.unfocus(),
                 readOnly: widget.readOnly,
                 obscureText: widget.obscureText,
                 minLines: widget.minLines,

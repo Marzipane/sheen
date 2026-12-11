@@ -1,3 +1,14 @@
+## 0.6.27
+
+Changed lists one default: a text field lets go of its keyboard on a tap outside it.
+
+### Changed
+
+- `SheenTextField` (and `SheenPasswordField`, which is one) loses focus on a tap outside it, so its keyboard closes.
+  Flutter keeps the keyboard up when a finger taps outside a field on a phone, and a number pad or a notes keyboard
+  has no key that closes it, so before this a person had no way to put it away on iOS. A tap on another field moves
+  the focus there as before.
+
 ## 0.6.25
 
 Every new option below defaults to the look a widget had before. Two parts come for a list of choices: a choice you
