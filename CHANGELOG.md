@@ -1,3 +1,13 @@
+## 0.6.30
+
+The chip grid holds at the largest text sizes. Where every chip already fit its cell, nothing moves.
+
+### Fixed
+
+- `SheenChipRow` with `SheenChipLayout.grid`: the grid never takes more cells across than its widest chip fits, down to
+  one a row, so every label shows in full. Before, at the largest text sizes, times were cut in their cells ("10:…").
+  The grid is now one render object, so it still answers a parent that asks its intrinsic size.
+
 ## 0.6.29
 
 Two more layouts hold at the largest text sizes. At the default size and smaller nothing moves.
