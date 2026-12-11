@@ -7,8 +7,10 @@ in the above look's box missed the field.
 
 - `SheenTextField` (and `SheenPasswordField`, which is one) loses focus on a tap outside it, so its keyboard closes.
   Flutter keeps the keyboard up when a finger taps outside a field on a phone, and a number pad or a notes keyboard
-  has no key that closes it, so before this a person had no way to put it away on iOS. A tap on another field moves
-  the focus there as before.
+  has no key that closes it, so before this a person had no way to put it away on iOS. Only a tap counts: a drag that
+  scrolls the form keeps the keyboard up. The whole box is the field: a tap on its margin, on a `leading` prefix such
+  as a calling code, or on a trailing button such as the password's eye keeps the focus and the keyboard. A tap on
+  another field moves the focus there as before.
 
 ### Fixed
 

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 // Flutter 3.47 deprecates this import for package:material_ui; sheen still supports 3.41, which has no material_ui.
 // ignore: deprecated_member_use
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -198,6 +199,14 @@ const double _insetRing = 1, _insetErrorRing = 2;
 class _SheenTextFieldState extends State<SheenTextField> {
   late FocusNode _focus = widget.focusNode ?? FocusNode();
 
+  /// Where each pointer outside the field went down, until it lifts.
+  final Map<int, Offset> _downsOutside = {};
+
+  void _upOutside(PointerUpEvent up) {
+    final down = _downsOutside.remove(up.pointer);
+    if (down != null && (up.position - down).distance <= kTouchSlop) _focus.unfocus();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -301,8 +310,10 @@ class _SheenTextFieldState extends State<SheenTextField> {
                 onSubmitted: widget.onSubmitted,
                 onTap: widget.onTap,
                 // Flutter lets a phone's finger tap outside keep the keyboard; a number pad and a notes keyboard have no key
-                // that closes them, so the tap outside does.
-                onTapOutside: (_) => _focus.unfocus(),
+                // that closes them, so a tap outside does. Only a tap: the finger lifting near where it went down, so a
+                // drag that scrolls the form keeps the keyboard up.
+                onTapOutside: (down) => _downsOutside[down.pointer] = down.position,
+                onTapUpOutside: _upOutside,
                 readOnly: widget.readOnly,
                 obscureText: widget.obscureText,
                 minLines: widget.minLines,
@@ -328,10 +339,10 @@ class _SheenTextFieldState extends State<SheenTextField> {
         ),
       ),
     );
-    final Widget box;
+    final Widget shape;
     if (inset) {
       // the label sits in the box, so a tap on it, as on the value, is a tap on the field
-      box = GestureDetector(
+      shape = GestureDetector(
         behavior: HitTestBehavior.translucent,
         excludeFromSemantics: true,
         onTap: widget.enabled ? _tapBox : null,
@@ -369,7 +380,7 @@ class _SheenTextFieldState extends State<SheenTextField> {
           : BorderSide.none;
       // the box is taller than its value line, so a tap above or below the value, or on a leading prefix, is a tap on
       // the field, as in the inset box
-      box = GestureDetector(
+      shape = GestureDetector(
         behavior: HitTestBehavior.translucent,
         excludeFromSemantics: true,
         onTap: widget.enabled ? _tapBox : null,
@@ -393,6 +404,9 @@ class _SheenTextFieldState extends State<SheenTextField> {
         ),
       );
     }
+    // the whole box, its prefix and its trailing button (a password's eye) included, counts as the field: a tap on any
+    // of it keeps the keyboard, where outside it closes it
+    final box = TextFieldTapRegion(child: shape);
     // inside a SheenSkeletonScope the above look's box is a block of its size, and the label above it and the error
     // are blocks as wide as the field; an inset box stays drawn with its lines in it. The field then takes no focus,
     // no taps and says nothing
