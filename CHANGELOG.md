@@ -1,6 +1,7 @@
 ## 0.6.34
 
-Buttons keep their whole label when the reader enlarges their text. At the usual text size nothing changes.
+Buttons, list rows and their values keep their words whole and uncut when the reader enlarges their text. At the
+usual text size they lay out as in 0.6.33.
 
 ### Fixed
 
@@ -9,18 +10,20 @@ Buttons keep their whole label when the reader enlarges their text. At the usual
   button grows into a rounded box around it. It no longer ends in an ellipsis at large text sizes ("Notify me …",
   "Use anoth…" before). This holds for `SheenLabelLines.one` and `.two` alike; at the usual size they keep their one
   line and two lines, and their ellipsis.
-- `SheenListRow` with its trailing widget inline (the default): when the title's longest word would not fit beside the
-  glyph tile or leading widget, the tile goes above the text, at the start, and the text takes the row's whole width,
-  the rule `SheenTrailingWrap.wrap` rows follow since 0.6.33 ("Notificati / ons" and "Addresse / s" on an account
-  page before). A word wider than the whole row still breaks, at the reader's text size.
+- `SheenListRow` with its trailing widget inline (the default): once the text is scaled above 1.0, when the line
+  beside the glyph tile or leading widget can't hold the longest word of the title or subtitle together with the
+  value, trailing widget or chevron that end it, the tile goes above the text, at the start, and the text takes the
+  row's whole width ("Notificati / ons" and "Addresse / s" on an account page before). A word wider than the whole
+  row still breaks, at the reader's text size. At the usual size the tile stays beside, however narrow the row.
 - `SheenListRow.value`: once the text is scaled above 1.0, a value wider than its share of the row goes under the
   title at the text's width and wraps between words, so it is never cut ("Engli…" before). At the usual size it keeps
   its 45 % share and its one line, as before.
 
 ### Added
 
-- `SheenLeadBeside`: a lead, such as an avatar, beside its text, or above it when the text's longest word would not
-  fit beside it. The same measured rule the list rows follow, for layouts of an app's own, such as a profile card.
+- `SheenLeadBeside`: a lead, such as an avatar, beside its child, or above it when the child's least width (for a
+  text, its longest word) would not fit beside it; its baseline is the child's. The same measured rule the list rows
+  follow, for layouts of an app's own, such as a profile card.
 
 ## 0.6.33
 

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Whether a lead [lead] points wide goes above text whose longest word is [longestWord] points wide, in a [width]
+/// Whether a lead [lead] points wide goes above a part whose least width is [longestWord] points, in a [width]
 /// with [gap] between the two side by side: when that word would not fit beside it. One rule for
 /// [SheenLeadBeside] and the rows that lay out a leading glyph with their own render objects.
 ///
@@ -14,13 +14,15 @@ bool leadGoesAbove({required double width, required double lead, required double
     lead > 0 && longestWord > width - lead - gap;
 
 /// A [lead], such as an avatar or a glyph, beside its [child], usually text, [gap] apart and centred on one another;
-/// or, when the child's longest word would not fit beside the lead, the lead above at the start and the child under
+/// or, when the child's least width would not fit beside the lead, the lead above at the start and the child under
 /// it, [gap] lower, across the whole width. So at a large text size a name or a word keeps whole instead of breaking
 /// inside a narrow column. A word wider than the whole width still breaks, at the reader's text size: an email
 /// address, which has no break between words, may break inside.
 ///
-/// It decides from the child's measured longest word, not from a text size, and it answers intrinsic sizes, so it
-/// lays out inside an [IntrinsicHeight]. It takes the width it is given.
+/// The child's least width is its minimum intrinsic width: for a text, its longest word; for a row of parts, that word
+/// together with the parts that keep their size. It decides from that measure, not from a text size. It answers
+/// intrinsic sizes, so it lays out inside an [IntrinsicHeight], and its baseline is the child's, under the lead when
+/// that sits above. It takes the width it is given.
 ///
 /// {@category Layout}
 class SheenLeadBeside extends StatelessWidget {
@@ -76,7 +78,7 @@ enum _Part {
 }
 
 /// Where a [_RenderLeadBeside] puts its parts.
-typedef _Placement = ({Size size, Offset lead, Offset child});
+typedef _Placement = ({Size size, Offset lead, Offset child, BoxConstraints childConstraints});
 
 /// Lays out a [SheenLeadBeside].
 class _RenderLeadBeside extends RenderBox with SlottedContainerRenderObjectMixin<_Part, RenderBox> {
@@ -110,27 +112,45 @@ class _RenderLeadBeside extends RenderBox with SlottedContainerRenderObjectMixin
       longestWord: _child.getMinIntrinsicWidth(double.infinity),
     );
     if (above) {
-      final child = layoutChild(_child, BoxConstraints(maxWidth: width));
+      final childConstraints = BoxConstraints(maxWidth: width);
+      final child = layoutChild(_child, childConstraints);
       final top = lead.height + _gap;
       return (
         size: constraints.constrain(Size(width, top + child.height)),
         lead: Offset(x(0, lead.width), 0),
         child: Offset(x(0, child.width), top),
+        childConstraints: childConstraints,
       );
     }
     final start = lead.width + _gap;
-    final child = layoutChild(_child, BoxConstraints(maxWidth: math.max(0, width - start)));
+    final childConstraints = BoxConstraints(maxWidth: math.max(0, width - start));
+    final child = layoutChild(_child, childConstraints);
     // centred in the height the parent asks for, as a row's least height, when that is more than theirs
     final size = constraints.constrain(Size(width, math.max(lead.height, child.height)));
     return (
       size: size,
       lead: Offset(x(0, lead.width), (size.height - lead.height) / 2),
       child: Offset(x(start, child.width), (size.height - child.height) / 2),
+      childConstraints: childConstraints,
     );
   }
 
   @override
   Size computeDryLayout(BoxConstraints constraints) => _place(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  /// The child's: a row of them lines up on the child's text, under the lead when that sits above.
+  @override
+  double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline) {
+    final placement = _place(constraints, ChildLayoutHelper.dryLayoutChild);
+    final distance = _child.getDryBaseline(placement.childConstraints, baseline);
+    return distance == null ? null : distance + placement.child.dy;
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final distance = _child.getDistanceToActualBaseline(baseline);
+    return distance == null ? null : distance + (_child.parentData! as BoxParentData).offset.dy;
+  }
 
   @override
   void performLayout() {

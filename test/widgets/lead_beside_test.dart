@@ -82,6 +82,32 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  for (final words in ['Mona Test', 'Abcdefghijklmnopqr and']) {
+    testWidgets('it gives its child\'s baseline, so a Row on the baseline lines its text up ("$words")', (t) async {
+      await t.pumpWidget(
+        host(
+          Align(
+            alignment: Alignment.topLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                const Text('Big', key: ValueKey('big'), style: TextStyle(fontSize: 40)),
+                _beside(words),
+              ],
+            ),
+          ),
+        ),
+      );
+      double baselineOf(String key) {
+        final box = t.renderObject<RenderBox>(find.byKey(ValueKey(key)));
+        return box.localToGlobal(Offset.zero).dy + box.getDryBaseline(box.constraints, TextBaseline.alphabetic)!;
+      }
+
+      expect(baselineOf('text'), moreOrLessEquals(baselineOf('big')));
+    });
+  }
+
   group('the phone\'s fonts at its largest text size', () {
     setUpAll(loadPhoneFonts);
 

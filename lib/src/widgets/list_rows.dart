@@ -173,14 +173,19 @@ const TextAlign _textAlign = TextAlign.start;
 /// {@category Content}
 enum SheenTrailingWrap {
   /// The widget stays at the end of the row, and the text narrows to make room.
+  ///
+  /// At the usual text size the leading widget stays beside the text however narrow the row. Once the reader enlarges
+  /// their text, the leading widget goes on a line of its own above the text, at the start, when the line beside it
+  /// can't hold the longest word of the title or subtitle together with what ends the first line: the value, unless
+  /// it has gone under the title, and the trailing widget or chevron, with their gaps.
   inline,
 
   /// The widget stays at the end of the row while the text keeps 5.5 times the row's text size beside it (93.5 points
   /// at the default 17, about nine letters) and room for its longest word, so no word breaks inside. Narrower, as at
   /// the largest text sizes or on a narrow phone, it moves to a
   /// line of its own under the row, at the end and 6 below, and the text takes the room up to the row's end. The
-  /// leading widget and the text stay centred on the first line. When the text's longest word would not fit beside
-  /// the leading widget at all, the leading widget goes on a line of its own above the text, at the start, and the
+  /// leading widget and the text stay centred on the first line. When the longest word of the title or subtitle would
+  /// not fit beside the leading widget at all, the leading widget goes on a line of its own above the text, at the start, and the
   /// text takes the row's whole width; a word wider than that still breaks, at the reader's text size.
   wrap,
 }
@@ -805,9 +810,9 @@ class SheenListRow extends StatelessWidget {
         );
         // Once the reader enlarges their text, a value wider than its share goes under the title at the text's width,
         // wrapping between words, so it is never cut; at the usual size it keeps its share and its one line.
+        final enlarged = MediaQuery.textScalerOf(context).scale(1) > 1;
         final valueUnder = switch (value) {
-          final shown? =>
-            MediaQuery.textScalerOf(context).scale(1) > 1 && textWidths(context, shown, valueStyle).line > valueMax,
+          final shown? => enlarged && textWidths(context, shown, valueStyle).line > valueMax,
           null => false,
         };
         final wholeValue = valueBlock(
@@ -875,22 +880,15 @@ class SheenListRow extends StatelessWidget {
               textDirection: Directionality.of(context),
             ),
             _ => () {
-              final rest = Row(
-                children: [
-                  Expanded(child: text),
-                  if (firstLine) ...[
-                    // on a first-line row the chevron follows the value or trailing widget, centred on the row
-                    if (chevroned) ...chevronSlot,
-                  ] else ...[
-                    if (value != null && !valueUnder) ...[SizedBox(width: gap), cappedValue],
-                    if (trailing != null) ...[
-                      SizedBox(width: gap),
-                      quiet(trailing!),
-                    ] else if (chevroned)
-                      ...chevronSlot,
-                  ],
+              final ends = [
+                if (firstLine) ...[
+                  // on a first-line row the chevron follows the value or trailing widget, centred on the row
+                  if (chevroned) ...chevronSlot,
+                ] else ...[
+                  if (value != null && !valueUnder) ...[SizedBox(width: gap), cappedValue],
+                  if (trailing != null) ...[SizedBox(width: gap), quiet(trailing!)] else if (chevroned) ...chevronSlot,
                 ],
-              );
+              ];
               final lead = switch ((icon, leading)) {
                 (final name?, _) => quiet(
                   _glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape),
@@ -898,8 +896,28 @@ class SheenListRow extends StatelessWidget {
                 (_, final lead?) => _leadingSlot(lead),
                 _ => null,
               };
-              // the leading widget goes above when the rest of the row would break a word beside it
-              return lead == null ? rest : SheenLeadBeside(lead: lead, gap: gap, child: rest);
+              // At the usual text size the leading widget stays beside the text, however narrow the row. Once the reader
+              // enlarges their text it goes above when the text and the row's ends would break a word beside it.
+              if (lead == null || !enlarged) {
+                return Row(
+                  children: [
+                    ?lead,
+                    if (lead != null) SizedBox(width: gap),
+                    Expanded(child: text),
+                    ...ends,
+                  ],
+                );
+              }
+              return SheenLeadBeside(
+                lead: lead,
+                gap: gap,
+                child: Row(
+                  children: [
+                    Expanded(child: text),
+                    ...ends,
+                  ],
+                ),
+              );
             }(),
           },
         );
