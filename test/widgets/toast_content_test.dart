@@ -10,6 +10,8 @@ const _message = 'Card declined. Try another card or ask the office.';
 
 const _first = ValueKey('first');
 
+const _second = ValueKey('second');
+
 /// Shows the decline toast under the bar, as a card with a ring and Retry, keeping the page's content as [content]
 /// says.
 void decline(
@@ -28,32 +30,67 @@ void decline(
   content: content,
 );
 
-/// A page with a bar title and a first block the toast is about; its trailing button calls [onShow]. [centered] and
-/// [onRefresh] give the page's other two scroll views.
+/// A page with a bar title and a first block, keyed [block], the toast is about; its trailing button calls [onShow].
+/// [centered] and [onRefresh] give the page's other two scroll views. [onBuild] hears each build of the widget that
+/// shows the toast.
 Widget page(
   void Function(BuildContext c) onShow, {
   String label = 'Show',
+  Key block = _first,
   Widget? centered,
   Future<void> Function()? onRefresh,
+  VoidCallback? onBuild,
 }) => Builder(
-  builder: (c) => SheenPage(
-    barTitle: 'Course',
-    barDetail: 'Online',
-    barTitleFit: SheenBarTitleFit.fillToEnd,
-    onBack: () {},
-    trailing: SheenIconButton(icon: SheenIcons.chat, semanticLabel: label, onTap: () => onShow(c)),
-    centered: centered,
-    onRefresh: onRefresh,
-    children: const [
-      SizedBox(
-        key: _first,
-        height: 88,
-        child: Text('Your 2 free trainings are used. This one costs the course price.'),
-      ),
-      SizedBox(height: 300, child: Text('Cost')),
-    ],
-  ),
+  builder: (c) {
+    onBuild?.call();
+    return SheenPage(
+      barTitle: 'Course',
+      barDetail: 'Online',
+      barTitleFit: SheenBarTitleFit.fillToEnd,
+      onBack: () {},
+      trailing: SheenIconButton(icon: SheenIcons.chat, semanticLabel: label, onTap: () => onShow(c)),
+      centered: centered,
+      onRefresh: onRefresh,
+      children: [
+        SizedBox(
+          key: block,
+          height: 88,
+          child: const Text('Your 2 free trainings are used. This one costs the course price.'),
+        ),
+        const SizedBox(height: 300, child: Text('Cost')),
+      ],
+    );
+  },
 );
+
+/// A page of 40 rows after its first block, scrolled by [controller], and a text field with [focus] above them.
+Widget rows(ScrollController controller, FocusNode focus) => SheenPage(
+  barTitle: 'Course',
+  barDetail: 'Online',
+  barTitleFit: SheenBarTitleFit.fillToEnd,
+  onBack: () {},
+  controller: controller,
+  children: [
+    const SizedBox(key: _first, height: 88, child: Text('Your 2 free trainings are used.')),
+    SheenTextField(key: _second, label: 'Note', focusNode: focus),
+    for (var i = 0; i < 40; i++) SizedBox(key: ValueKey('row $i'), height: 60, child: Text('Row $i')),
+  ],
+);
+
+/// Where the rows of [rows] that show on the screen are.
+Map<int, Rect> rowsShown(WidgetTester t) => {
+  for (var i = 0; i < 40; i++)
+    if (find.byKey(ValueKey('row $i')).evaluate().isNotEmpty)
+      if (t.getRect(find.byKey(ValueKey('row $i'))) case final rect when rect.bottom > 0 && rect.top < 844) i: rect,
+};
+
+/// Expects the rows in [before] where they were.
+void stayed(WidgetTester t, Map<int, Rect> before) {
+  expect(before.length, greaterThan(5), reason: 'rows show');
+  for (final MapEntry(key: i, value: rect) in before.entries) {
+    expect(t.getRect(find.byKey(ValueKey('row $i'))).top, moreOrLessEquals(rect.top), reason: 'row $i');
+  }
+}
 
 /// A phone with a 47-point safe area at the top, showing [child].
 Future<void> open(
@@ -263,6 +300,113 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
     expect(first(t), moved);
+    SheenToast.hide();
+  });
+
+  testWidgets('clear on a page scrolled down: what shows stays where it is, and the room waits at the top', (t) async {
+    final controller = ScrollController();
+    final focus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    await open(t, rows(controller, focus));
+    controller.jumpTo(1200);
+    await t.pump();
+    final before = rowsShown(t);
+    decline(t.element(find.byKey(const ValueKey('row 25'))), content: SheenToastContent.clear);
+    await t.pump();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 60));
+    stayed(t, before);
+    await t.pump(SheenMotion.snappySettle);
+    stayed(t, before);
+    // scrolled back up, the content starts 16 under the toast
+    controller.jumpTo(0);
+    await t.pump();
+    expect(first(t).top, moreOrLessEquals(toast(t).bottom + SheenSpace.l));
+    // scrolled down again, the toast closes: what shows stays where it is
+    controller.jumpTo(1500);
+    await t.pump();
+    final shown = rowsShown(t);
+    SheenToast.hide();
+    await t.pump();
+    await t.pump(SheenMotion.snappySettle);
+    stayed(t, shown);
+  });
+
+  testWidgets('clear with a field focused and the keyboard up: the field stays where it is', (t) async {
+    final controller = ScrollController();
+    final focus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    await open(t, rows(controller, focus));
+    focus.requestFocus();
+    await t.pump();
+    t.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await t.pump();
+    await t.pump(SheenMotion.snappySettle);
+    final field = t.getRect(find.byKey(_second));
+    expect(field.bottom, lessThan(844 - 336), reason: 'the field shows over the keyboard');
+    decline(t.element(find.byKey(_first)), content: SheenToastContent.clear);
+    await t.pump();
+    await t.pump();
+    await t.pump(SheenMotion.snappySettle);
+    expect(focus.hasFocus, isTrue);
+    expect(t.getRect(find.byKey(_second)).top, moreOrLessEquals(field.top));
+    SheenToast.hide();
+    await t.pump();
+    await t.pump(SheenMotion.snappySettle);
+    expect(t.getRect(find.byKey(_second)).top, moreOrLessEquals(field.top));
+  });
+
+  testWidgets('clear, shown while its page still slides in: the page measures again once it is in', (t) async {
+    await open(t, page((c) {}));
+    Navigator.of(t.element(find.byKey(_first))).push(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 400),
+        pageBuilder: (_, _, _) => page((c) {}, block: _second),
+        transitionsBuilder: (_, animation, _, child) => SlideTransition(
+          position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(animation),
+          child: child,
+        ),
+      ),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 200));
+    decline(t.element(find.byKey(_second)), content: SheenToastContent.clear);
+    await t.pump();
+    await t.pump();
+    expect(t.getRect(find.byKey(_second)).top, greaterThan(toast(t).bottom), reason: 'the page is still coming in');
+    // the transition ends on the first frame past its 400 milliseconds; the page measures after that frame
+    await t.pump(const Duration(milliseconds: 250));
+    await t.pump();
+    await t.pump(SheenMotion.snappySettle);
+    expect(t.getRect(find.byKey(_second)).top, moreOrLessEquals(toast(t).bottom + SheenSpace.l));
+    SheenToast.hide();
+  });
+
+  testWidgets('a toast, under or clear, has the widget that showed it build no more as pages go over it', (t) async {
+    var builds = 0;
+    var content = SheenToastContent.under;
+    await open(t, page((c) => decline(c, content: content), onBuild: () => builds++));
+    final navigator = Navigator.of(t.element(find.byKey(_first)));
+    Future<void> overAndBack() async {
+      for (var i = 0; i < 3; i++) {
+        navigator.push(PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox.expand()));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 400));
+        navigator.pop();
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    for (final shown in SheenToastContent.values) {
+      content = shown;
+      await tapShow(t);
+      final before = builds;
+      await overAndBack();
+      expect(builds, before, reason: '$shown');
+    }
     SheenToast.hide();
   });
 }

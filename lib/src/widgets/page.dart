@@ -209,12 +209,18 @@ class _SheenPageState extends State<SheenPage> {
   /// The bottom bar's height as last laid out; null before its first layout.
   double? _barHeight;
 
-  /// The bottom edge of a toast shown with [SheenToastContent.clear], in the page's coordinates, and the route it was
-  /// shown from; null while none shows.
-  ({ModalRoute<Object?>? route, double bottom})? _toast;
+  /// The bottom edge of a toast shown from this page's route with [SheenToastContent.clear], in the page's
+  /// coordinates; null while none shows.
+  double? _toast;
 
   /// How far the content moves down, as last built, to keep clear of the toast in [_toast].
   double _toastRoom = 0;
+
+  /// The room kept clear of a toast as last laid out, while it moves too.
+  double _toastRoomShown = 0;
+
+  /// The route the page shows in, as last built; null without one.
+  ModalRoute<Object?>? _route;
 
   ScrollController get _controller => widget.controller ?? (_own ??= ScrollController());
 
@@ -243,6 +249,7 @@ class _SheenPageState extends State<SheenPage> {
 
   @override
   void dispose() {
+    _follow(null);
     ToastReach.shown.removeListener(_toastMoved);
     _controller.removeListener(_onScroll);
     _own?.dispose();
@@ -253,7 +260,7 @@ class _SheenPageState extends State<SheenPage> {
     final c = _controller;
     // the large title starts under the room a refresh holds open, the room kept clear of a toast and the block above
     // it, if any
-    final room = (_refresh.currentState?._room ?? 0) + _toastRoom;
+    final room = (_refresh.currentState?._room ?? 0) + _toastRoomShown;
     final above = (_above.currentContext?.findRenderObject() as RenderBox?)?.size.height ?? 0;
     final collapsed = c.hasClients && c.offset > room + above + _collapseAt;
     if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
@@ -269,12 +276,42 @@ class _SheenPageState extends State<SheenPage> {
     }
     final reach = ToastReach.current;
     final box = context.findRenderObject();
-    final toast = reach == null || box is! RenderBox || !box.hasSize
+    final toast = reach == null || !ToastReach.within(reach.shownFrom, _route) || box is! RenderBox || !box.hasSize
         ? null
-        : (route: reach.route, bottom: reach.bottom - box.localToGlobal(Offset.zero).dy);
-    if (toast == _toast) return;
-    setState(() => _toast = toast);
-    _roomChanged();
+        : reach.bottom - box.localToGlobal(Offset.zero).dy;
+    if (toast != _toast) setState(() => _toast = toast);
+  }
+
+  /// The content laid out with a new room for a toast: the small title follows where the large one is now.
+  void _toastRoomLaidOut(double room) {
+    if (!mounted) return;
+    _toastRoomShown = room;
+    _onScroll();
+  }
+
+  /// Follows [route]'s transitions, in and out: a page that slides or scales measures a toast against where the
+  /// transition has it, so it measures again once a transition ends.
+  void _follow(ModalRoute<Object?>? route) {
+    if (route == _route) return;
+    _route?.animation?.removeStatusListener(_transitionEnded);
+    _route?.secondaryAnimation?.removeStatusListener(_transitionEnded);
+    _route = route;
+    route?.animation?.addStatusListener(_transitionEnded);
+    route?.secondaryAnimation?.addStatusListener(_transitionEnded);
+  }
+
+  // the transition's last frame has yet to lay out: the page measures after it
+  void _transitionEnded(AnimationStatus status) {
+    if (!status.isAnimating) WidgetsBinding.instance.addPostFrameCallback((_) => _toastMoved());
+  }
+
+  /// Whether a text field in this page has focus: the page keeps it where it is when the room for a toast changes.
+  bool _fieldFocused() {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    return focused != null &&
+        focused.mounted &&
+        focused.findAncestorWidgetOfExactType<EditableText>() != null &&
+        focused.findAncestorStateOfType<_SheenPageState>() == this;
   }
 
   // the refresh room opened or closed without a scroll: place the small title again after layout
@@ -320,6 +357,7 @@ class _SheenPageState extends State<SheenPage> {
     final w = widget;
     final title = w.title;
     final route = ModalRoute.of(context);
+    _follow(route);
     final canGoBack = w.onBack != null || (route?.impliesAppBarDismissal ?? false);
     final fills = w.barTitle != null && w.barTitleFit != SheenBarTitleFit.text;
     // the room the bar title keeps at each side for the buttons: a button and the gap beside a capsule that fills the
@@ -331,7 +369,7 @@ class _SheenPageState extends State<SheenPage> {
     final top = pad.top + 64, end = pad.bottom + (w.bottom == null ? 32 : bar + _barClear);
     // a toast shown from this page's route with SheenToastContent.clear: the content starts SheenSpace.l under it
     final toast = _toast;
-    _toastRoom = toast != null && toast.route == route ? math.max(0, toast.bottom + SheenSpace.l - top) : 0;
+    _toastRoom = toast == null ? 0 : math.max(0, toast + SheenSpace.l - top);
     final items = <Widget>[
       if (w.aboveTitle case final above?)
         KeyedSubtree(
@@ -416,12 +454,19 @@ class _SheenPageState extends State<SheenPage> {
         ],
       ),
     };
-    // the content moves clear of a toast as the toast comes in, and back as it goes
+    // the content moves clear of a toast as the toast comes in, and back as it goes; scrolled content and a focused
+    // field stay where they are
     final list = TweenAnimationBuilder<double>(
       tween: Tween(end: _toastRoom),
       duration: SheenMotion.reduced(context) ? Duration.zero : SheenMotion.snappySettle,
       curve: SheenMotion.easeOut,
-      builder: (context, room, _) => scroll(top + room),
+      builder: (context, room, _) => _ToastRoom(
+        room: room,
+        controller: _controller,
+        keep: _fieldFocused,
+        onRoom: _toastRoomLaidOut,
+        child: scroll(top + room),
+      ),
     );
     // the bar, its buttons and the bottom bar stay as they are inside a SheenSkeletonScope; a bar title or detail the
     // page doesn't know yet (empty) is left to the scope, which draws it as a block in the capsule
@@ -797,6 +842,74 @@ class _RenderRefreshSliver extends RenderSliverSingleBoxAdapter {
 
   @override
   double childMainAxisPosition(RenderBox child) => _top - constraints.scrollOffset;
+}
+
+/// Sits over a [SheenPage]'s scroll view, whose content starts [room] lower to keep clear of a toast
+/// ([SheenToastContent.clear]). When [room] changes, scrolled content, and content with a focused field ([keep]), stay
+/// where they are, as [_RenderRefreshSliver] keeps them when its own room opens: the change goes into the scroll offset.
+/// Content at the top, with no field focused, moves with the room. [onRoom] hears the room after a frame that changed
+/// it.
+class _ToastRoom extends SingleChildRenderObjectWidget {
+  const _ToastRoom({
+    required this.room,
+    required this.controller,
+    required this.keep,
+    required this.onRoom,
+    required super.child,
+  });
+
+  final double room;
+  final ScrollController controller;
+  final bool Function() keep;
+  final ValueChanged<double> onRoom;
+
+  @override
+  _RenderToastRoom createRenderObject(BuildContext context) => _RenderToastRoom(room, controller, keep, onRoom);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderToastRoom renderObject) => renderObject
+    ..room = room
+    ..controller = controller
+    ..keep = keep
+    ..onRoom = onRoom;
+}
+
+class _RenderToastRoom extends RenderProxyBox {
+  _RenderToastRoom(this._room, this.controller, this.keep, this.onRoom) : _applied = _room;
+
+  double _room;
+  set room(double value) {
+    if (value == _room) return;
+    _room = value;
+    markNeedsLayout();
+  }
+
+  ScrollController controller;
+  bool Function() keep;
+  ValueChanged<double> onRoom;
+
+  /// The room already taken into the scroll offset.
+  double _applied;
+
+  @override
+  void performLayout() {
+    final change = _room - _applied;
+    if (change != 0) {
+      _applied = _room;
+      if (controller.positions.length == 1) {
+        final position = controller.position;
+        if (position.hasPixels && (position.pixels > 0 || keep())) {
+          // the scroll view lays out after this: what shows stays where it is, and on the way back as far as the room
+          // above the content reaches
+          position.correctBy(change > 0 ? change : -math.min(position.pixels, -change));
+        }
+      }
+      final room = _room;
+      // a layout can't rebuild what it sits in: the page takes the room after this frame
+      WidgetsBinding.instance.addPostFrameCallback((_) => onRoom(room));
+    }
+    super.performLayout();
+  }
 }
 
 /// Tells [onHeight] its child's height after a frame in which the child laid out at a new height: a [SheenPage]'s

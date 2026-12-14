@@ -55,6 +55,10 @@ enum SheenToastContent {
   /// closes. A page whose content starts lower than that already keeps it where it is. The content moves as the toast
   /// comes in, on [SheenMotion.easeOut] over [SheenMotion.snappySettle], or in one step with Reduce Motion. Other
   /// pages, and a screen without a [SheenPage], lie under the toast as with [under].
+  ///
+  /// Only content at the top moves. A page scrolled down, or one with a focused text field, keeps what shows where it
+  /// is, as a pull to refresh does: the room opens above the top, and the page shows it when scrolled back up. A page
+  /// still coming in measures the toast again once its transition ends.
   clear,
 }
 
@@ -141,7 +145,6 @@ abstract final class SheenToast {
     // the page keeps its content where it is until the new toast says where it ends, so it moves once
     _remove();
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
-    final route = ModalRoute.of(context);
     final act = onAction == null
         ? null
         : () {
@@ -164,7 +167,7 @@ abstract final class SheenToast {
           width: width,
           action: action,
           content: content,
-          route: route,
+          shownFrom: context,
         ),
       ),
     );
@@ -257,7 +260,7 @@ class _SheenToastView extends StatefulWidget {
     required this.width,
     required this.action,
     required this.content,
-    required this.route,
+    required this.shownFrom,
   });
 
   /// The overlay entry the toast shows in.
@@ -275,9 +278,10 @@ class _SheenToastView extends StatefulWidget {
   final SheenBannerAction action;
   final SheenToastContent content;
 
-  /// The route of the context the toast was shown from: the page in it keeps its content clear of a
-  /// [SheenToastContent.clear] toast.
-  final ModalRoute<Object?>? route;
+  /// The context the toast was shown from: the page of its route keeps its content clear of a
+  /// [SheenToastContent.clear] toast. The toast keeps it without depending on anything above it, so showing a toast
+  /// rebuilds nothing.
+  final BuildContext shownFrom;
 
   @override
   State<_SheenToastView> createState() => _SheenToastViewState();
@@ -303,7 +307,7 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
     final box = _box.currentContext?.findRenderObject();
     ToastReach.shown.value = switch (widget.content) {
       SheenToastContent.clear when box is RenderBox && box.hasSize => (
-        route: widget.route,
+        shownFrom: widget.shownFrom,
         entry: widget.entry,
         bottom: box.localToGlobal(Offset(0, box.size.height)).dy,
       ),

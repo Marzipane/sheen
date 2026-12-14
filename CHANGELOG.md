@@ -7,9 +7,11 @@ A toast can keep the page's content clear of it. A toast shown as before lies ov
 - `SheenToast.show`'s `content` (`SheenToastContent`). With `clear`, the `SheenPage` the toast was shown from starts
   its content 16 points (`SheenSpace.l`) under the toast's bottom edge while the toast shows, and moves it back when
   the toast closes. The content moves as the toast comes in, on `SheenMotion.easeOut` over
-  `SheenMotion.snappySettle`, or in one step with Reduce Motion. Pages of other routes stay where they are. Use it for a toast about the page's first block, such as a
-  card-declined toast over an alert: with `under`, the default, the toast lies over the block, and a toast shorter
-  than the block cuts a line of it in half.
+  `SheenMotion.snappySettle`, or in one step with Reduce Motion. Only content at the top moves: a page scrolled
+  down, or one with a focused text field, keeps what shows where it is and shows the room once scrolled back up. A
+  page still sliding in measures the toast again when its transition ends. Pages of other routes stay where they
+  are. Use it for a toast about the page's first block, such as a card-declined toast over an alert: with `under`,
+  the default, the toast lies over the block, and a toast shorter than the block cuts a line of it in half.
 
 ## 0.6.29
 
