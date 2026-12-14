@@ -33,7 +33,8 @@ enum SheenRowDensity {
   /// The list row of sheen's web pages: at least 52 high, 16 at the sides and 14 above and below, with 14 between the
   /// tile, the text, the value and the trailing widget or chevron. The title and the value set on the web row's line of
   /// 1.5, so a one-line row is about 54 high and one with a subtitle about 70, as the web row; one with a glyph tile is
-  /// 58.
+  /// 58. At larger text sizes each of their lines keeps the room the 1.5 adds at the usual size, 3.4 points, and no
+  /// more.
   comfortable,
 }
 
@@ -73,9 +74,21 @@ const double _comfortableTop = 14;
 /// The space between a [SheenRowDensity.comfortable] row's parts.
 const double _comfortableGap = 14;
 
-/// The line height of a [SheenRowDensity.comfortable] row's title and value, a multiple of their size: the 1.5 of the
-/// text of sheen's web pages (`.sheen`'s `17px/1.5`), which `.sheen-list-row` keeps.
+/// The line height of a [SheenRowDensity.comfortable] row's title and value at the usual text size, a multiple of
+/// their size: the 1.5 of the text of sheen's web pages (`.sheen`'s `17px/1.5`), which `.sheen-list-row` keeps.
 const double _comfortableLine = 1.5;
+
+/// The line of a [SheenRowDensity.comfortable] row's title and value in [body], at the context's text size: the web
+/// row's [_comfortableLine] at the usual size. As the reader enlarges their text, the room that line adds over
+/// [body]'s own (3.4 points at 17) stays as it is at the usual size, so a long title grows by its words and not by
+/// the space between its lines, and the row keeps the size it had with [body]'s line, plus that room on each line.
+TextStyle _comfortableLineOf(BuildContext context, TextStyle body) {
+  final size = body.fontSize!;
+  final own = body.height ?? _comfortableLine;
+  final room = (_comfortableLine - own) * size;
+  if (room <= 0) return const TextStyle();
+  return TextStyle(height: own + room / MediaQuery.textScalerOf(context).scale(size));
+}
 
 /// Where a [SheenListRow] puts its [SheenListRow.value] and [SheenListRow.trailing] widget.
 ///
@@ -733,10 +746,7 @@ class SheenListRow extends StatelessWidget {
     final gap = firstLine ? _firstLineGap : densityGap;
     // the web row sets its title and value on the page's line of 1.5; the denser rows keep the type's own
     final line = switch (density) {
-      SheenRowDensity.comfortable => const TextStyle(
-        height: _comfortableLine,
-        leadingDistribution: TextLeadingDistribution.even,
-      ),
+      SheenRowDensity.comfortable => _comfortableLineOf(context, t.type.body),
       SheenRowDensity.compact || SheenRowDensity.medium => const TextStyle(),
     };
     final titleStyle = t.type.body

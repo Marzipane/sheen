@@ -131,7 +131,18 @@ void main() {
     testWidgets('the value sets on the same line of 1.5 as the title', (t) async {
       await t.pumpWidget(host(row(density: SheenRowDensity.comfortable, icon: null)));
       final value = t.widgetList<Text>(find.byType(Text)).firstWhere((x) => x.data != 'Order' && x.data != null);
-      expect(value.style!.height, 1.5);
+      expect(value.style!.height, closeTo(1.5, 1e-9));
+    });
+
+    testWidgets('at a larger text size each line keeps the 3.4 points of room the 1.5 adds at the usual size', (
+      t,
+    ) async {
+      for (final scale in [1.5, 3.1]) {
+        await t.pumpWidget(host(row(density: SheenRowDensity.comfortable, icon: null), textScale: scale));
+        final style = t.widget<Text>(find.text('Order')).style!;
+        // the type's own 1.3 line at the larger size, and the usual size's room on top
+        expect(style.height! * 17 * scale, closeTo(1.3 * 17 * scale + 3.4, 1e-6), reason: '$scale');
+      }
     });
   });
 
