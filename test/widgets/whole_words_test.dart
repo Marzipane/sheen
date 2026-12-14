@@ -22,7 +22,9 @@ Widget _head({required String date, required String status}) => SingleChildScrol
 void main() {
   setUpAll(loadPhoneFonts);
 
-  testWidgets('a pill whose one word is wider than the row keeps the word on one line, within the row', (t) async {
+  testWidgets('in real fonts at the largest text, a one-word pill keeps its word on one line, within the row', (
+    t,
+  ) async {
     await t.pumpWidget(
       host(
         _head(date: 'Tue 14 Oct', status: 'Confirmed'),
@@ -34,7 +36,7 @@ void main() {
     expect(t.getRect(find.byType(SheenStatusPill)).width, lessThanOrEqualTo(314));
   });
 
-  testWidgets('right to left, an Arabic date whose words are wider than the column keeps each word whole', (t) async {
+  testWidgets('in real fonts at the largest text, right to left, an Arabic date keeps each word whole', (t) async {
     await t.pumpWidget(
       host(
         _head(date: 'الثلاثاء 14 أكتوبر · 10:00 ص', status: 'مؤكد'),
