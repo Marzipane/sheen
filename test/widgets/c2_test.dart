@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
@@ -30,7 +31,9 @@ void main() {
     expect(t.getSize(find.byType(SheenChip).first).height, 44);
   });
 
-  testWidgets('SheenChip: a label too long for its room ends in an ellipsis, it does not overflow', (t) async {
+  testWidgets('SheenChip: a label too long for its room wraps inside the chip in full, it does not overflow', (
+    t,
+  ) async {
     await t.pumpWidget(
       app(
         SizedBox(
@@ -44,7 +47,7 @@ void main() {
       ),
     );
     expect(t.takeException(), isNull);
-    expect(t.widget<Text>(find.text('Datum oder Gäste ändern, bitte')).overflow, TextOverflow.ellipsis);
+    expect(t.renderObject<RenderParagraph>(find.text('Datum oder Gäste ändern, bitte')).didExceedMaxLines, isFalse);
     expect(t.getSize(find.byType(SheenChip)).width, lessThanOrEqualTo(160));
   });
 

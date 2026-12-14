@@ -208,7 +208,9 @@ class SheenChip extends StatelessWidget {
         // the room above and below a one-line label, kept when the label wraps onto more lines; whole points, as the
         // text engine rounds a line's height, so a one-line capsule keeps its height
         : Padding(
-            padding: EdgeInsets.symmetric(vertical: ((base - labelSize) / 2).floorToDouble()),
+            padding: EdgeInsets.symmetric(
+              vertical: ((base - math.max(labelSize, icon == null ? 0 : _chipGlyph)) / 2).floorToDouble(),
+            ),
             child: _labelled(
               t,
               fg,
