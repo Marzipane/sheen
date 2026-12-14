@@ -206,6 +206,8 @@ class SheenKeyValueCard extends StatelessWidget {
         child: Text(
           r.label,
           textDirection: sheenTextDirectionOf(r.label),
+          // the label's box can be wider than its words: they keep to the app's start edge, whatever their script
+          textAlign: rtl ? TextAlign.right : TextAlign.left,
           style: styleOf(r.kind).copyWith(color: labelColor(r.kind)),
         ),
       );

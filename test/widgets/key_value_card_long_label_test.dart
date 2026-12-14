@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
@@ -11,6 +12,14 @@ Widget _card(String label) => SingleChildScrollView(
     child: SheenKeyValueCard(look: SheenKeyValueLook.tight, rows: [SheenKeyValue(label, '1')]),
   ),
 );
+
+/// Where a text's glyphs paint, on screen: its box can be wider than its words.
+Rect _inkOf(WidgetTester t, String text) {
+  final paragraph = t.renderObject<RenderParagraph>(find.text(text));
+  final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: text.length));
+  final local = boxes.map((b) => b.toRect()).reduce((a, b) => a.expandToInclude(b));
+  return local.shift(paragraph.localToGlobal(Offset.zero));
+}
 
 void main() {
   setUpAll(loadPhoneFonts);
@@ -39,4 +48,21 @@ void main() {
       },
     );
   }
+
+  testWidgets('in a right-to-left app a label in Latin script starts at the start edge, as an Arabic label does', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      host(
+        const SizedBox(
+          width: 430,
+          child: SheenKeyValueCard(rows: [SheenKeyValue('Free trainings left', '1'), SheenKeyValue('المتبقية', '2')]),
+        ),
+        direction: TextDirection.rtl,
+      ),
+    );
+    final latin = _inkOf(t, 'Free trainings left');
+    final arabic = _inkOf(t, 'المتبقية');
+    expect(latin.right, moreOrLessEquals(arabic.right, epsilon: 1), reason: 'the Latin label left the start edge');
+  });
 }
