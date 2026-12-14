@@ -10,6 +10,15 @@ nothing moves.
   whole width ("Mastercar / d" and "Profession / als" before). The decision comes from the measured word, not a text
   size threshold; the trailing widget still goes beside or under the text as in 0.6.32. A word wider than the whole row
   still breaks, at the reader's text size.
+- `SheenKeyValueCard`: a long label no longer runs into a short value. The shorter of the two keeps its line and the
+  other wraps beside it ("Free trainings left" against "1" at the largest Arabic text before).
+- `SheenTileRow` in a `SheenSkeletonScope`: the caption, title and subtitle paint as three blocks with space between
+  them instead of one merged block. The lines keep their boxes, so nothing moves when the content arrives.
+
+### Added
+
+- `SheenSkeletonLineShape`: a `SheenSkeletonBlock` shape for lines stacked with no space between them; it paints the
+  block inset from the top and bottom of the line's box.
 
 ## 0.6.32
 
