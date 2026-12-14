@@ -258,8 +258,12 @@ void main() {
         ),
       );
       await t.pumpWidget(host(card(), direction: dir));
-      // the value's column: the far side of the row
-      final column = t.getRect(find.text('RT-20418'));
+      // the far side of the row: the label's inset, mirrored
+      final edge = t.getRect(find.byType(SheenKeyValueCard));
+      final label = t.getRect(find.text('Reference'));
+      final end = dir == TextDirection.ltr
+          ? edge.right - (label.left - edge.left)
+          : edge.left + (edge.right - label.right);
       final live = t.getSize(find.byType(SheenKeyValueCard));
       await t.pumpWidget(
         host(
@@ -275,13 +279,9 @@ void main() {
       }
       for (final value in ['RT-20418', '120.00', '150.00']) {
         final block = t.getRect(_blockOf(find.text(value)));
-        // the value's own width, not its column's
-        expect(block.width, lessThan(column.width), reason: value);
-        if (dir == TextDirection.ltr) {
-          expect(block.right, column.right, reason: value);
-        } else {
-          expect(block.left, column.left, reason: value);
-        }
+        // the value's own width, not the row's
+        expect(block.width, lessThan(edge.width / 2), reason: value);
+        expect(dir == TextDirection.ltr ? block.right : block.left, end, reason: value);
       }
       await t.tap(find.text('120.00'), warnIfMissed: false);
       expect(taps, 0);

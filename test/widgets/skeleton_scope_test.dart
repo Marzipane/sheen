@@ -112,6 +112,28 @@ void main() {
     expect(t.getSize(_blockOf(find.byType(SheenIcon))), const Size.square(30));
   });
 
+  testWidgets('a tile row\'s three lines paint as three blocks, apart, not one', (t) async {
+    await t.pumpWidget(
+      _scoped(
+        const SheenTileRow(icon: SheenIcons.calendar, caption: 'Tomorrow', title: 'Deep clean', subtitle: '10:00'),
+      ),
+    );
+    // the part of each line's box its block paints
+    Rect painted(String line) {
+      final block = _blockOf(find.text(line));
+      final box = t.getRect(block);
+      return _decorationOf(t, block).shape.getOuterPath(box).getBounds();
+    }
+
+    final [caption, title, subtitle] = [
+      for (final l in ['Tomorrow', 'Deep clean', '10:00']) painted(l),
+    ];
+    expect(title.top - caption.bottom, greaterThanOrEqualTo(4), reason: 'the caption and title blocks touch');
+    expect(subtitle.top - title.bottom, greaterThanOrEqualTo(4), reason: 'the title and subtitle blocks touch');
+    // each line's box keeps its place, so nothing moves when the content arrives
+    expect(t.getRect(_blockOf(find.text('Deep clean'))).height, greaterThan(title.height));
+  });
+
   testWidgets('buttons become blocks of their own size', (t) async {
     await t.pumpWidget(
       _scoped(

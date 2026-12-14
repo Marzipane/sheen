@@ -178,6 +178,43 @@ class SheenSkeletonBlock extends StatelessWidget {
   }
 }
 
+/// How far in from the top and from the bottom of its box a line's block paints.
+const double _lineInset = 3;
+
+/// A line's block for lines stacked with no space between them, as a [SheenTileRow]'s caption, title and subtitle: the
+/// rounded block of a skeleton, [_lineInset] in from the top and bottom of the line's box, so the lines read as lines,
+/// not one block. The box keeps its place, so nothing moves when the content arrives.
+///
+/// {@category Feedback}
+class SheenSkeletonLineShape extends ShapeBorder {
+  /// The inset block of one line.
+  const SheenSkeletonLineShape();
+
+  static final _block = RoundedRectangleBorder(borderRadius: BorderRadius.circular(_blockRadius));
+
+  /// The line's box less [_lineInset] at the top and bottom; a box too short for that keeps its height.
+  Rect _inset(Rect rect) => rect.height > 4 * _lineInset
+      ? Rect.fromLTRB(rect.left, rect.top + _lineInset, rect.right, rect.bottom - _lineInset)
+      : rect;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      _block.getInnerPath(_inset(rect), textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      _block.getOuterPath(_inset(rect), textDirection: textDirection);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+}
+
 class _SkeletonData extends InheritedWidget {
   const _SkeletonData({required this.pulse, required super.child});
 

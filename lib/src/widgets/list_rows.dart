@@ -259,7 +259,12 @@ class SheenTileRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final muted = t.colors.textSecondary;
-    Widget line(String text, TextStyle style) => _line(Text(text, textAlign: _textAlign, style: style));
+    // the three lines stack with no space between them, so each line's block paints inset from its box's top and bottom
+    Widget line(String text, TextStyle style) => SheenSkeletonBlock(
+      fit: SheenSkeletonFit.width,
+      shape: const SheenSkeletonLineShape(),
+      child: Text(text, textAlign: _textAlign, style: style),
+    );
     final lead = icon == null
         ? _leadingSlot(leading!)
         : _glyphTile(context, icon!, color: iconColor, glyph: glyphColor);
