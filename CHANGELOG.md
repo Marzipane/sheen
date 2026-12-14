@@ -13,6 +13,9 @@ Buttons keep their whole label when the reader enlarges their text. At the usual
   glyph tile or leading widget, the tile goes above the text, at the start, and the text takes the row's whole width,
   the rule `SheenTrailingWrap.wrap` rows follow since 0.6.33 ("Notificati / ons" and "Addresse / s" on an account
   page before). A word wider than the whole row still breaks, at the reader's text size.
+- `SheenListRow.value`: once the text is scaled above 1.0, a value wider than its share of the row goes under the
+  title at the text's width and wraps between words, so it is never cut ("Engli…" before). At the usual size it keeps
+  its 45 % share and its one line, as before.
 
 ### Added
 

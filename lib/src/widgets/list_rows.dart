@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 import '../travel/deal.dart';
+import 'beside_or_under.dart' show textWidths;
 import 'lead_beside.dart';
 
 /// The corner radius of a glyph tile with [BoxShape.rectangle].
@@ -802,20 +803,33 @@ class SheenListRow extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: valueMax),
           child: valueBlock(CrossAxisAlignment.end, valueText),
         );
+        // Once the reader enlarges their text, a value wider than its share goes under the title at the text's width,
+        // wrapping between words, so it is never cut; at the usual size it keeps its share and its one line.
+        final valueUnder = switch (value) {
+          final shown? =>
+            MediaQuery.textScalerOf(context).scale(1) > 1 && textWidths(context, shown, valueStyle).line > valueMax,
+          null => false,
+        };
+        final wholeValue = valueBlock(
+          CrossAxisAlignment.start,
+          SheenSkeletonBlock(
+            child: Text(value ?? '', textAlign: _textAlign, style: valueStyle),
+          ),
+        );
         // a list narrower than 18 times its text size moves the ends of its first-line rows under their text
         final em = MediaQuery.textScalerOf(context).scale(t.type.body.fontSize!);
         final under = firstLine && (_ListWidth.of(context) ?? box.maxWidth) < _narrowEms * em;
         final Widget text;
         if (!firstLine) {
-          text = below == null
+          text = below == null && !valueUnder
               ? quiet(lines)
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     quiet(lines),
-                    const SizedBox(height: _belowGap),
-                    below!,
+                    if (valueUnder) ...[const SizedBox(height: _firstLineRowGap), wholeValue],
+                    if (below != null) ...[const SizedBox(height: _belowGap), below!],
                   ],
                 );
         } else if (under) {
@@ -829,10 +843,11 @@ class SheenListRow extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: quiet(titleLine)),
-                  if (value != null) ...[SizedBox(width: gap), cappedValue],
+                  if (value != null && !valueUnder) ...[SizedBox(width: gap), cappedValue],
                   if (trailing != null) ...[SizedBox(width: gap), quiet(trailing!)],
                 ],
               ),
+              if (valueUnder) ...[const SizedBox(height: _firstLineRowGap), wholeValue],
               if (subtitleLine != null) ...[const SizedBox(height: _firstLineRowGap), quiet(subtitleLine)],
               if (below != null) ...[const SizedBox(height: _belowGap), below!],
             ],
@@ -867,7 +882,7 @@ class SheenListRow extends StatelessWidget {
                     // on a first-line row the chevron follows the value or trailing widget, centred on the row
                     if (chevroned) ...chevronSlot,
                   ] else ...[
-                    if (value != null) ...[SizedBox(width: gap), cappedValue],
+                    if (value != null && !valueUnder) ...[SizedBox(width: gap), cappedValue],
                     if (trailing != null) ...[
                       SizedBox(width: gap),
                       quiet(trailing!),
