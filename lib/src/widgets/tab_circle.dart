@@ -32,10 +32,16 @@ Widget tabCircleMark(SheenColors colors, SheenGlassVariant variant) {
   );
 }
 
+/// Glyphs whose filled form is for map pins and badges, not tabs: a tab named with the stroke name keeps its outline, as
+/// it did before the filled form came. A tab that names the `.fill` glyph, such as [SheenIcons.vanFill], draws it
+/// filled.
+const Set<String> _outlineInTabs = {'van'};
+
 bool _filledAllowed(SheenTabItem item, String name) {
   // ignore: deprecated_member_use_from_same_package
   final allowed = item.filled;
-  return allowed && sheenFilledIcons.containsKey(name.replaceAll('.fill', ''));
+  if (name.endsWith('.fill')) return allowed && sheenFilledIcons.containsKey(name.substring(0, name.length - 5));
+  return allowed && sheenFilledIcons.containsKey(name) && !_outlineInTabs.contains(name);
 }
 
 /// What a tab draws: a glyph's name and whether it is filled.

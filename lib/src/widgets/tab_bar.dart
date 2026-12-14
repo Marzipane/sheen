@@ -23,7 +23,8 @@ class SheenTabItem {
     @Deprecated('Not needed for a glyph with no filled form, which shows its outline by itself.') this.filled = true,
   });
 
-  /// The glyph ([SheenIcons]): filled when it has a filled form, otherwise its outline.
+  /// The glyph ([SheenIcons]): filled when it has a filled form, otherwise its outline. The van keeps its outline,
+  /// since its filled form is for map pins; name [SheenIcons.vanFill] to fill it.
   final String icon;
 
   /// False keeps the outline of a stroke name such as [SheenIcons.heart]. A `.fill` name stays solid.
