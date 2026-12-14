@@ -98,7 +98,7 @@ SheenScope(
 
 | Category | Widgets |
 | --- | --- |
-| Foundation | `SheenScope`, `SheenTheme`, `SheenThemeData`, `SheenColors`, `SheenType`, `SheenStrings`, `SheenTone`, `SheenIcon` + `SheenIcons` (120 glyphs), spacing, radii and layout widths |
+| Foundation | `SheenScope`, `SheenTheme`, `SheenThemeData`, `SheenColors`, `SheenType`, `SheenStrings`, `SheenTone`, `SheenIcon` + `SheenIcons` (121 glyphs), spacing, radii and layout widths |
 | Glass | `SheenGlass` (regular, clear, prominent), `SheenLens` |
 | Motion | `SheenPressable`, `SheenEntrance`, `SheenPhotoHero`, `SheenRollingDigits`, `SheenMotion` springs |
 | Buttons | `SheenPrimaryButton`, `SheenSecondaryButton`, `SheenFloatingButton`, `SheenTextLink`, `SheenIconButton`, `SheenButtonGroup`, `SheenButtonRow`, `SheenDisabled` |

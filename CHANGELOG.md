@@ -1,3 +1,44 @@
+## 0.6.35
+
+Looks that sheen's web pages draw and the Flutter widgets drew another way: a filled van for map pins, a flat danger
+button, a banner's capsule beside its words, comfortable rows at the web row's height, flat lists, a 15-point bar
+title, a red ring without a message under the field, and skeleton lines that stand apart. Each new look is an option.
+Apart from the fixes below, screens look as in 0.6.34.
+
+### Fixed
+
+- `SheenRowDensity.comfortable`: the title and the value set on the web row's line of 1.5 (`.sheen-list-row`), so a
+  one-line row is 54 high instead of 52, and a row with a subtitle about 70. At larger text sizes each line keeps the
+  3.4 points of room the 1.5 adds at the usual size, and no more. Compact and medium rows keep their sizes.
+- `SheenListRow` with a subtitle in a `SheenSkeletonScope`: the title and the subtitle paint as two inset line blocks
+  (`SheenSkeletonLineShape`) with the row's ground between them, where they touched before. A `SheenChoiceGroup` of
+  choices with details loads as lines too. A one-line row keeps its block.
+- `SheenActionBanner` with a title and a message in a `SheenSkeletonScope`: the two paint as inset line blocks with
+  the note's fill between them. A capsule action with no `onAction` yet keeps the skeleton's full strength, where it
+  dimmed to 40 % before.
+
+### Added
+
+- `SheenIcons.vanFill`: a filled van on the stroke van's wheels, for map pins and badges.
+  `renderSheenPlacePin(icon: SheenIcons.van)` draws it; before, the pin was an empty disc, and debug builds asserted
+  "Unknown sheen icon".
+- `SheenPrimaryVariant.flat` and `SheenGlassStyle.solid`: a flat capsule of the fill with no sheen, rim or shadow, and
+  a 16-point label. With `SheenTone.danger` it is the plain red of a web page's danger button. `showSheenConfirmSheet`
+  and `SheenConfirmSheetBody` take `primaryVariant`; `SheenActionBar` and `SheenStatusScreen` set a flat action 48
+  high, as a satin one.
+- `SheenActionBanner.actionPlacement`: `SheenBannerActionPlacement.end` sets the capsule action at the end, beside the
+  text and centred on it, as the web alert sets a small button. When the capsule would take more than half of what it
+  and the text share, as at large text sizes, it goes under the text, at the end. `under`, the default, keeps 0.6.34's
+  layout; a link action stays at the end either way.
+- `SheenCardShadow` on `SheenCard.shadow`, `SheenListGroup.shadow` and `SheenChoiceGroup.shadow`: `none` lays the card
+  flat, as sheen's web pages set a grouped list. `soft`, the default, keeps the card's shadow in light.
+- `SheenBarTitleSize` on `SheenToolbarTitle.size` and `SheenPage.barTitleSize`: `subhead` sets a one-line bar title at
+  15 points, semibold, on a line of 1.2: the size of a title over a detail, and of the web's bar title. `headline`,
+  the default, keeps 17.
+- `SheenErrorLine` on `SheenTextField.errorLine` and `SheenPasswordField.errorLine`: `none` rings the field red for its
+  `error` and leaves out the message under it, for a screen that gives the reason elsewhere, such as in an alert. The
+  field keeps its size. `under`, the default, keeps the message.
+
 ## 0.6.34
 
 Buttons, list rows and their values keep their words whole and uncut when the reader enlarges their text. At the
