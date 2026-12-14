@@ -1,3 +1,24 @@
+## 0.6.32
+
+Rows, choices and chips keep their words whole at the largest text sizes. Where everything already fit, nothing moves.
+
+### Fixed
+
+- `SheenListRow` and `SheenTileRow` with `SheenTrailingWrap.wrap`: the trailing widget moves under the row when the text
+  beside it would get less than 5.5 times the text size or less than its longest word. Before, on a wide phone at the
+  largest text, a check box stayed beside "Company and conversation" and the word broke ("conver / sation"). A word
+  wider than the whole row still breaks, at the reader's text size: the text is never scaled down.
+- `SheenChoiceGroup`: a choice's check goes under its words when they would not fit beside it ("Masterca / rd").
+- `SheenChip`: a label given less width than it needs wraps onto more lines inside the capsule, which grows, instead of
+  ending in an ellipsis ("Windows (insi…").
+- `SheenChipRow` with `SheenChipLayout.grid`: the grid's baseline is its first cell's, so a row aligned by baseline
+  places it right.
+
+### Tests
+
+- Rendered lines in real fonts at the largest text: rows, choices, wrapping chips, a one-word status pill and an Arabic
+  date.
+
 ## 0.6.31
 
 The chip grid holds at the largest text sizes. Where every chip already fit its cell, nothing moves.
