@@ -177,7 +177,9 @@ enum SheenTrailingWrap {
   /// at the default 17, about nine letters) and room for its longest word, so no word breaks inside. Narrower, as at
   /// the largest text sizes or on a narrow phone, it moves to a
   /// line of its own under the row, at the end and 6 below, and the text takes the room up to the row's end. The
-  /// leading widget and the text stay centred on the first line.
+  /// leading widget and the text stay centred on the first line. When the text's longest word would not fit beside
+  /// the leading widget at all, the leading widget goes on a line of its own above the text, at the start, and the
+  /// text takes the row's whole width; a word wider than that still breaks, at the reader's text size.
   wrap,
 }
 
@@ -391,28 +393,43 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
   /// [minText], or less than the text's longest word, which would then break inside.
   bool _wraps(double beside) => beside < math.max(_minText, _text.getMinIntrinsicWidth(double.infinity));
 
+  /// Where the parts go in a row [width] wide whose leading widget is [lead] wide and trailing widget [end] wide: the
+  /// leading widget goes [above] the text when the text's longest word would not fit beside it, so the text takes the
+  /// row's width; the trailing widget goes [under] the text when the text would run short beside it.
+  ({bool above, bool under, double start, double textWidth}) _plan(double width, double lead, double end) {
+    final above = lead > 0 && _text.getMinIntrinsicWidth(double.infinity) > width - lead - _leadingGap;
+    final start = above ? 0.0 : lead + _leadingGap;
+    final beside = width - start - _trailingGap - end;
+    final under = _wraps(beside);
+    return (above: above, under: under, start: start, textWidth: math.max(0.0, under ? width - start : beside));
+  }
+
   _WrapLayout _layout(BoxConstraints constraints, ChildLayouter layoutChild) {
     assert(constraints.hasBoundedWidth, 'a SheenTileRow needs a bounded width');
     final width = constraints.maxWidth;
     final loose = BoxConstraints(maxWidth: width, maxHeight: constraints.maxHeight);
     final lead = layoutChild(_leading, loose);
     final end = layoutChild(_trailing, loose);
-    final beside = width - lead.width - _leadingGap - _trailingGap - end.width;
-    final wrap = _wraps(beside);
-    final textWidth = math.max(0.0, wrap ? width - lead.width - _leadingGap : beside);
-    final textConstraints = BoxConstraints.tightFor(width: textWidth).enforce(loose);
+    final plan = _plan(width, lead.width, end.width);
+    final textConstraints = BoxConstraints.tightFor(width: plan.textWidth).enforce(loose);
     final text = layoutChild(_text, textConstraints);
-    final first = math.max(lead.height, text.height);
-    final size = constraints.constrain(Size(width, wrap ? first + _wrapGap + end.height : math.max(first, end.height)));
-    // the first line is the whole row unless the trailing widget sits under it
-    final line = wrap ? first : size.height;
+    // the text's block starts under the leading widget when that sits above it
+    final top = plan.above ? lead.height + _wrapGap : 0.0;
+    final first = plan.above ? text.height : math.max(lead.height, text.height);
+    final rest = plan.under ? first + _wrapGap + end.height : math.max(first, end.height);
+    final size = constraints.constrain(Size(width, top + rest));
+    // the first line is the text's block unless the trailing widget sits under it
+    final line = plan.under ? first : rest;
     final rtl = _textDirection == TextDirection.rtl;
     double x(double start, double w) => rtl ? width - start - w : start;
     return (
       size: size,
-      leading: Offset(x(0, lead.width), (line - lead.height) / 2),
-      text: Offset(x(lead.width + _leadingGap, textWidth), (line - text.height) / 2),
-      trailing: Offset(x(width - end.width, end.width), wrap ? first + _wrapGap : (line - end.height) / 2),
+      leading: Offset(x(0, lead.width), plan.above ? 0 : (line - lead.height) / 2),
+      text: Offset(x(plan.start, plan.textWidth), top + (line - text.height) / 2),
+      trailing: Offset(
+        x(width - end.width, end.width),
+        top + (plan.under ? first + _wrapGap : (line - end.height) / 2),
+      ),
       textConstraints: textConstraints,
     );
   }
@@ -459,13 +476,11 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
   double _intrinsicHeight(double width, double Function(RenderBox child, double width) height) {
     final lead = _leading.getMaxIntrinsicWidth(double.infinity);
     final end = _trailing.getMaxIntrinsicWidth(double.infinity);
-    final beside = width - lead - _leadingGap - _trailingGap - end;
-    final wrap = _wraps(beside);
-    final first = math.max(
-      height(_leading, lead),
-      height(_text, math.max(0, wrap ? width - lead - _leadingGap : beside)),
-    );
-    return wrap ? first + _wrapGap + height(_trailing, end) : math.max(first, height(_trailing, end));
+    final plan = _plan(width, lead, end);
+    final text = height(_text, plan.textWidth);
+    final top = plan.above ? height(_leading, lead) + _wrapGap : 0.0;
+    final first = plan.above ? text : math.max(height(_leading, lead), text);
+    return top + (plan.under ? first + _wrapGap + height(_trailing, end) : math.max(first, height(_trailing, end)));
   }
 
   @override
