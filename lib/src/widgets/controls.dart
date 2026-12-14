@@ -205,12 +205,17 @@ class SheenChip extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: cell ? 0 : _chipGlyphSide),
             child: SheenIcon(icon!, size: _chipGlyph, stroke: 2, color: fg),
           )
-        : _labelled(
-            t,
-            fg,
-            side: cell ? 0 : side,
-            labelSize: labelSize,
-            figures: cell ? SheenFigures.tabular : SheenFigures.proportional,
+        // the room above and below a one-line label, kept when the label wraps onto more lines; whole points, as the
+        // text engine rounds a line's height, so a one-line capsule keeps its height
+        : Padding(
+            padding: EdgeInsets.symmetric(vertical: ((base - labelSize) / 2).floorToDouble()),
+            child: _labelled(
+              t,
+              fg,
+              side: cell ? 0 : side,
+              labelSize: labelSize,
+              figures: cell ? SheenFigures.tabular : SheenFigures.proportional,
+            ),
           );
     // inside a SheenSkeletonScope the capsule is a block of its size, undimmed, with no taps and nothing to read
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
@@ -232,20 +237,26 @@ class SheenChip extends StatelessWidget {
               },
         child: ExcludeSemantics(
           child: SheenSkeletonBlock(
-            child: SizedBox(
+            child: ConstrainedBox(
               key: const ValueKey('sheen-chip-face'),
-              // in a grid cell the capsule takes the cell's width and centres its content
-              width: cell ? double.infinity : null,
-              height: height,
+              // in a grid cell the capsule takes the cell's width and centres its content; a label given less width
+              // than it needs wraps, and the capsule grows past its one-line height, keeping the room above and below
+              constraints: BoxConstraints(
+                minWidth: cell ? double.infinity : 0,
+                minHeight: height,
+                maxHeight: _glyphOnly ? height : double.infinity,
+              ),
               child: switch ((selected, look)) {
                 (true, _) => DecoratedBox(
                   decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.text),
-                  child: Center(widthFactor: 1, child: content),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: content),
                 ),
-                (false, SheenChipLook.glass) => SheenGlass(child: Center(widthFactor: 1, child: content)),
+                (false, SheenChipLook.glass) => SheenGlass(
+                  child: Center(widthFactor: 1, heightFactor: 1, child: content),
+                ),
                 (false, SheenChipLook.tonal) => DecoratedBox(
                   decoration: ShapeDecoration(shape: const StadiumBorder(), color: t.colors.fillTonalOnMuted),
-                  child: Center(widthFactor: 1, child: content),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: content),
                 ),
               },
             ),
@@ -273,12 +284,11 @@ class SheenChip extends StatelessWidget {
             SheenIcon(icon!, size: _chipGlyph, stroke: 2, color: fg),
             const SizedBox(width: _chipGlyphGap),
           ],
-          // a long label (a long translation, a narrow phone) ends in an ellipsis rather than overflowing the chip
+          // a long label (a long translation, a narrow phone, the largest text) wraps onto more lines inside the
+          // chip rather than ending in an ellipsis
           Flexible(
             child: Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: figures.apply(
                 t.type.sized(t.type.subhead, labelSize).copyWith(fontWeight: FontWeight.w600, color: fg, height: 1),
               ),
