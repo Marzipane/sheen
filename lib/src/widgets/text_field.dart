@@ -176,8 +176,8 @@ enum SheenErrorLine {
   under,
 
   /// The red ring alone, the field at its usual size, as sheen's web pages ring a field whose reason an alert under
-  /// it gives. Show the reason elsewhere on the screen, where a screen reader reaches it, such as in a
-  /// [SheenActionBanner].
+  /// it gives, such as a [SheenActionBanner]. A screen reader still hears the error: the field says its label with the
+  /// error as its hint and an invalid value, as the error appears and whenever the reader comes to it.
   none,
 }
 
@@ -428,10 +428,14 @@ class _SheenTextFieldState extends State<SheenTextField> {
     // the whole box, its prefix and its trailing button (a password's eye) included, counts as the field: a tap on any
     // of it keeps the keyboard, where outside it closes it
     final box = TextFieldTapRegion(child: shape);
+    // with SheenErrorLine.none no message shows, so the field's own node carries the error as the message would: its
+    // label, the error as its hint and an invalid value, said as it appears. The node is always there, empty without
+    // an error, so an error that comes while the reader types keeps the field, its focus and its caret
+    final ringOnly = hasError && widget.errorLine == SheenErrorLine.none && !skeleton;
     // inside a SheenSkeletonScope the above look's box is a block of its size, and the label above it and the error
     // are blocks as wide as the field; an inset box stays drawn with its lines in it. The field then takes no focus,
     // no taps and says nothing
-    return Column(
+    final field = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -460,6 +464,12 @@ class _SheenTextFieldState extends State<SheenTextField> {
           ),
         ],
       ],
+    );
+    return Semantics(
+      liveRegion: ringOnly ? true : null,
+      hint: ringOnly ? widget.error : null,
+      validationResult: ringOnly ? SemanticsValidationResult.invalid : SemanticsValidationResult.none,
+      child: field,
     );
   }
 }
