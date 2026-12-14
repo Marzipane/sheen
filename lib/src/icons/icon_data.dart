@@ -202,6 +202,8 @@ const Map<String, String> sheenFilledIcons = {
   'star': r'''<path d="m12 3.6 2.5 5.2 5.6.6-4.2 3.8 1.2 5.6L12 16l-5.1 2.8 1.2-5.6L3.9 9.4l5.6-.6Z"></path>''',
   'user':
       r'''<circle cx="12" cy="7.6" r="4.1"></circle><path d="M3.9 20c.7-4 4.1-6.6 8.1-6.6s7.4 2.6 8.1 6.6c.1.6-.4 1.1-1 1.1H4.9c-.6 0-1.1-.5-1-1.1Z"></path>''',
+  'van':
+      r'''<path fill-rule="evenodd" d="M2 7.1a1.5 1.5 0 0 1 1.5-1.5H14a1 1 0 0 1 1 1v2h2.6a1.4 1.4 0 0 1 1 .4l2.9 3.1a1.4 1.4 0 0 1 .4 1V16a1 1 0 0 1-1 1h-1a2.9 2.9 0 0 0-5.8 0H9.9a2.9 2.9 0 0 0-5.8 0H3a1 1 0 0 1-1-1ZM16.9 10.3h.8l2 2.2h-2.8Z"></path><circle cx="7" cy="17" r="2.1"></circle><circle cx="17" cy="17" r="2.1"></circle>''',
   'waveform':
       r'''<rect x="2.6" y="10" width="2.6" height="4" rx="1.3"></rect><rect x="6.9" y="6.5" width="2.6" height="11" rx="1.3"></rect><rect x="11.2" y="3.5" width="2.6" height="17" rx="1.3"></rect><rect x="15.5" y="7.5" width="2.6" height="9" rx="1.3"></rect><rect x="19.8" y="10.5" width="2.6" height="3" rx="1.3"></rect>''',
 };

@@ -102,12 +102,28 @@ void main() {
       expect(svg, contains('stroke="#000"'), reason: n);
       expect(svg, contains('stroke-linecap="round"'), reason: n);
       expect(sheenStrokeIcons[n], isNotNull, reason: n);
-      expect(sheenFilledIcons[n], isNull, reason: n);
     }
+    expect(sheenFilledIcons[SheenIcons.spray], isNull);
+  });
+
+  test('the van also has a filled glyph for map pins and badges, on the stroke van\'s wheels', () {
+    expect(SheenIcons.vanFill, 'van.fill');
+    expect(SheenIcons.all, contains(SheenIcons.vanFill));
+    for (final svg in [
+      const SheenIcon(SheenIcons.vanFill).svg(),
+      const SheenIcon(SheenIcons.van, filled: true).svg(),
+    ]) {
+      expect(svg, contains('fill="#000"'));
+      expect(svg, isNot(contains('stroke=')));
+      expect(svg, contains('<circle cx="7" cy="17"'));
+      expect(svg, contains('<circle cx="17" cy="17"'));
+    }
+    expect(sheenStrokeIcons[SheenIcons.van], contains('<circle cx="7" cy="17"'));
+    expect(sheenStrokeIcons[SheenIcons.van], contains('<circle cx="17" cy="17"'));
   });
 
   testWidgets('van and spray bottle keep their drawing right to left (neither points along the text)', (t) async {
-    for (final n in [SheenIcons.van, SheenIcons.spray]) {
+    for (final n in [SheenIcons.van, SheenIcons.vanFill, SheenIcons.spray]) {
       await t.pumpWidget(box(SheenIcon(n), dir: TextDirection.rtl));
       expect(find.byType(Transform), findsNothing, reason: n);
     }

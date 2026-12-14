@@ -372,6 +372,9 @@ abstract final class SheenIcons {
   /// The filled user glyph.
   static const String userFill = 'user.fill';
 
+  /// The filled van glyph.
+  static const String vanFill = 'van.fill';
+
   /// The filled waveform glyph.
   static const String waveformFill = 'waveform.fill';
 
@@ -496,6 +499,7 @@ abstract final class SheenIcons {
     previousFill,
     starFill,
     userFill,
+    vanFill,
     waveformFill,
   ];
 }

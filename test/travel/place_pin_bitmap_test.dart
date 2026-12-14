@@ -39,4 +39,20 @@ void main() {
       expect(white, isTrue);
     });
   });
+
+  testWidgets('a van pin draws the filled van: white body and wheels, the fill between them', (t) async {
+    await t.runAsync(() async {
+      final theme = SheenThemeData.light();
+      final pin = await decode(await renderSheenPlacePin(theme: theme, icon: SheenIcons.van, pixelRatio: 3));
+      // the 18 pt glyph box starts at 14 pt; a grid point g sits at 14 + g * 18 / 24 pt
+      Future<Color> at(double gx, double gy) =>
+          pixel(pin, ((14 + gx * .75) * 3).round(), ((14 + gy * .75) * 3).round());
+      bool white(Color c) => c.r > .95 && c.g > .95 && c.b > .95;
+      expect(white(await at(8, 10)), isTrue, reason: 'the body');
+      expect(white(await at(7, 17)), isTrue, reason: 'the rear wheel');
+      expect(white(await at(17, 17)), isTrue, reason: 'the front wheel');
+      expect((await at(17.8, 11.5)).toARGB32(), theme.colors.accent.toARGB32(), reason: 'the window shows the fill');
+      expect((await at(12, 20.5)).toARGB32(), theme.colors.accent.toARGB32(), reason: 'under the body, between wheels');
+    });
+  });
 }
