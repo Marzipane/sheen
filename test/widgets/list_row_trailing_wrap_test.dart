@@ -38,6 +38,38 @@ void main() {
     expect(t.getRect(find.text('WhatsApp updates')), title);
   });
 
+  testWidgets('a longest word wider than the room beside the box moves the box under it, even past 5.5 em', (t) async {
+    // 361 wide: the room beside the box passes 5.5 em, but not the width of "conversation"
+    await t.pumpWidget(
+      host(
+        SingleChildScrollView(
+          child: SizedBox(
+            width: 361,
+            child: SheenListRow(
+              title: 'Company and conversation',
+              titleWeight: SheenWeight.bold,
+              density: SheenRowDensity.comfortable,
+              trailing: SheenCheckBox(
+                value: false,
+                semanticLabel: 'Company and conversation',
+                tapTargetSize: SheenTapTargetSize.shrinkWrap,
+                onChanged: (_) {},
+              ),
+              trailingWrap: SheenTrailingWrap.wrap,
+            ),
+          ),
+        ),
+        textScale: largestTextScale,
+        theme: phoneFontTheme,
+      ),
+    );
+    expect(wordsSplit(t, find.byType(SheenListRow)), isEmpty);
+    expect(
+      t.getRect(find.byType(SheenCheckBox)).top,
+      greaterThanOrEqualTo(t.getRect(find.text('Company and conversation')).bottom),
+    );
+  });
+
   testWidgets('right to left the moved switch keeps to the row end, the left', (t) async {
     await t.pumpWidget(host(_row(), textScale: largestTextScale, theme: phoneFontTheme, direction: TextDirection.rtl));
     expect(t.getRect(find.byType(SheenSwitch)).center.dx, lessThan(t.getRect(find.byType(SheenListRow)).center.dx));

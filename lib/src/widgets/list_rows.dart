@@ -174,7 +174,8 @@ enum SheenTrailingWrap {
   inline,
 
   /// The widget stays at the end of the row while the text keeps 5.5 times the row's text size beside it (93.5 points
-  /// at the default 17, about nine letters). Narrower, as at the largest text sizes or on a narrow phone, it moves to a
+  /// at the default 17, about nine letters) and room for its longest word, so no word breaks inside. Narrower, as at
+  /// the largest text sizes or on a narrow phone, it moves to a
   /// line of its own under the row, at the end and 6 below, and the text takes the room up to the row's end. The
   /// leading widget and the text stay centred on the first line.
   wrap,
@@ -249,7 +250,7 @@ class SheenTileRow extends StatelessWidget {
 
   /// What the row does with its [trailing] widget when it runs short of room: [SheenTrailingWrap.inline], the
   /// default, keeps it at the end of the row; [SheenTrailingWrap.wrap] moves it under the row once the text would get
-  /// less than 5.5 times the text size.
+  /// less than 5.5 times the text size, or less than its longest word.
   final SheenTrailingWrap trailingWrap;
 
   @override
@@ -386,6 +387,10 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
   RenderBox get _text => childForSlot(_WrapSlot.text)!;
   RenderBox get _trailing => childForSlot(_WrapSlot.trailing)!;
 
+  /// Whether the trailing widget goes under the row when the text would have [beside] of room next to it: less than
+  /// [minText], or less than the text's longest word, which would then break inside.
+  bool _wraps(double beside) => beside < math.max(_minText, _text.getMinIntrinsicWidth(double.infinity));
+
   _WrapLayout _layout(BoxConstraints constraints, ChildLayouter layoutChild) {
     assert(constraints.hasBoundedWidth, 'a SheenTileRow needs a bounded width');
     final width = constraints.maxWidth;
@@ -393,7 +398,7 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
     final lead = layoutChild(_leading, loose);
     final end = layoutChild(_trailing, loose);
     final beside = width - lead.width - _leadingGap - _trailingGap - end.width;
-    final wrap = beside < _minText;
+    final wrap = _wraps(beside);
     final textWidth = math.max(0.0, wrap ? width - lead.width - _leadingGap : beside);
     final textConstraints = BoxConstraints.tightFor(width: textWidth).enforce(loose);
     final text = layoutChild(_text, textConstraints);
@@ -455,7 +460,7 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
     final lead = _leading.getMaxIntrinsicWidth(double.infinity);
     final end = _trailing.getMaxIntrinsicWidth(double.infinity);
     final beside = width - lead - _leadingGap - _trailingGap - end;
-    final wrap = beside < _minText;
+    final wrap = _wraps(beside);
     final first = math.max(
       height(_leading, lead),
       height(_text, math.max(0, wrap ? width - lead - _leadingGap : beside)),
@@ -636,7 +641,8 @@ class SheenListRow extends StatelessWidget {
 
   /// What a [trailing] widget does when the row runs short of room, as on a [SheenTileRow]:
   /// [SheenTrailingWrap.inline], the default, keeps it at the row's end and narrows the text;
-  /// [SheenTrailingWrap.wrap] keeps it there while the text keeps 5.5 times the row's text size beside it, and moves it
+  /// [SheenTrailingWrap.wrap] keeps it there while the text keeps 5.5 times the row's text size and its longest word
+  /// beside it, and moves it
   /// under the text, at the end, otherwise, as at the largest text sizes, where a switch beside its title would leave
   /// the title room for a few letters a line. It applies to a row with a [trailing] widget and no [value] whose ends
   /// centre on the row ([SheenRowTrailingAlign.center]).

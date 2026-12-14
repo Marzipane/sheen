@@ -15,26 +15,23 @@ final _endF = find.byKey(const ValueKey('end'));
 final _rowF = find.byType(SheenTileRow);
 
 /// The text column: the caption, title and subtitle.
-final _textF = find.ancestor(of: find.text('Team meeting'), matching: find.byType(Column)).first;
+/// The title: its words keep under 5.5 times the text size, so the room alone decides where the trailing widget goes.
+const _title = 'Team call';
+
+final _textF = find.ancestor(of: find.text(_title), matching: find.byType(Column)).first;
 
 /// The row width at which the text column keeps exactly 5.5 times the 17-point text size at [scale]: the 30-point
 /// leading widget, 12, the text, 12 and the 80-point trailing widget.
 double _edge(double scale) => 30 + 12 + 5.5 * 17 * scale + 12 + 80;
 
-Widget _row(double width, {SheenTrailingWrap? wrap, Widget? trailing = _end}) => SizedBox(
+Widget _row(double width, {SheenTrailingWrap? wrap, Widget? trailing = _end, String title = _title}) => SizedBox(
   width: width,
   child: wrap == null
-      ? SheenTileRow(
-          leading: _lead,
-          caption: 'Today',
-          title: 'Team meeting',
-          subtitle: '10:00 to 11:00',
-          trailing: trailing,
-        )
+      ? SheenTileRow(leading: _lead, caption: 'Today', title: title, subtitle: '10:00 to 11:00', trailing: trailing)
       : SheenTileRow(
           leading: _lead,
           caption: 'Today',
-          title: 'Team meeting',
+          title: title,
           subtitle: '10:00 to 11:00',
           trailing: trailing,
           trailingWrap: wrap,
@@ -113,6 +110,15 @@ void main() {
       _expectInline(t, TextDirection.rtl);
       await t.pumpWidget(host(_row(_edge(1) - .5, wrap: SheenTrailingWrap.wrap), direction: TextDirection.rtl));
       _expectWrapped(t, TextDirection.rtl);
+    });
+
+    testWidgets('a word wider than the room beside the trailing widget moves it under, so the word keeps to a line', (
+      t,
+    ) async {
+      // 60 past the edge: more than 5.5 times the text size, less than the one long word of the title
+      await t.pumpWidget(host(_row(_edge(1) + 60, wrap: SheenTrailingWrap.wrap, title: 'Teammeetings')));
+      expect(t.getRect(_endF).top, greaterThan(t.getRect(find.text('Teammeetings')).bottom));
+      expect(wordsSplit(t, _rowF), isEmpty);
     });
 
     testWidgets('the threshold grows with the text size', (t) async {
