@@ -1,3 +1,16 @@
+## 0.6.33
+
+Rows with a glyph keep long words whole at the largest text sizes. Where the words already fit beside the glyph,
+nothing moves.
+
+### Fixed
+
+- `SheenListRow` and `SheenTileRow` with `SheenTrailingWrap.wrap`: when the title's longest word would not fit beside
+  the leading glyph, the glyph goes on a line of its own above the text, at the start, and the text takes the row's
+  whole width ("Mastercar / d" and "Profession / als" before). The decision comes from the measured word, not a text
+  size threshold; the trailing widget still goes beside or under the text as in 0.6.32. A word wider than the whole row
+  still breaks, at the reader's text size.
+
 ## 0.6.32
 
 Rows, choices and chips keep their words whole at the largest text sizes. Where everything already fit, nothing moves.
