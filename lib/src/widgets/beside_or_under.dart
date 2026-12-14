@@ -17,6 +17,19 @@ enum BesideRest {
   end,
 }
 
+/// How the two parts of a [BesideOrUnder] line up side by side when it has no [BesideOrUnder.baseline].
+///
+/// Not exported: sheen's own widgets lay out with it.
+///
+/// {@category Layout}
+enum BesideAlign {
+  /// Their tops line up.
+  top,
+
+  /// They centre on each other: the shorter part sits in the middle of the taller one's height.
+  center,
+}
+
 /// The two slots of a [BesideOrUnder].
 enum _Part {
   /// The part at the start, or on top.
@@ -28,7 +41,7 @@ enum _Part {
 
 /// Two parts side by side while the width is at least [needs], else [start] across the width with [end] under it,
 /// [stackGap] lower, at the end. Beside each other, the part [rest] names takes the room the other leaves, [gap] away
-/// from it; their tops line up, or their [baseline]s when one is given.
+/// from it; they line up as [align] says (their tops by default), or on their [baseline]s when one is given.
 ///
 /// A [LayoutBuilder] can't answer intrinsic sizes, so an [IntrinsicHeight] or [IntrinsicWidth] around one fails; this
 /// answers them. Not exported: [SheenKeyValueCard] and [SheenSectionLabel] lay out with it.
@@ -45,6 +58,7 @@ class BesideOrUnder extends StatelessWidget {
     required this.gap,
     required this.stackGap,
     this.baseline,
+    this.align = BesideAlign.top,
   });
 
   /// The part at the start, or on top.
@@ -66,8 +80,11 @@ class BesideOrUnder extends StatelessWidget {
   /// [end]'s top, such as a link's tap area, overlap.
   final double stackGap;
 
-  /// The baseline the parts line up on side by side; their tops when null.
+  /// The baseline the parts line up on side by side; when null they line up as [align] says.
   final TextBaseline? baseline;
+
+  /// How the parts line up side by side when [baseline] is null: their tops (the default) or their centres.
+  final BesideAlign align;
 
   @override
   Widget build(BuildContext context) => _Slots(this);
@@ -95,6 +112,7 @@ class _Slots extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
     ..gap = layout.gap
     ..stackGap = layout.stackGap
     ..baseline = layout.baseline
+    ..align = layout.align
     ..textDirection = Directionality.of(context);
 
   @override
@@ -104,6 +122,7 @@ class _Slots extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
     ..gap = layout.gap
     ..stackGap = layout.stackGap
     ..baseline = layout.baseline
+    ..align = layout.align
     ..textDirection = Directionality.of(context);
 }
 
@@ -144,6 +163,13 @@ class _RenderBesideOrUnder extends RenderBox with SlottedContainerRenderObjectMi
   set baseline(TextBaseline? value) {
     if (value == _baseline) return;
     _baseline = value;
+    markNeedsLayout();
+  }
+
+  BesideAlign _align = BesideAlign.top;
+  set align(BesideAlign value) {
+    if (value == _align) return;
+    _align = value;
     markNeedsLayout();
   }
 
@@ -197,6 +223,10 @@ class _RenderBesideOrUnder extends RenderBox with SlottedContainerRenderObjectMi
       final line = math.max(startBase, endBase);
       startTop = line - startBase;
       endTop = line - endBase;
+    } else if (_align == BesideAlign.center) {
+      final tallest = math.max(startSize.height, endSize.height);
+      startTop = (tallest - startSize.height) / 2;
+      endTop = (tallest - endSize.height) / 2;
     }
     final height = math.max(startTop + startSize.height, endTop + endSize.height);
     return (

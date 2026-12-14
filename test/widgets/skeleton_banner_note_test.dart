@@ -135,13 +135,15 @@ void main() {
         _expectBlock(t, circle, const CircleBorder());
         final title = _blockOf(find.text('Prices changed'));
         expect(t.getSize(title), t.getSize(find.text('Prices changed')));
-        _expectBlock(t, title, _corners);
+        // the title and the message stack with no space between them: each paints an inset line block, so the two
+        // read apart (R-66)
+        _expectBlock(t, title, const SheenSkeletonLineShape());
         final message = _blockOf(find.text('Two items cost less today.'));
         final link = t.getRect(find.byType(SheenTextLink));
         final column = 360 - 14 - 10 - 36 - SheenSpace.m - SheenSpace.s - link.width;
         expect(t.getSize(message).width, moreOrLessEquals(column));
         expect(t.getSize(message).height, t.getSize(find.text('Two items cost less today.')).height);
-        _expectBlock(t, message, _corners);
+        _expectBlock(t, message, const SheenSkeletonLineShape());
         // the title and the message start where the text does, after the circle
         final banner = t.getRect(find.byType(SheenActionBanner));
         for (final block in [title, message]) {

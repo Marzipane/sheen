@@ -4,7 +4,8 @@ import 'package:sheen/sheen.dart';
 
 /// The small action inside a [SheenToast] or a [SheenActionBanner] (with [SheenBannerAction.button]): a tonal capsule
 /// 40 high, taller at large text sizes, in a tap area of at least [SheenSpace.hit], its label in [styleOf]. With
-/// [onTap] null it dims to [SheenOpacity.disabled].
+/// [onTap] null it dims to [SheenOpacity.disabled], except inside a [SheenSkeletonScope], where its block keeps the
+/// skeleton's full strength.
 ///
 /// sheen's own part: the package does not export it.
 ///
@@ -50,8 +51,11 @@ class SheenCapsuleAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sheen;
+    // inside a SheenSkeletonScope the capsule is a block of the skeleton, which a page that loads draws whole, its
+    // action not yet set
+    final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     return Opacity(
-      opacity: onTap == null ? SheenOpacity.disabled : 1,
+      opacity: onTap == null && !skeleton ? SheenOpacity.disabled : 1,
       child: SheenPressable(
         key: targetKey,
         onTap: onTap,
