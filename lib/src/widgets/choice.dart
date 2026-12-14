@@ -272,6 +272,8 @@ class SheenChoiceGroup<T> extends StatelessWidget {
                   titleWeight: SheenWeight.bold,
                   density: SheenRowDensity.medium,
                   trailing: Visibility.maintain(visible: shown != null && c.value == shown, child: _check(t)),
+                  // at the largest text the check goes under the words rather than breaking a word beside it
+                  trailingWrap: SheenTrailingWrap.wrap,
                   onTap: () => onPick(c.value),
                 ),
               ),
