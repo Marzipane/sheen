@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart';
 /// [SheenLeadBeside] and the rows that lay out a leading glyph with their own render objects.
 ///
 /// Not exported: sheen's own render objects share it.
+///
+/// {@category Layout}
 bool leadGoesAbove({required double width, required double lead, required double gap, required double longestWord}) =>
     lead > 0 && longestWord > width - lead - gap;
 

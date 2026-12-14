@@ -78,12 +78,17 @@ void main() {
             final tile = t.getRect(_icon(_row('Add a new address'), SheenIcons.plus));
             final chevron = t.getRect(_icon(_row('Add a new address'), SheenIcons.chevron));
             final title = t.getRect(find.text('Add a new address'));
-            if (dir == TextDirection.ltr) {
-              expect(tile.right, lessThanOrEqualTo(title.left));
-              expect(chevron.left, greaterThanOrEqualTo(title.right));
+            final ltr = dir == TextDirection.ltr;
+            expect(ltr ? chevron.left : title.left, greaterThanOrEqualTo(ltr ? title.right : chevron.right));
+            if (scale == 1) {
+              expect(ltr ? title.left : tile.left, greaterThanOrEqualTo(ltr ? tile.right : title.right));
             } else {
-              expect(tile.left, greaterThanOrEqualTo(title.right));
-              expect(chevron.right, lessThanOrEqualTo(title.left));
+              // at the largest text "address" (seven squares of the test font) won't fit beside the tile: the tile
+              // goes above the title, at the row's start
+              expect(tile.bottom, lessThanOrEqualTo(title.top));
+              // the glyph, inside its tile's inset, from the words' start
+              final inset = ltr ? tile.left - title.left : title.right - tile.right;
+              expect(inset, inInclusiveRange(0, 12));
             }
             // the choices' tile and the action's line up
             final homeTile = t.getRect(_icon(_row('Home'), SheenIcons.home));

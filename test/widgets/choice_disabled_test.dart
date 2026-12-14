@@ -98,10 +98,21 @@ void main() {
                 matching: find.byWidgetPredicate((w) => w is SheenIcon && w.name == SheenIcons.heart),
               ),
             );
-            if (dir == TextDirection.ltr) {
-              expect(tile.left, lessThan(t.getRect(find.text('Mum')).left));
+            final mum = t.getRect(find.text('Mum'));
+            if (scale == 1) {
+              if (dir == TextDirection.ltr) {
+                expect(tile.left, lessThan(mum.left));
+              } else {
+                expect(tile.right, greaterThan(mum.right));
+              }
             } else {
-              expect(tile.right, greaterThan(t.getRect(find.text('Mum')).right));
+              // at the largest text the reason's "covered" (seven squares of the test font) won't fit beside the
+              // tile: the tile goes above the title, at the row's start
+              expect(tile.bottom, lessThanOrEqualTo(mum.top));
+              final ltr = dir == TextDirection.ltr;
+              // the glyph, inside its tile's inset, from the words' start
+              final inset = ltr ? tile.left - mum.left : mum.right - tile.right;
+              expect(inset, inInclusiveRange(0, 12));
             }
           },
         );
