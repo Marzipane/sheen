@@ -112,7 +112,10 @@ void main() {
     ) async {
       for (final dir in TextDirection.values) {
         await t.pumpWidget(
-          host(row(density: SheenRowDensity.comfortable, icon: null, subtitle: 'Tue 27 Oct'), direction: dir),
+          host(
+            row(density: SheenRowDensity.comfortable, icon: null, subtitle: 'Tue 27 Oct'),
+            direction: dir,
+          ),
         );
         // 14, the title's 26, the subtitle's 16.9 set whole at 17, and 14: the web row's 70.4 to the whole point
         expect(t.getSize(find.byType(SheenListRow)).height, 71, reason: '$dir');

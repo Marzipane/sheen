@@ -123,7 +123,19 @@ class SheenToolbarSummary extends StatelessWidget {
   }
 }
 
-/// An inline toolbar title (17 points, semibold).
+/// The size of a [SheenToolbarTitle] on its own line, and of a [SheenPage.barTitle] with no detail.
+///
+/// {@category Navigation}
+enum SheenBarTitleSize {
+  /// [SheenType.headline]: 17 points, semibold, as iOS sets a navigation bar's title.
+  headline,
+
+  /// [SheenType.subhead] in semibold on a line of 1.2: 15 points, as sheen's web pages set the title in a bar's
+  /// capsule, and as a title over a [SheenToolbarTitle.detail] sets, so a bar keeps one size with or without a detail.
+  subhead,
+}
+
+/// An inline toolbar title (17 points, semibold; 15 with [size] [SheenBarTitleSize.subhead] or over a [detail]).
 ///
 /// Inside a [SheenSkeletonScope] an empty [text] or [detail], such as a title a page doesn't know yet, is a block at
 /// its line's height, 9 widths of its figure zero wide for the title and 6 for the detail. A line with words stays.
@@ -131,13 +143,17 @@ class SheenToolbarSummary extends StatelessWidget {
 /// {@category Navigation}
 class SheenToolbarTitle extends StatelessWidget {
   /// A title showing [text], with [detail] under it.
-  const SheenToolbarTitle(this.text, {super.key, this.detail});
+  const SheenToolbarTitle(this.text, {super.key, this.detail, this.size = SheenBarTitleSize.headline});
 
   /// The title.
   final String text;
 
   /// A second, smaller line under the title, such as the step of a flow.
   final String? detail;
+
+  /// The title's size on its own line: [SheenBarTitleSize.headline], 17 points (the default), or
+  /// [SheenBarTitleSize.subhead], 15. Over a [detail] the title is always 15.
+  final SheenBarTitleSize size;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withNoTextScaling(child: Builder(builder: _build));
@@ -156,10 +172,15 @@ class SheenToolbarTitle extends StatelessWidget {
           )
         : Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
     final line = detail;
+    // the title of a two-line bar, as SheenToolbarSummary sets it, and of sheen's web bars
+    final subhead = t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text, height: 1.2);
     if (line == null) {
       return Semantics(
         header: true,
-        child: lineOf(text, t.type.headline.copyWith(color: t.colors.text), _titleBlockZeros),
+        child: lineOf(text, switch (size) {
+          SheenBarTitleSize.headline => t.type.headline.copyWith(color: t.colors.text),
+          SheenBarTitleSize.subhead => subhead,
+        }, _titleBlockZeros),
       );
     }
     // two lines in the bar's height, as SheenToolbarSummary sets them
@@ -169,11 +190,7 @@ class SheenToolbarTitle extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            lineOf(
-              text,
-              t.type.subhead.copyWith(fontWeight: FontWeight.w600, color: t.colors.text, height: 1.2),
-              _titleBlockZeros,
-            ),
+            lineOf(text, subhead, _titleBlockZeros),
             lineOf(line, t.type.caption.copyWith(color: t.colors.textSecondary, height: 1.2), _detailBlockZeros),
           ],
         ),

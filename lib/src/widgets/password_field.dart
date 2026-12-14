@@ -25,6 +25,7 @@ class SheenPasswordField extends StatefulWidget {
     this.onSubmitted,
     this.error,
     this.look = SheenFieldLook.above,
+    this.errorLine = SheenErrorLine.under,
   });
 
   /// The field's label, above the box or, with [SheenFieldLook.inset], inside it.
@@ -47,6 +48,10 @@ class SheenPasswordField extends StatefulWidget {
 
   /// An error message under the field.
   final String? error;
+
+  /// Whether the [error] message shows under the field (the default) or only turns the ring red, as on
+  /// [SheenTextField.errorLine].
+  final SheenErrorLine errorLine;
 
   /// The label above the box (the default) or inside it, as on [SheenTextField.look]. The eye button stays at the end
   /// of the password's line.
@@ -74,6 +79,7 @@ class _SheenPasswordFieldState extends State<SheenPasswordField> {
       textCapitalization: TextCapitalization.none,
       keyboardType: TextInputType.visiblePassword,
       error: widget.error,
+      errorLine: widget.errorLine,
       look: widget.look,
       trailing: SheenPressable(
         onTap: () => setState(() => _shown = !_shown),

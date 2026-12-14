@@ -62,6 +62,7 @@ class SheenTextField extends StatefulWidget {
     this.minLines,
     this.maxLines = 1,
     this.look = SheenFieldLook.above,
+    this.errorLine = SheenErrorLine.under,
   }) : assert(minLines == null || minLines > 0),
        assert(maxLines == null || maxLines > 0),
        assert(minLines == null || maxLines == null || minLines <= maxLines);
@@ -79,8 +80,13 @@ class SheenTextField extends StatefulWidget {
   /// the secondary text colour. Unlike [placeholder] it stays while the field has text.
   final String? hint;
 
-  /// An error message; it turns the ring red and shows under the field.
+  /// An error message; it turns the ring red and, with [errorLine] [SheenErrorLine.under] (the default), shows under
+  /// the field.
   final String? error;
+
+  /// Whether the [error] message shows under the field ([SheenErrorLine.under], the default) or only turns the ring
+  /// red ([SheenErrorLine.none]), for a screen that says why elsewhere, such as in an alert under the field.
+  final SheenErrorLine errorLine;
 
   /// At the end of the label's line: a quiet note (Optional) or a small action (Clear).
   final Widget? labelTrailing;
@@ -160,6 +166,19 @@ class SheenTextField extends StatefulWidget {
 
   @override
   State<SheenTextField> createState() => _SheenTextFieldState();
+}
+
+/// What a [SheenTextField] or a [SheenPasswordField] with an error shows besides its red ring.
+///
+/// {@category Inputs}
+enum SheenErrorLine {
+  /// The message under the field in the danger colour, 6 below the box; a screen reader hears it as it appears.
+  under,
+
+  /// The red ring alone, the field at its usual size, as sheen's web pages ring a field whose reason an alert under
+  /// it gives. Show the reason elsewhere on the screen, where a screen reader reaches it, such as in a
+  /// [SheenActionBanner].
+  none,
 }
 
 /// Where a [SheenTextField] puts its label, and how its box looks.
@@ -430,7 +449,7 @@ class _SheenTextFieldState extends State<SheenTextField> {
           )
         else
           SheenSkeletonBlock(child: box),
-        if (hasError) ...[
+        if (hasError && widget.errorLine == SheenErrorLine.under) ...[
           const SizedBox(height: 6),
           SheenSkeletonBlock(
             fit: SheenSkeletonFit.width,

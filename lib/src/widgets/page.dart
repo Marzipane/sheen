@@ -87,6 +87,7 @@ class SheenPage extends StatefulWidget {
     this.barTitle,
     this.barDetail,
     this.barTitleFit = SheenBarTitleFit.text,
+    this.barTitleSize = SheenBarTitleSize.headline,
     this.aboveTitle,
     this.centered,
     this.close = false,
@@ -118,6 +119,11 @@ class SheenPage extends StatefulWidget {
   /// Inside a [SheenSkeletonScope] an empty [barTitle] or [barDetail], for a page that doesn't know them yet, is a
   /// block at its line's height in the capsule, as [SheenToolbarTitle] draws it. A line with words stays.
   final String? barDetail;
+
+  /// The size of [barTitle] with no [barDetail], as [SheenToolbarTitle.size]: [SheenBarTitleSize.headline], 17
+  /// points (the default), or [SheenBarTitleSize.subhead], 15, as sheen's web pages set a bar's title and as the title
+  /// sets over a [barDetail].
+  final SheenBarTitleSize barTitleSize;
 
   /// How [barTitle]'s capsule takes the bar: sized to its text and centred (the default), filling the bar between its
   /// buttons, or running from the start button to the end inset when no [trailing] control takes the end.
@@ -493,7 +499,9 @@ class _SheenPageState extends State<SheenPage> {
                 child: fills
                     ? SheenGlass(
                         padding: const EdgeInsets.symmetric(horizontal: SheenSpace.ml),
-                        child: Center(child: SheenToolbarTitle(w.barTitle!, detail: w.barDetail)),
+                        child: Center(
+                          child: SheenToolbarTitle(w.barTitle!, detail: w.barDetail, size: w.barTitleSize),
+                        ),
                       )
                     : Center(
                         child: switch ((w.barTitle, title)) {
@@ -502,7 +510,7 @@ class _SheenPageState extends State<SheenPage> {
                               horizontal: SheenSpace.l,
                               vertical: w.barDetail == null ? SheenSpace.s : SheenSpace.xs,
                             ),
-                            child: SheenToolbarTitle(bar, detail: w.barDetail),
+                            child: SheenToolbarTitle(bar, detail: w.barDetail, size: w.barTitleSize),
                           ),
                           // repeats the large title, so screen readers skip it
                           (null, final String large) => ExcludeSemantics(
