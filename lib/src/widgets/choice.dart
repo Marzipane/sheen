@@ -199,6 +199,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
     this.color,
     this.look = SheenChoiceLook.list,
     this.actions = const [],
+    this.shadow = SheenCardShadow.soft,
   });
 
   /// The side of the square a [SheenChoiceLook.tiles] card sets its [SheenChoice.leading] or [SheenChoice.icon] in:
@@ -226,6 +227,11 @@ class SheenChoiceGroup<T> extends StatelessWidget {
   /// Rows after the choices, in the same card, that do something rather than pick a value, such as "Add a new
   /// address"; none by default. [SheenChoiceLook.list] only.
   final List<SheenChoiceAction> actions;
+
+  /// The shadow of the list's card in the light theme, handed to its [SheenListGroup.shadow]: the card's soft shadow
+  /// (the default), or [SheenCardShadow.none] for a flat list, as sheen's web pages set a list of choices.
+  /// [SheenChoiceLook.list] only: the tiles keep their own look.
+  final SheenCardShadow shadow;
 
   @override
   Widget build(BuildContext context) {
@@ -256,6 +262,7 @@ class SheenChoiceGroup<T> extends StatelessWidget {
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
     return SheenListGroup(
       color: color,
+      shadow: shadow,
       children: [
         for (final c in choices)
           if (c.enabled || skeleton)

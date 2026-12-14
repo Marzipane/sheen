@@ -93,9 +93,42 @@ void main() {
       expect(rowBox.bottom - t.getRect(find.byType(SheenStatusPill)).bottom, 14);
     });
 
-    testWidgets('a one-line row without a tile is at least 52 high', (t) async {
-      await t.pumpWidget(host(row(density: SheenRowDensity.comfortable, icon: null)));
+    testWidgets('a one-line row without a tile is 54 high: its title on the web row\'s line of 1.5, 14 above and '
+        'below, as `.sheen-list-row`', (t) async {
+      for (final dir in TextDirection.values) {
+        await t.pumpWidget(host(row(density: SheenRowDensity.comfortable, icon: null), direction: dir));
+        final rowBox = t.getRect(find.byType(SheenListRow));
+        // the text engine sets the line of 25.5 whole, at 26
+        expect(rowBox.height, 54, reason: '$dir');
+        final title = t.getRect(find.text('Order'));
+        expect(title.height, 26, reason: '$dir');
+        expect(title.top - rowBox.top, 14, reason: '$dir');
+        expect(t.widget<Text>(find.text('Order')).style!.leadingDistribution, TextLeadingDistribution.even);
+      }
+    });
+
+    testWidgets('a row with a subtitle is 71 high: the title\'s line of 1.5, the subtitle\'s 13 on a line of 1.3', (
+      t,
+    ) async {
+      for (final dir in TextDirection.values) {
+        await t.pumpWidget(
+          host(row(density: SheenRowDensity.comfortable, icon: null, subtitle: 'Tue 27 Oct'), direction: dir),
+        );
+        // 14, the title's 26, the subtitle's 16.9 set whole at 17, and 14: the web row's 70.4 to the whole point
+        expect(t.getSize(find.byType(SheenListRow)).height, 71, reason: '$dir');
+        expect(t.getRect(find.text('Tue 27 Oct')).top, t.getRect(find.text('Order')).bottom, reason: '$dir');
+      }
+    });
+
+    testWidgets('a one-line row with smaller text is still at least 52 high', (t) async {
+      await t.pumpWidget(host(row(density: SheenRowDensity.comfortable, icon: null), textScale: .8));
       expect(t.getSize(find.byType(SheenListRow)).height, 52);
+    });
+
+    testWidgets('the value sets on the same line of 1.5 as the title', (t) async {
+      await t.pumpWidget(host(row(density: SheenRowDensity.comfortable, icon: null)));
+      final value = t.widgetList<Text>(find.byType(Text)).firstWhere((x) => x.data != 'Order' && x.data != null);
+      expect(value.style!.height, 1.5);
     });
   });
 

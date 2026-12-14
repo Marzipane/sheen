@@ -181,9 +181,10 @@ class SheenSkeletonBlock extends StatelessWidget {
 /// How far in from the top and from the bottom of its box a line's block paints.
 const double _lineInset = 3;
 
-/// A line's block for lines stacked with no space between them, as a [SheenTileRow]'s caption, title and subtitle: the
-/// rounded block of a skeleton, 3 points in from the top and bottom of the line's box, so the lines read as lines,
-/// not one block. The box keeps its place, so nothing moves when the content arrives.
+/// A line's block for lines stacked with no space between them, as a [SheenTileRow]'s caption, title and subtitle, a
+/// [SheenListRow]'s title and subtitle, or a [SheenActionBanner]'s title and message: the rounded block of a skeleton,
+/// 3 points in from the top and bottom of the line's box, so the lines read as lines, not one block. The box keeps its
+/// place, so nothing moves when the content arrives.
 ///
 /// {@category Feedback}
 class SheenSkeletonLineShape extends ShapeBorder {

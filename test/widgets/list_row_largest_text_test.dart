@@ -16,10 +16,11 @@ const _title = 'Weekly report';
 const _sub = 'Monday, 3 items';
 
 /// A comfortable first-line row with the value "12" and a "Confirmed" pill in a 300-point list at the standard size,
-/// left to right: the row, the value and the pill side by side under the text.
-const _fitRow = Rect.fromLTRB(2, 0, 298, 98),
-    _fitValue = Rect.fromLTRB(60, 60, 94, 82),
-    _fitPill = Rect.fromLTRB(106, 58, 243, 84);
+/// left to right: the row, the value and the pill side by side under the text. 0.6.21's rects, with the title and the
+/// value on the web row's line of 1.5 since 0.6.34: the title's line 4 taller, the value as tall as the pill.
+const _fitRow = Rect.fromLTRB(2, 0, 298, 102),
+    _fitValue = Rect.fromLTRB(60, 62, 94, 88),
+    _fitPill = Rect.fromLTRB(106, 62, 243, 88);
 
 /// [r] mirrored on the 800-point test screen, as a right-to-left page sets it.
 Rect _mirror(Rect r) => Rect.fromLTRB(800 - r.right, r.top, 800 - r.left, r.bottom);
@@ -201,7 +202,7 @@ void main() {
           expect(shown.right, column.right);
           expect(shown.left - pill.right, 12);
         }
-        // the rects 0.6.21 gave them, on an 800-point test screen
+        // the rects 0.6.34 gives them, on an 800-point test screen
         final ltr = direction == TextDirection.ltr;
         expect(t.getRect(find.byType(SheenListRow)), ltr ? _fitRow : _mirror(_fitRow));
         expect(shown, ltr ? _fitValue : _mirror(_fitValue));

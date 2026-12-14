@@ -31,7 +31,9 @@ enum SheenRowDensity {
   medium,
 
   /// The list row of sheen's web pages: at least 52 high, 16 at the sides and 14 above and below, with 14 between the
-  /// tile, the text, the value and the trailing widget or chevron. A one-line row with a glyph tile is 58 high.
+  /// tile, the text, the value and the trailing widget or chevron. The title and the value set on the web row's line of
+  /// 1.5, so a one-line row is about 54 high and one with a subtitle about 70, as the web row; one with a glyph tile is
+  /// 58.
   comfortable,
 }
 
@@ -70,6 +72,10 @@ const double _comfortableTop = 14;
 
 /// The space between a [SheenRowDensity.comfortable] row's parts.
 const double _comfortableGap = 14;
+
+/// The line height of a [SheenRowDensity.comfortable] row's title and value, a multiple of their size: the 1.5 of the
+/// text of sheen's web pages (`.sheen`'s `17px/1.5`), which `.sheen-list-row` keeps.
+const double _comfortableLine = 1.5;
 
 /// Where a [SheenListRow] puts its [SheenListRow.value] and [SheenListRow.trailing] widget.
 ///
@@ -161,8 +167,10 @@ Widget _glyphTile(
 /// and inside a [SheenSkeletonScope] it becomes a block of its own size.
 Widget _leadingSlot(Widget leading) => ExcludeSemantics(child: SheenSkeletonBlock(child: leading));
 
-/// A line of a row's text, a block as wide as the text column inside a [SheenSkeletonScope].
-Widget _line(Widget text) => SheenSkeletonBlock(fit: SheenSkeletonFit.width, child: text);
+/// A line of a row's text, a block as wide as the text column inside a [SheenSkeletonScope]. A line stacked on another
+/// with no space between them takes [shape] [SheenSkeletonLineShape], so the two blocks read apart.
+Widget _line(Widget text, {ShapeBorder? shape}) =>
+    SheenSkeletonBlock(fit: SheenSkeletonFit.width, shape: shape, child: text);
 
 /// The alignment of a row's own texts: at the start of their column, also inside a [DefaultTextStyle] that centres
 /// its text, such as a [SheenStatusScreen]'s details.
@@ -546,13 +554,17 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
 /// {@category Content}
 class SheenListGroup extends StatelessWidget {
   /// A group of [children].
-  const SheenListGroup({super.key, required this.children, this.color});
+  const SheenListGroup({super.key, required this.children, this.color, this.shadow = SheenCardShadow.soft});
 
   /// The rows.
   final List<Widget> children;
 
   /// The group's ground; by default [SheenColors.surface] on the page (as cards) and [SheenColors.surfaceMuted] inside a sheet ([SheenNested]).
   final Color? color;
+
+  /// The group's shadow in the light theme, as [SheenCard.shadow]: the card's soft shadow (the default), or
+  /// [SheenCardShadow.none] for a flat group, as sheen's web pages set a grouped list.
+  final SheenCardShadow shadow;
 
   @override
   Widget build(BuildContext context) {
@@ -561,6 +573,7 @@ class SheenListGroup extends StatelessWidget {
     // SheenCard picks the level's surface (the surface on the page, the muted surface flat inside a sheet)
     final card = SheenCard(
       color: color,
+      shadow: shadow,
       radius: 20,
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Column(
@@ -718,10 +731,20 @@ class SheenListRow extends StatelessWidget {
     };
     final firstLine = trailingAlign == SheenRowTrailingAlign.firstLine;
     final gap = firstLine ? _firstLineGap : densityGap;
-    final titleStyle = t.type.body.copyWith(color: tone?.color(t.colors) ?? t.colors.text, fontWeight: titleWeight);
+    // the web row sets its title and value on the page's line of 1.5; the denser rows keep the type's own
+    final line = switch (density) {
+      SheenRowDensity.comfortable => const TextStyle(
+        height: _comfortableLine,
+        leadingDistribution: TextLeadingDistribution.even,
+      ),
+      SheenRowDensity.compact || SheenRowDensity.medium => const TextStyle(),
+    };
+    final titleStyle = t.type.body
+        .copyWith(color: tone?.color(t.colors) ?? t.colors.text, fontWeight: titleWeight)
+        .merge(line);
     // inside a SheenSkeletonScope the row is a skeleton: blocks for its parts, no chevron, no taps, nothing to read
     final skeleton = SheenSkeletonScope.pulseOf(context) != null;
-    final valueStyle = valueFigures.apply(t.type.body.copyWith(color: t.colors.textSecondary));
+    final valueStyle = valueFigures.apply(t.type.body.copyWith(color: t.colors.textSecondary).merge(line));
     // on one line beside the text, ellipsized when it runs out of room
     final valueText = SheenSkeletonBlock(
       child: Text(value ?? '', textAlign: _textAlign, maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle),
@@ -739,10 +762,18 @@ class SheenListRow extends StatelessWidget {
             ),
     );
     final subStyle = t.type.footnote.copyWith(color: t.colors.textSecondary);
-    final titleLine = _line(Text(title, textAlign: _textAlign, style: titleStyle));
+    // the title and the subtitle stack with no space between them: as blocks they would touch
+    final stackedShape = subtitle == null ? null : const SheenSkeletonLineShape();
+    final titleLine = _line(
+      Text(title, textAlign: _textAlign, style: titleStyle),
+      shape: stackedShape,
+    );
     final subtitleLine = switch ((subtitle, subtitleLeading)) {
       (null, _) => null,
-      (final sub?, null) => _line(Text(sub, textAlign: _textAlign, style: subStyle)),
+      (final sub?, null) => _line(
+        Text(sub, textAlign: _textAlign, style: subStyle),
+        shape: stackedShape,
+      ),
       (final sub?, final lead?) => Row(
         children: [
           ExcludeSemantics(child: SheenSkeletonBlock(child: lead)),
@@ -750,6 +781,7 @@ class SheenListRow extends StatelessWidget {
           Flexible(
             child: _line(
               Text(sub, textAlign: _textAlign, maxLines: 1, overflow: TextOverflow.ellipsis, style: subStyle),
+              shape: stackedShape,
             ),
           ),
         ],

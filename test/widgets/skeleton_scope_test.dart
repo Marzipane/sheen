@@ -66,7 +66,8 @@ void main() {
           find.descendant(of: find.byType(SheenListRow).last, matching: find.byType(SheenIcon)).first,
         );
         expect(_decorationOf(t, round).shape, const CircleBorder());
-        // the title and the subtitle: as wide as the text column, as tall as their lines, 7-point corners
+        // the title and the subtitle: as wide as the text column, as tall as their lines; stacked with no space
+        // between them, each paints an inset line block, so the two read apart (R-66)
         final title = _blockOf(find.text('Order')), subtitle = _blockOf(find.text('Tomorrow, 10:00'));
         final column = t.getRect(find.ancestor(of: find.text('Order'), matching: find.byType(Expanded)).first);
         expect(t.getRect(title).width, column.width);
@@ -75,7 +76,8 @@ void main() {
         expect(t.getSize(title).height, t.getSize(find.text('Order')).height);
         expect(t.getRect(subtitle).top, t.getRect(title).bottom);
         expect(_decorationOf(t, title).color, c.track);
-        expect(_decorationOf(t, title).shape, RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)));
+        expect(_decorationOf(t, title).shape, const SheenSkeletonLineShape());
+        expect(_decorationOf(t, subtitle).shape, const SheenSkeletonLineShape());
         // the pill and the value: blocks of their own size
         final pill = _blockOf(find.text('Booked'));
         expect(t.getSize(pill).height, 26);

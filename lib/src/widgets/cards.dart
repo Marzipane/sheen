@@ -4,14 +4,32 @@ import 'package:sheen/sheen.dart';
 
 import 'photo_fill.dart';
 
-/// A card: [SheenColors.surface] with 24-point corners and, in light, a soft two-layer shadow. Inside a sheet
-/// ([SheenNested]) it takes [SheenColors.surfaceMuted] and no shadow. It clips its child to its corners, and tells it
-/// its fill through a [SheenGround].
+/// The shadow of a [SheenCard] in the light theme.
+///
+/// {@category Content}
+enum SheenCardShadow {
+  /// The card's soft two-layer shadow ([SheenCard.lightShadow]).
+  soft,
+
+  /// No shadow: the card lies flat on the page, as sheen's web pages set a grouped list.
+  none,
+}
+
+/// A card: [SheenColors.surface] with 24-point corners and, in light, a soft two-layer shadow ([shadow]). Inside a
+/// sheet ([SheenNested]) it takes [SheenColors.surfaceMuted] and no shadow. It clips its child to its corners, and tells
+/// it its fill through a [SheenGround].
 ///
 /// {@category Content}
 class SheenCard extends StatelessWidget {
   /// A card around [child].
-  const SheenCard({super.key, required this.child, this.color, this.radius = 24, this.padding});
+  const SheenCard({
+    super.key,
+    required this.child,
+    this.color,
+    this.radius = 24,
+    this.padding,
+    this.shadow = SheenCardShadow.soft,
+  });
 
   /// The content.
   final Widget child;
@@ -24,6 +42,10 @@ class SheenCard extends StatelessWidget {
 
   /// Space inside the card.
   final EdgeInsetsGeometry? padding;
+
+  /// The shadow in the light theme: [SheenCardShadow.soft] (the default) or [SheenCardShadow.none]. In dark and
+  /// inside a sheet the card has none either way.
+  final SheenCardShadow shadow;
 
   /// The card's shadow in the light theme (fields on the page ground wear it too).
   static final List<BoxShadow> lightShadow = [
@@ -42,7 +64,7 @@ class SheenCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: t.isDark || nested ? null : lightShadow,
+        boxShadow: t.isDark || nested || shadow == SheenCardShadow.none ? null : lightShadow,
       ),
       child: SheenGround(color: fill, child: child),
     );
