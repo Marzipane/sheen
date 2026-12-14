@@ -3,25 +3,28 @@
 Looks that sheen's web pages draw and the Flutter widgets drew another way: a filled van for map pins, a flat danger
 button, a banner's capsule beside its words, comfortable rows at the web row's height, flat lists, a 15-point bar
 title, a red ring without a message under the field, and skeleton lines that stand apart. Each new look is an option.
-Apart from the fixes below, screens look as in 0.6.34.
+Two defaults change, listed under Changed: comfortable rows and the skeletons of stacked lines. Apart from those,
+screens look as in 0.6.34.
 
-### Fixed
+### Changed
 
-- `SheenRowDensity.comfortable`: the title and the value set on the web row's line of 1.5 (`.sheen-list-row`), so a
-  one-line row is 54 high instead of 52, and a row with a subtitle about 70. At larger text sizes each line keeps the
-  3.4 points of room the 1.5 adds at the usual size, and no more. Compact and medium rows keep their sizes.
-- `SheenListRow` with a subtitle in a `SheenSkeletonScope`: the title and the subtitle paint as two inset line blocks
-  (`SheenSkeletonLineShape`) with the row's ground between them, where they touched before. A `SheenChoiceGroup` of
-  choices with details loads as lines too. A one-line row keeps its block.
-- `SheenActionBanner` with a title and a message in a `SheenSkeletonScope`: the two paint as inset line blocks with
-  the note's fill between them. A capsule action with no `onAction` yet keeps the skeleton's full strength, where it
-  dimmed to 40 % before.
+- `SheenRowDensity.comfortable`: the title and the value set on the web row's line of 1.5 (`.sheen-list-row`), where
+  they took the type's 1.3. Each title line is 4 taller, and rows grow with it: a one-line row from 52 to 54 high (the
+  52 floor holds it to 2), a row with a subtitle from 67 to 71, a two-line title from 72 to 80, a two-line title with a
+  subtitle from 89 to 97. At larger text sizes each line keeps the 3.4 points of room the 1.5 adds at the usual size,
+  and no more. Compact and medium rows keep their sizes. An app's goldens with comfortable rows move by these heights.
+- Skeletons of stacked lines: a `SheenListRow` with a subtitle (and so a `SheenChoiceGroup` of choices with details)
+  and a `SheenActionBanner` with a title and a message paint the two lines as inset line blocks
+  (`SheenSkeletonLineShape`) with the ground between them, where the two blocks touched. A one-line row keeps its
+  block. A banner's capsule action with no `onAction` yet keeps the skeleton's full strength, where it dimmed to 40 %.
+  An app's goldens of such loading screens move.
 
 ### Added
 
 - `SheenIcons.vanFill`: a filled van on the stroke van's wheels, for map pins and badges.
   `renderSheenPlacePin(icon: SheenIcons.van)` draws it; before, the pin was an empty disc, and debug builds asserted
-  "Unknown sheen icon".
+  "Unknown sheen icon". A tab named `SheenIcons.van` keeps its outline, idle and selected, as in 0.6.34; name
+  `SheenIcons.vanFill` to fill it.
 - `SheenPrimaryVariant.flat` and `SheenGlassStyle.solid`: a flat capsule of the fill with no sheen, rim or shadow, and
   a 16-point label. With `SheenTone.danger` it is the plain red of a web page's danger button. `showSheenConfirmSheet`
   and `SheenConfirmSheetBody` take `primaryVariant`; `SheenActionBar` and `SheenStatusScreen` set a flat action 48
@@ -37,7 +40,8 @@ Apart from the fixes below, screens look as in 0.6.34.
   the default, keeps 17.
 - `SheenErrorLine` on `SheenTextField.errorLine` and `SheenPasswordField.errorLine`: `none` rings the field red for its
   `error` and leaves out the message under it, for a screen that gives the reason elsewhere, such as in an alert. The
-  field keeps its size. `under`, the default, keeps the message.
+  field keeps its size. A screen reader still hears the error: the field says its label with the error as its hint and
+  an invalid value, as the error appears. `under`, the default, keeps the message.
 
 ## 0.6.34
 
