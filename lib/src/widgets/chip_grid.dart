@@ -165,6 +165,11 @@ class _RenderChipGrid extends RenderBox
     size = constraints.constrain(Size(width, top));
   }
 
+  /// The first cell's baseline, as a [Row] of the cells would give it, so the grid lines up in a row aligned by baseline.
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToFirstActualBaseline(baseline);
+
   @override
   void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
 

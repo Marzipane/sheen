@@ -99,6 +99,27 @@ void main() {
     );
   });
 
+  testWidgets("the grid's baseline is its first cell's, so a row aligned by baseline places it right", (t) async {
+    await t.pumpWidget(
+      host(
+        const Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text('Starts'),
+            Expanded(child: _Grid()),
+          ],
+        ),
+      ),
+    );
+    // the paragraph's own baseline, read outside layout
+    double baseline(Finder text) =>
+        t.getTopLeft(text).dy +
+        // ignore: invalid_use_of_protected_member
+        t.renderObject<RenderParagraph>(text).computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    expect(baseline(find.text('Starts')), moreOrLessEquals(baseline(find.text('09:00'))));
+  });
+
   testWidgets('a single column never drops to none', (t) async {
     await t.pumpWidget(host(grid(columns: 1), textScale: 1.35));
     expect(faces(t).first.width, 360 - 32);
@@ -130,4 +151,15 @@ void main() {
     expect(SheenType.isLargeText(const TextScaler.linear(1.35)), isTrue);
     expect(SheenType.isLargeText(TextScaler.noScaling), isFalse);
   });
+}
+
+/// The grid of [grid] at the width a row gives it.
+class _Grid extends StatelessWidget {
+  const _Grid();
+
+  @override
+  Widget build(BuildContext context) => SheenChipRow(
+    layout: SheenChipLayout.grid,
+    children: [for (final l in _times) SheenChip(label: l, selected: false, onTap: () {})],
+  );
 }
