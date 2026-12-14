@@ -70,6 +70,39 @@ void main() {
     );
   });
 
+  testWidgets('a word wider than the whole row breaks only then, and keeps the text size the reader chose', (t) async {
+    // 300 wide: "conversation" is wider than the whole text column, the box already under it
+    await t.pumpWidget(
+      host(
+        SingleChildScrollView(
+          child: SizedBox(
+            width: 300,
+            child: SheenListRow(
+              title: 'Company and conversation',
+              titleWeight: SheenWeight.bold,
+              density: SheenRowDensity.comfortable,
+              trailing: SheenCheckBox(
+                value: false,
+                semanticLabel: 'Company and conversation',
+                tapTargetSize: SheenTapTargetSize.shrinkWrap,
+                onChanged: (_) {},
+              ),
+              trailingWrap: SheenTrailingWrap.wrap,
+            ),
+          ),
+        ),
+        textScale: largestTextScale,
+        theme: phoneFontTheme,
+      ),
+    );
+    expect(wordsSplit(t, find.byType(SheenListRow)), ['conversation']);
+    expect(MediaQuery.textScalerOf(t.element(find.text('Company and conversation'))).scale(1), largestTextScale);
+    expect(
+      t.getRect(find.byType(SheenCheckBox)).top,
+      greaterThanOrEqualTo(t.getRect(find.text('Company and conversation')).bottom),
+    );
+  });
+
   testWidgets('right to left the moved switch keeps to the row end, the left', (t) async {
     await t.pumpWidget(host(_row(), textScale: largestTextScale, theme: phoneFontTheme, direction: TextDirection.rtl));
     expect(t.getRect(find.byType(SheenSwitch)).center.dx, lessThan(t.getRect(find.byType(SheenListRow)).center.dx));
