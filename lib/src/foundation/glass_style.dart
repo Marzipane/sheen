@@ -68,6 +68,22 @@ class SheenGlassStyle with Diagnosticable {
     shadows: [cssShadow(0, 6, 16, accent.withValues(alpha: .24))],
   );
 
+  /// A solid fill of [color] and nothing on it: no body gradient, blur, rim, edge lines, highlight or shadow, the
+  /// same in light and dark. [SheenPrimaryVariant.flat] draws with it.
+  factory SheenGlassStyle.solid({required Color color}) => SheenGlassStyle(
+    tint: color,
+    body: [_w(0), _w(0)],
+    bodyStops: const [0, 1],
+    blur: 0,
+    saturation: 1,
+    brightness: 1,
+    rim: [_w(0), _w(0)],
+    rimStops: const [0, 1],
+    rimAngle: 180,
+    innerTop: _w(0),
+    shadows: const [],
+  );
+
   /// A CSS `box-shadow` as a [BoxShadow] with the same Gaussian: CSS takes the blur as 2σ, while Flutter's
   /// `blurRadius` maps to σ = r · 0.57735 + 0.5.
   static BoxShadow cssShadow(double x, double y, double blur, Color color) =>

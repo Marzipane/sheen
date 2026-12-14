@@ -310,8 +310,8 @@ class SheenStatusScreen extends StatelessWidget {
   /// bottom of the screen.
   final SheenPrimaryPlacement primaryPlacement;
 
-  /// The look of the primary action: accent glass (the default) or the calmer satin capsule, which also sets the
-  /// bar's height ([SheenActionBar.variant]).
+  /// The look of the primary action: accent glass (the default), the calmer satin capsule or the flat capsule, which
+  /// also sets the bar's height ([SheenActionBar.variant]).
   final SheenPrimaryVariant primaryVariant;
 
   /// The secondary action's label; no button when null. The button spans the screen, under the primary one.

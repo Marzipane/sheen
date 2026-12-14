@@ -41,6 +41,8 @@ final List<BoxShadow> _shadow = [
 ///
 /// [primaryTone] [SheenTone.danger] makes the primary button red with a white label ([SheenPrimaryButton.tone]), for
 /// an action that can't be undone, such as cancelling a booking. Null, the default, keeps the accent.
+/// [primaryVariant] gives the primary button its look ([SheenPrimaryButton.variant]): glass, the default, or
+/// [SheenPrimaryVariant.flat] for the plain red of a web page's danger button.
 ///
 /// ```dart
 /// final publish = await showSheenConfirmSheet(
@@ -60,6 +62,7 @@ Future<bool?> showSheenConfirmSheet({
   required String secondaryLabel,
   String? message,
   SheenTone? primaryTone,
+  SheenPrimaryVariant primaryVariant = SheenPrimaryVariant.glass,
 }) {
   final reduced = SheenMotion.reduced(context);
   final navigator = Navigator.of(context, rootNavigator: true);
@@ -82,6 +85,7 @@ Future<bool?> showSheenConfirmSheet({
           onPrimary: () => Navigator.of(c).pop(true),
           onSecondary: () => Navigator.of(c).pop(false),
           primaryTone: primaryTone,
+          primaryVariant: primaryVariant,
         ),
       ),
     ),
@@ -118,6 +122,7 @@ class SheenConfirmSheetBody extends StatelessWidget {
     required this.onSecondary,
     this.message,
     this.primaryTone,
+    this.primaryVariant = SheenPrimaryVariant.glass,
   });
 
   /// The question, such as "Publish this post?".
@@ -129,6 +134,11 @@ class SheenConfirmSheetBody extends StatelessWidget {
   /// The primary button's [SheenPrimaryButton.tone]: [SheenTone.danger] makes it red with a white label, for an action
   /// that can't be undone. Null, the default, keeps the accent.
   final SheenTone? primaryTone;
+
+  /// The primary button's [SheenPrimaryButton.variant]: accent glass, the default, the satin capsule, or
+  /// [SheenPrimaryVariant.flat], a flat capsule of the fill (with [primaryTone] [SheenTone.danger], the plain red of a
+  /// web page's danger button).
+  final SheenPrimaryVariant primaryVariant;
 
   /// The action's label.
   final String primaryLabel;
@@ -193,6 +203,7 @@ class SheenConfirmSheetBody extends StatelessWidget {
                     height: SheenControlSize.button,
                     onPressed: onPrimary,
                     tone: primaryTone,
+                    variant: primaryVariant,
                   ),
                   const SizedBox(height: SheenSpace.s),
                   SheenSecondaryButton(label: secondaryLabel, expand: true, onPressed: onSecondary),

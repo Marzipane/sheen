@@ -67,7 +67,7 @@ ShapeBorder _shapeOf(_LabelFit fit, double minHeight) => fit.stacks
     ? RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(minHeight / 2)))
     : const StadiumBorder();
 
-/// The two looks of a [SheenPrimaryButton], and of [SheenActionBar]'s button.
+/// The looks of a [SheenPrimaryButton], and of [SheenActionBar]'s button.
 ///
 /// {@category Buttons}
 enum SheenPrimaryVariant {
@@ -79,6 +79,11 @@ enum SheenPrimaryVariant {
   /// half-point highlight along the top, a soft rim and an accent shadow, the same in light and dark, and a 16-point
   /// label, as the secondary button's.
   satin,
+
+  /// A flat capsule of the fill alone, as sheen's web pages draw a plain filled button ([SheenGlassStyle.solid]): no
+  /// sheen, rim, highlight or shadow, the same in light and dark, and a 16-point label, as [satin]'s. With
+  /// [SheenTone.danger], the flat red of a web page's danger button.
+  flat,
 }
 
 /// The size of a [SheenPrimaryButton] or [SheenSecondaryButton].
@@ -184,14 +189,14 @@ class SheenPrimaryButton extends StatelessWidget {
   }) : onPressed = null,
        assert(tone == null || tone == SheenTone.info || tone == SheenTone.danger, _primaryTones);
 
-  /// The look: accent glass (the default) or the calmer satin capsule.
+  /// The look: accent glass (the default), the calmer satin capsule or the flat capsule.
   final SheenPrimaryVariant variant;
 
-  /// The colour the button fills with, in either [variant]. Null, the default, and [SheenTone.info] fill with the
+  /// The colour the button fills with, in any [variant]. Null, the default, and [SheenTone.info] fill with the
   /// accent. [SheenTone.danger] fills with the deal red of sheen's web pages ([SheenColors.badge]: #C62828 in light,
   /// #D93036 in dark) under a white label, for an action that can't be undone, such as cancelling a booking: the
-  /// variant's glass or satin recipe tinted red, its shadow red at the recipe's own strength. Loading and disabled
-  /// keep the red.
+  /// variant's glass or satin recipe tinted red, its shadow red at the recipe's own strength, or with
+  /// [SheenPrimaryVariant.flat] the plain red. Loading and disabled keep the red.
   ///
   /// The other tones assert: sheen's web pages fill no button with them, and the dark theme lightens them for text,
   /// too light under a white label.
@@ -253,7 +258,7 @@ class SheenPrimaryButton extends StatelessWidget {
     final face = switch ((small, variant)) {
       (true, _) => t.type.sized(t.type.headline, _smallLabel),
       (false, SheenPrimaryVariant.glass) => t.type.headline,
-      (false, SheenPrimaryVariant.satin) => t.type.sized(t.type.headline, 16),
+      (false, SheenPrimaryVariant.satin || SheenPrimaryVariant.flat) => t.type.sized(t.type.headline, 16),
     }.copyWith(color: onFill);
     final prominent = t.glass.prominent;
     final glass = switch ((variant, danger)) {
@@ -264,6 +269,7 @@ class SheenPrimaryButton extends StatelessWidget {
         shadows: [for (final s in prominent.shadows) s.copyWith(color: fill.withValues(alpha: s.color.a))],
       ),
       (SheenPrimaryVariant.satin, _) => SheenGlassStyle.satin(accent: fill),
+      (SheenPrimaryVariant.flat, _) => SheenGlassStyle.solid(color: fill),
     };
     final inset = small ? SheenButtonInset.small : const EdgeInsets.symmetric(horizontal: _primarySide, vertical: 6);
     Widget content(bool pressed, _LabelFit fit) {

@@ -7,10 +7,12 @@ import 'package:sheen/sheen.dart';
 
 import '../glass/opaque.dart';
 
-/// The bar's height when it shows a figure, or a [SheenPrimaryVariant.satin] action alone.
+/// The bar's height when it shows a figure, or a [SheenPrimaryVariant.satin] or [SheenPrimaryVariant.flat] action
+/// alone.
 const double _barHeight = 72;
 
-/// The space between the bar's start and its figure, or a [SheenPrimaryVariant.satin] action alone.
+/// The space between the bar's start and its figure, or a [SheenPrimaryVariant.satin] or [SheenPrimaryVariant.flat]
+/// action alone.
 const double _barStart = 22;
 
 /// The width a figure keeps beside a [SheenLabelLines.two] action: 7em of the 17-point text of the web's bar, whose
@@ -86,8 +88,8 @@ class SheenActionBar extends StatelessWidget {
   final Widget? leading;
 
   /// The look of the action button. [SheenPrimaryVariant.glass], the default, sets it 52 high. With
-  /// [SheenPrimaryVariant.satin] it is 48 high and centred in the bar's 72, as the web's bar sets it: alone, it spans
-  /// the bar from 22 after the start to 10 before the end.
+  /// [SheenPrimaryVariant.satin] or [SheenPrimaryVariant.flat] it is 48 high and centred in the bar's 72, as the web's
+  /// bar sets it: alone, it spans the bar from 22 after the start to 10 before the end.
   final SheenPrimaryVariant variant;
 
   /// How many lines the action's label may take. [SheenLabelLines.one], the default, keeps it on one line.
@@ -109,7 +111,7 @@ class SheenActionBar extends StatelessWidget {
     final figure = value;
     final buttonHeight = switch (variant) {
       SheenPrimaryVariant.glass => 52.0,
-      SheenPrimaryVariant.satin => SheenControlSize.button,
+      SheenPrimaryVariant.satin || SheenPrimaryVariant.flat => SheenControlSize.button,
     };
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(SheenRadius.actionBar));
     if (figure == null && leading == null) {
@@ -132,7 +134,7 @@ class SheenActionBar extends StatelessWidget {
             padding: const EdgeInsets.all(SheenControlSize.actionBarInset),
             child: button,
           ),
-          SheenPrimaryVariant.satin => ConstrainedBox(
+          SheenPrimaryVariant.satin || SheenPrimaryVariant.flat => ConstrainedBox(
             constraints: const BoxConstraints(minHeight: _barHeight),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(

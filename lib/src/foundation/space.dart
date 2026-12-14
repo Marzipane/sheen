@@ -111,7 +111,8 @@ abstract final class SheenControlSize {
   static const double actionBarInset = 10;
 
   /// The height of a capsule button that stands beside others: a [SheenSecondaryButton], and a
-  /// [SheenPrimaryVariant.satin] primary button in a [SheenActionBar] or, as its `height`, in a [SheenButtonRow].
+  /// [SheenPrimaryVariant.satin] or [SheenPrimaryVariant.flat] primary button in a [SheenActionBar] or, as its
+  /// `height`, in a [SheenButtonRow] or a [SheenConfirmSheetBody].
   static const double button = 48;
 
   /// The height of a [SheenButtonSize.small] primary or secondary button, such as Retry inside a block of text.
