@@ -154,10 +154,16 @@ void main() {
     expect(t.getSize(find.byType(SheenButtonRow)).height, SheenControlSize.button);
   });
 
-  testWidgets('two lines at 200 % text: the button grows and nothing overflows', (t) async {
+  testWidgets('two lines at 200 % text: the label takes every line it needs, and the button grows around them', (
+    t,
+  ) async {
     await t.pumpWidget(host(sized(secondary(_long, lines: SheenLabelLines.two)), textScale: 2));
     expect(t.takeException(), isNull);
-    expect(t.getSize(find.byType(SheenSecondaryButton)).height, closeTo(2 * 32 * 1.2 + 2 * 10, 1));
+    // enlarged text is never cut: 29 squares of 32 points need four lines of the 300 button
+    expect(paragraph(t, _long).didExceedMaxLines, isFalse);
+    final label = t.getRect(find.text(_long));
+    expect(label.height, closeTo(4 * 32 * 1.2, 2));
+    expect(t.getSize(find.byType(SheenSecondaryButton)).height, label.height + 2 * 10);
   });
 
   testWidgets('a screen reader hears a two-line label once, as the button', (t) async {

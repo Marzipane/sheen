@@ -4,17 +4,21 @@ import 'package:sheen/sheen.dart';
 
 import 'label_lines.dart';
 
-/// How many lines the label of a [SheenPrimaryButton] or [SheenSecondaryButton] may take.
+/// How many lines the label of a [SheenPrimaryButton] or [SheenSecondaryButton] may take at the usual text size.
+///
+/// Enlarged text always wraps: once the reader has made their text larger than usual, the label takes as many lines
+/// as it needs, broken between words (inside a word only when the word is wider than the button), centred, and the
+/// button grows into a rounded box around it. It is never cut, whichever of these is set.
 ///
 /// {@category Buttons}
 enum SheenLabelLines {
-  /// One line: a longer label ends in an ellipsis.
+  /// One line: at the usual text size a longer label ends in an ellipsis.
   one,
 
   /// Up to two lines, centred at a 1.2 line height with 10 above and below them, as sheen's web pages wrap stacked
   /// buttons. The button grows with the second line from its usual height, and its corners keep the radius of the
-  /// one-line capsule. A label past two lines ends in an ellipsis. For labels set elsewhere, such as texts that can be
-  /// long in another language.
+  /// one-line capsule. At the usual text size a label past two lines ends in an ellipsis. For labels set elsewhere,
+  /// such as texts that can be long in another language.
   two,
 }
 
@@ -27,12 +31,41 @@ const double _twoLinePad = 10;
 /// The label lines [own] asks for, else those of the [SheenButtonRow] around [context], else one.
 SheenLabelLines _linesOf(BuildContext context, SheenLabelLines? own) => own ?? SheenLabelLinesScope.of(context);
 
-/// The shape of a button at least [minHeight] high: a capsule, or with [SheenLabelLines.two] a rounded box whose
-/// corners stay those of the one-line capsule as the button grows.
-ShapeBorder _shapeOf(SheenLabelLines lines, double minHeight) => switch (lines) {
-  SheenLabelLines.one => const StadiumBorder(),
-  SheenLabelLines.two => RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(minHeight / 2))),
-};
+/// How a button's label is set once it is measured in the width the button has.
+enum _LabelFit {
+  /// One line, as [SheenLabelLines.one] asks.
+  one(1),
+
+  /// Up to two lines, as [SheenLabelLines.two] asks.
+  two(2),
+
+  /// As many lines as the label needs at the reader's enlarged text size, broken between words.
+  wrap(null);
+
+  const _LabelFit(this.maxLines);
+
+  /// The lines the label may take; null for as many as it needs.
+  final int? maxLines;
+
+  /// More than one line: centred at [_twoLineHeight], [_twoLinePad] above and below, in a rounded box.
+  bool get stacks => this != one;
+}
+
+/// How a button's label is set: as [lines] ask, or, when the reader has enlarged their text, on as many lines as it
+/// needs, so that it is never cut.
+_LabelFit _fitOf(BuildContext context, SheenLabelLines lines) {
+  if (MediaQuery.textScalerOf(context).scale(1) > 1) return _LabelFit.wrap;
+  return switch (lines) {
+    SheenLabelLines.one => _LabelFit.one,
+    SheenLabelLines.two => _LabelFit.two,
+  };
+}
+
+/// The shape of a button at least [minHeight] high: a capsule, or for a label on more than one line a rounded box
+/// whose corners stay those of the one-line capsule as the button grows.
+ShapeBorder _shapeOf(_LabelFit fit, double minHeight) => fit.stacks
+    ? RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(minHeight / 2)))
+    : const StadiumBorder();
 
 /// The two looks of a [SheenPrimaryButton], and of [SheenActionBar]'s button.
 ///
@@ -212,18 +245,16 @@ class SheenPrimaryButton extends StatelessWidget {
     final action = onPressed ?? onHeld;
     final enabled = action != null && !loading;
     final small = size == SheenButtonSize.small;
-    final lines = _linesOf(context, labelLines);
-    final two = lines == SheenLabelLines.two;
+    final fit = _fitOf(context, _linesOf(context, labelLines));
     final minHeight = small ? SheenControlSize.buttonSmall : height;
-    final shape = _shapeOf(lines, minHeight);
     final fill = _primaryFill(tone, t.colors);
     final danger = tone == SheenTone.danger;
     final onFill = danger ? SheenColors.onColorFor(fill) : t.colors.onAccent;
-    final text = switch ((small, variant)) {
+    final face = switch ((small, variant)) {
       (true, _) => t.type.sized(t.type.headline, _smallLabel),
       (false, SheenPrimaryVariant.glass) => t.type.headline,
       (false, SheenPrimaryVariant.satin) => t.type.sized(t.type.headline, 16),
-    }.copyWith(color: onFill, height: two ? _twoLineHeight : null);
+    }.copyWith(color: onFill);
     final prominent = t.glass.prominent;
     final glass = switch ((variant, danger)) {
       (SheenPrimaryVariant.glass, false) => null,
@@ -235,15 +266,18 @@ class SheenPrimaryButton extends StatelessWidget {
       (SheenPrimaryVariant.satin, _) => SheenGlassStyle.satin(accent: fill),
     };
     final inset = small ? SheenButtonInset.small : const EdgeInsets.symmetric(horizontal: _primarySide, vertical: 6);
-    Widget content(bool pressed) {
+    Widget content(bool pressed, _LabelFit fit) {
+      final two = fit.stacks;
+      final text = face.copyWith(height: two ? _twoLineHeight : null);
+      final shape = _shapeOf(fit, minHeight);
       // The pressable says [label]; its visible copy is hidden from screen readers so it isn't read twice. The second
       // line stays readable, so a screen reader says both, once each.
       final title = ExcludeSemantics(
         child: Text(
           label,
           style: text,
-          maxLines: two ? 2 : 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: fit.maxLines,
+          overflow: fit == _LabelFit.wrap ? null : TextOverflow.ellipsis,
           textAlign: two ? TextAlign.center : null,
         ),
       );
@@ -313,7 +347,7 @@ class SheenPrimaryButton extends StatelessWidget {
           longPressInstruction: strings?.holdInstruction,
           semanticLabel: label,
           minSize: 0,
-          builder: (c, pressed) => content(pressed && enabled),
+          builder: (c, pressed) => content(pressed && enabled, fit),
         ),
       ),
     );
@@ -372,10 +406,11 @@ class SheenSecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final small = size == SheenButtonSize.small;
-    final lines = _linesOf(context, labelLines);
-    final two = lines == SheenLabelLines.two;
+    final fit = _fitOf(context, _linesOf(context, labelLines));
+    final two = fit.stacks;
     final minHeight = small ? SheenControlSize.buttonSmall : SheenControlSize.button;
     final inset = small ? SheenButtonInset.small : SheenButtonInset.secondary;
+    final face = t.type.sized(t.type.headline, small ? _smallLabel : 16).copyWith(color: t.colors.text);
     // inside a SheenSkeletonScope, a block of the button's size
     return SheenSkeletonBlock(
       child: Opacity(
@@ -388,7 +423,7 @@ class SheenSecondaryButton extends StatelessWidget {
             child: Container(
               constraints: BoxConstraints(minHeight: minHeight, minWidth: expand ? double.infinity : 0),
               padding: two ? inset.copyWith(top: _twoLinePad, bottom: _twoLinePad) : inset,
-              decoration: ShapeDecoration(shape: _shapeOf(lines, minHeight), color: t.colors.fillTonal),
+              decoration: ShapeDecoration(shape: _shapeOf(fit, minHeight), color: t.colors.fillTonal),
               child: Row(
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -407,11 +442,9 @@ class SheenSecondaryButton extends StatelessWidget {
                   Flexible(
                     child: Text(
                       label,
-                      style: t.type
-                          .sized(t.type.headline, small ? _smallLabel : 16)
-                          .copyWith(color: t.colors.text, height: two ? _twoLineHeight : null),
-                      maxLines: two ? 2 : 1,
-                      overflow: TextOverflow.ellipsis,
+                      style: face.copyWith(height: two ? _twoLineHeight : null),
+                      maxLines: fit.maxLines,
+                      overflow: fit == _LabelFit.wrap ? null : TextOverflow.ellipsis,
                       textAlign: two ? TextAlign.center : null,
                     ),
                   ),
