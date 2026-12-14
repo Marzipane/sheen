@@ -247,10 +247,11 @@ class SheenKeyValueCard extends StatelessWidget {
                         padding: EdgeInsets.symmetric(vertical: rowPad),
                         child: _LabelAndValue(
                           label: label(r),
-                          labelWidth:
-                              (r.kind == SheenKeyValueKind.sub ? _subIndent : 0) +
-                              textWidths(context, r.label, styleOf(r.kind)).line,
-                          valueWord: textWidths(context, r.value, valueStyle(r.kind)).longestWord,
+                          labelWidths: _indented(
+                            textWidths(context, r.label, styleOf(r.kind)),
+                            r.kind == SheenKeyValueKind.sub ? _subIndent : 0,
+                          ),
+                          valueWidths: textWidths(context, r.value, valueStyle(r.kind)),
                           // a value reads in its own direction ("965 ft" in an Arabic app) and keeps to the far side
                           value: r.was == null && !skeleton
                               ? value(r)
@@ -287,29 +288,44 @@ const double _labelGap = 12;
 /// The gap between a label and the value under it, when the value goes under its label.
 const double _stackGap = 2;
 
-/// A row's label at the start and its value in the room left at the far side, the value wrapping between its words.
-/// When that room is narrower than the value's longest word, as at the largest text sizes, the value goes under its
-/// label at the far side instead, so no word breaks inside.
+/// [widths] of a text that starts [indent] in.
+({double line, double longestWord}) _indented(({double line, double longestWord}) widths, double indent) =>
+    (line: widths.line + indent, longestWord: widths.longestWord + indent);
+
+/// A row's label at the start and its value at the far side. The one that is shorter on one line keeps that line, and
+/// the other wraps between its words in the room left: a long value beside a short label, or a long label beside a
+/// short value such as a count. When the room is narrower than the wrapping one's longest word, as at the largest
+/// text sizes, the value goes under its label at the far side instead, so no word breaks inside.
 class _LabelAndValue extends StatelessWidget {
-  const _LabelAndValue({required this.label, required this.labelWidth, required this.value, required this.valueWord});
+  const _LabelAndValue({
+    required this.label,
+    required this.labelWidths,
+    required this.value,
+    required this.valueWidths,
+  });
 
   final Widget label;
 
-  /// The label's width on one line.
-  final double labelWidth;
+  /// The label's width on one line and its longest word's.
+  final ({double line, double longestWord}) labelWidths;
 
   final Widget value;
 
-  /// The width of the value's longest word.
-  final double valueWord;
+  /// The value's width on one line and its longest word's.
+  final ({double line, double longestWord}) valueWidths;
 
   @override
-  Widget build(BuildContext context) => BesideOrUnder(
-    start: label,
-    end: value,
-    needs: labelWidth + _labelGap + valueWord,
-    rest: BesideRest.end,
-    gap: _labelGap,
-    stackGap: _stackGap,
-  );
+  Widget build(BuildContext context) {
+    final valueKeepsLine = valueWidths.line < labelWidths.line;
+    return BesideOrUnder(
+      start: label,
+      end: value,
+      needs: valueKeepsLine
+          ? labelWidths.longestWord + _labelGap + valueWidths.line
+          : labelWidths.line + _labelGap + valueWidths.longestWord,
+      rest: valueKeepsLine ? BesideRest.start : BesideRest.end,
+      gap: _labelGap,
+      stackGap: _stackGap,
+    );
+  }
 }
