@@ -1,3 +1,24 @@
+## 0.6.34
+
+Buttons keep their whole label when the reader enlarges their text. At the usual text size nothing changes.
+
+### Fixed
+
+- `SheenPrimaryButton` and `SheenSecondaryButton`: once the text is scaled above 1.0, the label takes as many lines as
+  it needs, broken between words (inside a word only when the word is wider than the button), centred, and the
+  button grows into a rounded box around it. It no longer ends in an ellipsis at large text sizes ("Notify me …",
+  "Use anoth…" before). This holds for `SheenLabelLines.one` and `.two` alike; at the usual size they keep their one
+  line and two lines, and their ellipsis.
+- `SheenListRow` with its trailing widget inline (the default): when the title's longest word would not fit beside the
+  glyph tile or leading widget, the tile goes above the text, at the start, and the text takes the row's whole width,
+  the rule `SheenTrailingWrap.wrap` rows follow since 0.6.33 ("Notificati / ons" and "Addresse / s" on an account
+  page before). A word wider than the whole row still breaks, at the reader's text size.
+
+### Added
+
+- `SheenLeadBeside`: a lead, such as an avatar, beside its text, or above it when the text's longest word would not
+  fit beside it. The same measured rule the list rows follow, for layouts of an app's own, such as a profile card.
+
 ## 0.6.33
 
 Rows with a glyph keep long words whole at the largest text sizes. Where the words already fit beside the glyph,

@@ -141,7 +141,9 @@ void main() {
           );
           expect(t.takeException(), isNull);
           final column = _column(t, direction);
-          expect(column.width, 265);
+          // the title's longest word ("Weekly", six squares of the test font's 52.7) is wider than the 265 beside the
+          // tile, so the tile goes above and the text takes the row's 307
+          expect(column.width, 307);
           final shown = t.getRect(find.text(value));
           final pill = t.getRect(find.byType(SheenStatusPill));
           final paragraph = t.renderObject<RenderParagraph>(find.text(value));

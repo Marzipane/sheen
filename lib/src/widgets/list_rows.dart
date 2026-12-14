@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:sheen/sheen.dart';
 
 import '../travel/deal.dart';
+import 'lead_beside.dart';
 
 /// The corner radius of a glyph tile with [BoxShape.rectangle].
 const double _tileRadius = 8;
@@ -402,7 +403,12 @@ class _RenderWrapRow extends RenderBox with SlottedContainerRenderObjectMixin<_W
   /// leading widget goes [above] the text when the text's longest word would not fit beside it, so the text takes the
   /// row's width; the trailing widget goes [under] the text when the text would run short beside it.
   ({bool above, bool under, double start, double textWidth}) _plan(double width, double lead, double end) {
-    final above = lead > 0 && _text.getMinIntrinsicWidth(double.infinity) > width - lead - _leadingGap;
+    final above = leadGoesAbove(
+      width: width,
+      lead: lead,
+      gap: _leadingGap,
+      longestWord: _text.getMinIntrinsicWidth(double.infinity),
+    );
     final start = above ? 0.0 : lead + _leadingGap;
     final beside = width - start - _trailingGap - end;
     final under = _wraps(beside);
@@ -853,25 +859,33 @@ class SheenListRow extends StatelessWidget {
               minText: _wrapEms * em,
               textDirection: Directionality.of(context),
             ),
-            _ => Row(
-              children: [
-                if (icon case final name?) ...[
-                  quiet(_glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape)),
-                  SizedBox(width: gap),
-                ] else if (leading case final lead?) ...[
-                  _leadingSlot(lead),
-                  SizedBox(width: gap),
+            _ => () {
+              final rest = Row(
+                children: [
+                  Expanded(child: text),
+                  if (firstLine) ...[
+                    // on a first-line row the chevron follows the value or trailing widget, centred on the row
+                    if (chevroned) ...chevronSlot,
+                  ] else ...[
+                    if (value != null) ...[SizedBox(width: gap), cappedValue],
+                    if (trailing != null) ...[
+                      SizedBox(width: gap),
+                      quiet(trailing!),
+                    ] else if (chevroned)
+                      ...chevronSlot,
+                  ],
                 ],
-                Expanded(child: text),
-                if (firstLine) ...[
-                  // on a first-line row the chevron follows the value or trailing widget, centred on the row
-                  if (chevroned) ...chevronSlot,
-                ] else ...[
-                  if (value != null) ...[SizedBox(width: gap), cappedValue],
-                  if (trailing != null) ...[SizedBox(width: gap), quiet(trailing!)] else if (chevroned) ...chevronSlot,
-                ],
-              ],
-            ),
+              );
+              final lead = switch ((icon, leading)) {
+                (final name?, _) => quiet(
+                  _glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape),
+                ),
+                (_, final lead?) => _leadingSlot(lead),
+                _ => null,
+              };
+              // the leading widget goes above when the rest of the row would break a word beside it
+              return lead == null ? rest : SheenLeadBeside(lead: lead, gap: gap, child: rest);
+            }(),
           },
         );
       },
