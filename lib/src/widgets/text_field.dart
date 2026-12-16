@@ -270,6 +270,7 @@ class _SheenTextFieldState extends State<SheenTextField> {
     // flat nested grey. Only an error draws a ring of its own: a text field never draws a focus ring
     final nested = SheenNested.of(context);
     final lines = widget.maxLines != 1 || (widget.minLines ?? 1) > 1;
+    final enlarged = MediaQuery.textScalerOf(context).scale(1) > 1;
     final inset = widget.look == SheenFieldLook.inset;
     final valueStyle = inset ? t.type.body.copyWith(height: _insetLineHeight) : t.type.body;
     final label = inset
@@ -351,8 +352,17 @@ class _SheenTextFieldState extends State<SheenTextField> {
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
-                  hintText: widget.placeholder,
-                  hintStyle: valueStyle.copyWith(color: t.colors.textTertiary),
+                  // Flutter keeps the hint to the field's own lines, so on a one-line field, enlarged, a hint longer than
+                  // the box ended in an ellipsis; enlarged it wraps whole and the box grows, at the usual size it keeps
+                  // the field's lines
+                  hint: widget.placeholder == null
+                      ? null
+                      : Text(
+                          widget.placeholder!,
+                          style: valueStyle.copyWith(color: t.colors.textTertiary),
+                          maxLines: enlarged ? null : widget.maxLines,
+                          overflow: enlarged || widget.maxLines == null ? null : TextOverflow.ellipsis,
+                        ),
                 ),
               ),
             ),
