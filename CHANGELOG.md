@@ -1,3 +1,18 @@
+## 0.6.36
+
+Three layouts that broke at the largest text sizes. At the usual text size screens look as in 0.6.35.
+
+### Fixed
+
+- `SheenPage`: the title that fades into the bar once the page scrolls stays at the system text size, as
+  `SheenToolbarTitle` and UIKit's bars keep theirs. At larger text sizes it grew with the text, and at the largest it
+  stood about 66 points tall in the 44-point bar, over the rows under the scroll edge. Screen readers already skip it:
+  it repeats the large title.
+- `SheenListRow` with a leading tile, an inline value and a chevron: a row too narrow for all three side by side (about
+  120 points) puts the tile above, where it overflowed by a few points. Wider rows lay out as before.
+- `SheenTextField`: at a larger text size, a hint longer than the box wraps whole and the box grows with it. A one-line
+  field cut its hint with an ellipsis ("e.g. my fath…"). At the usual size the hint keeps the field's lines.
+
 ## 0.6.35
 
 Looks that sheen's web pages draw and the Flutter widgets drew another way: a filled van for map pins, a flat danger
