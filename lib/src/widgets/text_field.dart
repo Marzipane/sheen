@@ -354,7 +354,9 @@ class _SheenTextFieldState extends State<SheenTextField> {
                   border: InputBorder.none,
                   // Flutter keeps the hint to the field's own lines, so on a one-line field, enlarged, a hint longer than
                   // the box ended in an ellipsis; enlarged it wraps whole and the box grows, at the usual size it keeps
-                  // the field's lines
+                  // the field's lines. Enlarged, only an empty field keeps the hint's height: Flutter would otherwise
+                  // hold the wrapped hint's lines open under a typed value
+                  maintainHintSize: !enlarged,
                   hint: widget.placeholder == null
                       ? null
                       : Text(
