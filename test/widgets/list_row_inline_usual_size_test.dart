@@ -48,4 +48,21 @@ void main() {
       expect(t.getRect(find.text('3')), was.value);
     });
   }
+
+  testWidgets(
+    'at the usual text size a row too narrow for its tile, value and chevron side by side puts the tile above',
+    (t) async {
+      // 120 less the sides' 28: the tile, the value, the chevron and their gaps take 99 beside a title, and don't fit
+      await t.pumpWidget(host(_row(120)));
+      expect(t.takeException(), isNull, reason: 'the row overflowed');
+      final row = t.getRect(find.byType(SheenListRow));
+      final glyph = t.getRect(find.byType(SheenIcon).first);
+      final title = t.getRect(find.text('Notifications'));
+      expect(glyph.bottom, lessThanOrEqualTo(title.top), reason: 'the tile sits above the title');
+      for (final part in [glyph, title, t.getRect(find.text('3'))]) {
+        expect(part.left, greaterThanOrEqualTo(row.left));
+        expect(part.right, lessThanOrEqualTo(row.right));
+      }
+    },
+  );
 }

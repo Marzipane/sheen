@@ -938,24 +938,23 @@ class SheenListRow extends StatelessWidget {
                 (_, final lead?) => _leadingSlot(lead),
                 _ => null,
               };
-              // At the usual text size the leading widget stays beside the text, however narrow the row. Once the reader
-              // enlarges their text it goes above when the text and the row's ends would break a word beside it.
-              if (lead == null || !enlarged) {
+              if (lead == null) {
                 return Row(
                   children: [
-                    ?lead,
-                    if (lead != null) SizedBox(width: gap),
                     Expanded(child: text),
                     ...ends,
                   ],
                 );
               }
+              // The leading widget goes above when the row's fixed parts (it, the value, the trailing widget or chevron
+              // and their gaps) don't fit beside the text. Once the reader enlarges their text, the text's longest word
+              // counts too; at the usual size the text narrows instead, as it always has.
               return SheenLeadBeside(
                 lead: lead,
                 gap: gap,
                 child: Row(
                   children: [
-                    Expanded(child: text),
+                    Expanded(child: enlarged ? text : _NoLeastWidth(child: text)),
                     ...ends,
                   ],
                 ),
@@ -979,4 +978,19 @@ class SheenListRow extends StatelessWidget {
       builder: (context, pressed) => row(pressed),
     );
   }
+}
+
+/// Its child, with no least width of its own: a part that may narrow to nothing, so only the parts beside it count
+/// towards the least width of the row around it.
+class _NoLeastWidth extends SingleChildRenderObjectWidget {
+  const _NoLeastWidth({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderNoLeastWidth();
+}
+
+/// Lays out a [_NoLeastWidth].
+class _RenderNoLeastWidth extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
 }
