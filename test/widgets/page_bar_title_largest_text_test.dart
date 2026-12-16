@@ -20,7 +20,10 @@ void main() {
   for (final scale in [1.0, largestTextScale]) {
     testWidgets('at text scale $scale the faded title of a scrolled page fits the bar and its scroll edge', (t) async {
       await t.pumpWidget(
-        host(const SheenPage(title: 'Account', children: [SizedBox(height: 3000)]), textScale: scale),
+        host(
+          const SheenPage(title: 'Account', children: [SizedBox(height: 3000)]),
+          textScale: scale,
+        ),
       );
       await t.drag(find.byType(Scrollable).first, const Offset(0, -1500));
       await t.pumpAndSettle();
