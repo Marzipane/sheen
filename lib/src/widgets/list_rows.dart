@@ -195,8 +195,9 @@ const TextAlign _textAlign = TextAlign.start;
 enum SheenTrailingWrap {
   /// The widget stays at the end of the row, and the text narrows to make room.
   ///
-  /// At the usual text size the leading widget stays beside the text however narrow the row. Once the reader enlarges
-  /// their text, the leading widget goes on a line of its own above the text, at the start, when the line beside it
+  /// At the usual text size the leading widget stays beside the text unless the row is too narrow for it, the value
+  /// and the trailing widget or chevron side by side with their gaps (about 120 points with a tile, a short value and
+  /// a chevron): then it goes on a line of its own above the text, at the start. Once the reader enlarges their text, the leading widget goes on a line of its own above the text, at the start, when the line beside it
   /// can't hold the longest word of the title or subtitle together with what ends the first line: the value, unless
   /// it has gone under the title, and the trailing widget or chevron, with their gaps.
   inline,

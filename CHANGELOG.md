@@ -1,6 +1,7 @@
 ## 0.6.36
 
-Three layouts that broke at the largest text sizes. At the usual text size screens look as in 0.6.35.
+Three layouts that broke at the largest text sizes. At the usual text size screens look as in 0.6.35, except a
+`SheenListRow` too narrow for its tile, value and chevron, which now puts the tile above where it overflowed.
 
 ### Fixed
 
@@ -11,7 +12,8 @@ Three layouts that broke at the largest text sizes. At the usual text size scree
 - `SheenListRow` with a leading tile, an inline value and a chevron: a row too narrow for all three side by side (about
   120 points) puts the tile above, where it overflowed by a few points. Wider rows lay out as before.
 - `SheenTextField`: at a larger text size, a hint longer than the box wraps whole and the box grows with it. A one-line
-  field cut its hint with an ellipsis ("e.g. my fath…"). At the usual size the hint keeps the field's lines.
+  field cut its hint with an ellipsis ("e.g. my fath…"). Once text is typed the box sizes to the text, as in 0.6.35.
+  At the usual size the hint keeps the field's lines.
 
 ## 0.6.35
 
