@@ -512,17 +512,20 @@ class _SheenPageState extends State<SheenPage> {
                             ),
                             child: SheenToolbarTitle(bar, detail: w.barDetail, size: w.barTitleSize),
                           ),
-                          // repeats the large title, so screen readers skip it
+                          // repeats the large title, so screen readers skip it; at the system size, as
+                          // SheenToolbarTitle and UIKit's bars keep it, so its line stays inside the bar and its edge
                           (null, final String large) => ExcludeSemantics(
                             child: AnimatedOpacity(
                               key: const ValueKey('sheen-page-title'),
                               opacity: _collapsed ? 1 : 0,
                               duration: _collapsed ? SheenMotion.fadeIn : SheenMotion.fadeOut,
-                              child: Text(
-                                large,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: t.type.headline.copyWith(color: t.colors.text),
+                              child: MediaQuery.withNoTextScaling(
+                                child: Text(
+                                  large,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.type.headline.copyWith(color: t.colors.text),
+                                ),
                               ),
                             ),
                           ),
