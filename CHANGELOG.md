@@ -1,3 +1,14 @@
+## 0.6.37
+
+One new option. Screens look as in 0.6.36.
+
+### Added
+
+- `SheenListRow.leadingShape`: the shape a `leading` widget takes while it loads inside a `SheenSkeletonScope`.
+  `BoxShape.circle` gives a round avatar a round block of its own size; `BoxShape.rectangle`, the default, keeps the
+  block with 7-point corners every leading widget had, so a round avatar loaded as a rounded square. Outside a scope
+  it changes nothing.
+
 ## 0.6.36
 
 Three layouts that broke at the largest text sizes. At the usual text size screens look as in 0.6.35, except a
