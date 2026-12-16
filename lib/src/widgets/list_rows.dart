@@ -177,8 +177,11 @@ Widget _glyphTile(
 }
 
 /// A row's [SheenListRow.leading] or [SheenTileRow.leading] widget in the glyph tile's place: screen readers skip it,
-/// and inside a [SheenSkeletonScope] it becomes a block of its own size.
-Widget _leadingSlot(Widget leading) => ExcludeSemantics(child: SheenSkeletonBlock(child: leading));
+/// and inside a [SheenSkeletonScope] it becomes a block of its own size, round when [shape] is [BoxShape.circle] and
+/// with the block's usual corners otherwise.
+Widget _leadingSlot(Widget leading, {BoxShape shape = BoxShape.rectangle}) => ExcludeSemantics(
+  child: SheenSkeletonBlock(shape: shape == BoxShape.circle ? const CircleBorder() : null, child: leading),
+);
 
 /// A line of a row's text, a block as wide as the text column inside a [SheenSkeletonScope]. A line stacked on another
 /// with no space between them takes [shape] [SheenSkeletonLineShape], so the two blocks read apart.
@@ -635,6 +638,7 @@ class SheenListRow extends StatelessWidget {
     this.leading,
     this.iconColor,
     this.iconShape = BoxShape.rectangle,
+    this.leadingShape = BoxShape.rectangle,
     this.glyphColor,
     this.value,
     this.wasValue,
@@ -686,6 +690,11 @@ class SheenListRow extends StatelessWidget {
   /// The shape of the glyph tile: [BoxShape.rectangle], the default, rounds its corners by 8 points;
   /// [BoxShape.circle] draws it round, such as a done step's check in a list of steps.
   final BoxShape iconShape;
+
+  /// The shape the [leading] widget takes while it loads inside a [SheenSkeletonScope]: [BoxShape.rectangle], the
+  /// default, a block with the skeleton's usual 7-point corners; [BoxShape.circle] a round block, for a round leading
+  /// widget such as a `SheenAvatar`. Outside a scope it changes nothing.
+  final BoxShape leadingShape;
 
   /// The glyph's colour on the tile, such as [SheenColors.onColorFor] a light [iconColor]; when null,
   /// [SheenColors.onAccent] on the accent tile and [SheenTint.glyph] on an [iconColor].
@@ -912,7 +921,7 @@ class SheenListRow extends StatelessWidget {
                 (final name?, _) => quiet(
                   _glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape),
                 ),
-                (_, final lead?) => _leadingSlot(lead),
+                (_, final lead?) => _leadingSlot(lead, shape: leadingShape),
                 _ => const SizedBox.shrink(),
               },
               leadingGap: icon != null || leading != null ? gap : 0,
@@ -936,7 +945,7 @@ class SheenListRow extends StatelessWidget {
                 (final name?, _) => quiet(
                   _glyphTile(context, name, color: iconColor, glyph: glyphColor, shape: iconShape),
                 ),
-                (_, final lead?) => _leadingSlot(lead),
+                (_, final lead?) => _leadingSlot(lead, shape: leadingShape),
                 _ => null,
               };
               if (lead == null) {
