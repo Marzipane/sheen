@@ -81,7 +81,7 @@ enum SheenToastContent {
 const double _belowBar = 6;
 
 /// The corner radius of a [SheenToastWidth.fill] toast.
-const double _fillRadius = 18;
+const double _fillRadius = SheenRadius.message;
 
 /// The space at the sides, and above and below, of a [SheenToastWidth.fill] toast.
 const double _fillSide = 14, _fillTop = 12;

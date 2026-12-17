@@ -14,6 +14,10 @@ BoxDecoration? _over(WidgetTester t) =>
         as BoxDecoration?;
 
 void main() {
+  test('a message card and a toast across the page share the 18-point corners', () {
+    expect(SheenRadius.message, 18);
+  });
+
   testWidgets('with no ring, the default, the card paints nothing over its content', (t) async {
     await t.pumpWidget(host(const SheenCard(child: _content)));
     expect(_over(t), isNull);
@@ -24,7 +28,7 @@ void main() {
       for (final direction in TextDirection.values) {
         await t.pumpWidget(
           host(
-            const SheenCard(ring: SheenTone.danger, radius: 18, child: _content),
+            const SheenCard(ring: SheenTone.danger, radius: SheenRadius.message, child: _content),
             brightness: brightness,
             direction: direction,
           ),

@@ -18,6 +18,7 @@ A star input and three new options. Screens look as in 0.6.37.
 - `SheenCard.ring`: a 2-point ring of a tone's colour inside the card's edge and round its corners, such as
   `SheenTone.danger` round a card that says a list failed to load. It takes no room from the padding. Null, the
   default, draws none.
+- `SheenRadius.message`: 18, the corners of such a card and of a toast across the page (`SheenToastWidth.fill`).
 - `SheenTileRow.leadingShape`, as `SheenListRow.leadingShape` in 0.6.37: `BoxShape.circle` gives a round leading
   widget, such as an avatar, a round block of its own size while it loads inside a `SheenSkeletonScope`.
 

@@ -87,6 +87,10 @@ abstract final class SheenRadius {
   /// Grouped lists.
   static const double group = 20;
 
+  /// A block that carries a message: a toast across the page (`SheenToastWidth.fill`) and a card in a list that says
+  /// it is empty or failed to load, as sheen's web pages round both.
+  static const double message = 18;
+
   /// A check box ([SheenCheck]).
   static const double check = 7;
 
