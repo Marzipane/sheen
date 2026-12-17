@@ -43,6 +43,21 @@ enum SheenToastWidth {
   fill,
 }
 
+/// What a [SheenToast] lies on.
+///
+/// {@category Feedback}
+enum SheenToastGround {
+  /// The theme's regular glass over the blurred page.
+  glass,
+
+  /// The sheet colour ([SheenColors.sheet]), opaque and with no blur, under a soft shadow 10 points down with a
+  /// 30-point blur in black at 18 %, as sheen's web toasts draw: white in light and near black in dark.
+  sheet,
+}
+
+/// The shadow of a [SheenToastGround.sheet] toast.
+final BoxShadow _sheetShadow = SheenGlassStyle.cssShadow(0, 10, 30, const Color.fromRGBO(0, 0, 0, .18));
+
 /// What a [SheenToast] does to the page it was shown from.
 ///
 /// {@category Feedback}
@@ -125,6 +140,9 @@ abstract final class SheenToast {
   /// [content] [SheenToastContent.clear] has the [SheenPage] that [context] sits in move its content clear of the
   /// toast while it shows, such as a page whose first block says what the toast is about. With
   /// [SheenToastContent.under], the default, the toast lies over the page.
+  ///
+  /// [ground] [SheenToastGround.sheet] lays the toast on the opaque sheet colour, as sheen's web toasts are, where
+  /// [SheenToastGround.glass], the default, draws glass. Its edge, shape and size stay the same.
   static bool show(
     BuildContext context,
     String message, {
@@ -138,6 +156,7 @@ abstract final class SheenToast {
     SheenToastWidth width = SheenToastWidth.content,
     SheenBannerAction action = SheenBannerAction.button,
     SheenToastContent content = SheenToastContent.under,
+    SheenToastGround ground = SheenToastGround.glass,
   }) {
     assert((actionLabel == null) == (onAction == null), 'SheenToast.show: give actionLabel and onAction together');
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -167,6 +186,7 @@ abstract final class SheenToast {
           width: width,
           action: action,
           content: content,
+          ground: ground,
           shownFrom: context,
         ),
       ),
@@ -260,6 +280,7 @@ class _SheenToastView extends StatefulWidget {
     required this.width,
     required this.action,
     required this.content,
+    required this.ground,
     required this.shownFrom,
   });
 
@@ -277,6 +298,7 @@ class _SheenToastView extends StatefulWidget {
   final SheenToastWidth width;
   final SheenBannerAction action;
   final SheenToastContent content;
+  final SheenToastGround ground;
 
   /// The context the toast was shown from: the page of its route keeps its content clear of a
   /// [SheenToastContent.clear] toast. The toast keeps it without depending on anything above it, so showing a toast
@@ -451,7 +473,16 @@ class _SheenToastViewState extends State<_SheenToastView> with SingleTickerProvi
                       Stack(
                         children: [
                           Positioned.fill(
-                            child: SheenGlass(shape: shape, child: const SizedBox.expand()),
+                            child: SheenGlass(
+                              shape: shape,
+                              style: switch (widget.ground) {
+                                SheenToastGround.glass => null,
+                                SheenToastGround.sheet => SheenGlassStyle.solid(
+                                  color: t.colors.sheet,
+                                ).copyWith(shadows: [_sheetShadow]),
+                              },
+                              child: const SizedBox.expand(),
+                            ),
                           ),
                           Padding(
                             padding: padding,

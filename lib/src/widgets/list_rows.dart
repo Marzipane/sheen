@@ -253,6 +253,7 @@ class SheenTileRow extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.trailingWrap = SheenTrailingWrap.inline,
+    this.leadingShape = BoxShape.rectangle,
   }) : assert((icon == null) != (leading == null), 'give either icon or leading');
 
   /// The glyph on the tile ([SheenIcons]); give it or [leading].
@@ -262,6 +263,12 @@ class SheenTileRow extends StatelessWidget {
   /// [SheenAvatarSize.small] or a stack of them. At the tile's 30 points high the row keeps its height, and the text
   /// starts [SheenSpace.m] after it. Screen readers skip it; say what it shows in the [title] or the [caption].
   final Widget? leading;
+
+  /// The shape the [leading] widget takes while it loads inside a [SheenSkeletonScope]: [BoxShape.rectangle], the
+  /// default, a block with the skeleton's usual 7-point corners; [BoxShape.circle] a round block, for a round leading
+  /// widget such as a `SheenAvatar`, as [SheenListRow.leadingShape] does. Outside a scope, or with an [icon], it
+  /// changes nothing.
+  final BoxShape leadingShape;
 
   /// The tile colour; [SheenColors.accent] when null.
   final Color? iconColor;
@@ -298,7 +305,7 @@ class SheenTileRow extends StatelessWidget {
       child: Text(text, textAlign: _textAlign, style: style),
     );
     final lead = icon == null
-        ? _leadingSlot(leading!)
+        ? _leadingSlot(leading!, shape: leadingShape)
         : _glyphTile(context, icon!, color: iconColor, glyph: glyphColor);
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

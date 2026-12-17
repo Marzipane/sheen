@@ -15,9 +15,12 @@ enum SheenCardShadow {
   none,
 }
 
+/// The width of a [SheenCard.ring].
+const double _ringWidth = 2;
+
 /// A card: [SheenColors.surface] with 24-point corners and, in light, a soft two-layer shadow ([shadow]). Inside a
 /// sheet ([SheenNested]) it takes [SheenColors.surfaceMuted] and no shadow. It clips its child to its corners, and tells
-/// it its fill through a [SheenGround].
+/// it its fill through a [SheenGround]. A [ring] marks it in a tone, such as a card that says a list failed to load.
 ///
 /// {@category Content}
 class SheenCard extends StatelessWidget {
@@ -29,6 +32,7 @@ class SheenCard extends StatelessWidget {
     this.radius = 24,
     this.padding,
     this.shadow = SheenCardShadow.soft,
+    this.ring,
   });
 
   /// The content.
@@ -46,6 +50,11 @@ class SheenCard extends StatelessWidget {
   /// The shadow in the light theme: [SheenCardShadow.soft] (the default) or [SheenCardShadow.none]. In dark and
   /// inside a sheet the card has none either way.
   final SheenCardShadow shadow;
+
+  /// A 2-point ring of this tone's colour inside the card's edge, round its corners, such as [SheenTone.danger] round a
+  /// card that says something failed, as sheen's web pages ring an error. It draws over the content and takes no room
+  /// from [padding]. Null, the default, draws none.
+  final SheenTone? ring;
 
   /// The card's shadow in the light theme (fields on the page ground wear it too).
   static final List<BoxShadow> lightShadow = [
@@ -66,6 +75,13 @@ class SheenCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         boxShadow: t.isDark || nested || shadow == SheenCardShadow.none ? null : lightShadow,
       ),
+      foregroundDecoration: switch (ring) {
+        null => null,
+        final tone => BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: tone.color(t.colors), width: _ringWidth, strokeAlign: BorderSide.strokeAlignInside),
+        ),
+      },
       child: SheenGround(color: fill, child: child),
     );
   }

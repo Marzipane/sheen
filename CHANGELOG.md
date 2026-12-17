@@ -1,5 +1,7 @@
 ## 0.6.38
 
+A star input and three new options. Screens look as in 0.6.37.
+
 ### Added
 
 - `SheenStarInput`: stars to tap for a rating. It draws `max` (5 by default) filled stars of `size` (40) points,
@@ -9,6 +11,15 @@
   `SheenSkeletonScope` they keep their shape in the track colour. `SheenStarRating` still draws a rating that no one
   edits.
 - `SheenControlSize.star`: 40, the side of a star in a `SheenStarInput`.
+- `SheenToast.show(ground:)` and `SheenToastGround`. `SheenToastGround.sheet` lays the toast on the opaque sheet
+  colour, white in light and #10141B in dark, with no blur and a shadow of black at 18 %, 10 down with a 30 blur, as
+  sheen's web toasts draw. `SheenToastGround.glass`, the default, keeps the glass, which reads lighter than the web
+  toast in dark. The edge, shape and size stay the same.
+- `SheenCard.ring`: a 2-point ring of a tone's colour inside the card's edge and round its corners, such as
+  `SheenTone.danger` round a card that says a list failed to load. It takes no room from the padding. Null, the
+  default, draws none.
+- `SheenTileRow.leadingShape`, as `SheenListRow.leadingShape` in 0.6.37: `BoxShape.circle` gives a round leading
+  widget, such as an avatar, a round block of its own size while it loads inside a `SheenSkeletonScope`.
 
 ## 0.6.37
 
