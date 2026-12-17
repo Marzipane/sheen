@@ -60,6 +60,10 @@ class SheenColors with Diagnosticable {
   /// fill darkens to 82 %. The same in both themes.
   static const Color pressedOverlay = Color.fromRGBO(0, 0, 0, .18);
 
+  /// The shadow under an opaque surface that floats over the page, such as a toast on `SheenToastGround.sheet`: black
+  /// at 18 %, as sheen's web toasts cast it. The same in both themes.
+  static const Color floatShadow = Color.fromRGBO(0, 0, 0, .18);
+
   static const SheenColors _dark = SheenColors(
     background: Color(0xFF05070B),
     surface: Color(0xFF0E1219),

@@ -55,8 +55,8 @@ enum SheenToastGround {
   sheet,
 }
 
-/// The shadow of a [SheenToastGround.sheet] toast.
-final BoxShadow _sheetShadow = SheenGlassStyle.cssShadow(0, 10, 30, const Color.fromRGBO(0, 0, 0, .18));
+/// The shadow of a [SheenToastGround.sheet] toast: 10 down with a 30 blur, in [SheenColors.floatShadow].
+final BoxShadow _sheetShadow = SheenGlassStyle.cssShadow(0, 10, 30, SheenColors.floatShadow);
 
 /// What a [SheenToast] does to the page it was shown from.
 ///
