@@ -16,7 +16,7 @@ class _InputsPageState extends State<InputsPage> {
   final _password = TextEditingController();
   final _search = TextEditingController();
   final _code = TextEditingController();
-  int _guests = 2;
+  int _guests = 2, _rating = 4;
   bool _alerts = true;
   double _volume = .4, _stars = .6;
 
@@ -97,6 +97,14 @@ class _InputsPageState extends State<InputsPage> {
               semanticFormatter: (v) => '${(v * 5).round()} stars',
             ),
           ],
+        ),
+      ),
+      Demo(
+        title: 'Star rating',
+        child: SheenStarInput(
+          value: _rating,
+          onChanged: (n) => setState(() => _rating = n),
+          starLabel: (n) => n == 1 ? '1 star' : '$n stars',
         ),
       ),
     ],

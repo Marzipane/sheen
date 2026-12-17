@@ -123,6 +123,9 @@ abstract final class SheenControlSize {
 
   /// The height of a [SheenChipSize.small] chip's capsule.
   static const double chipSmall = 34;
+
+  /// The side of a star in a [SheenStarInput]: 40 points, drawn in a tap area [SheenSpace.hit] square.
+  static const double star = 40;
 }
 
 /// Widths for larger windows (tablets, desktop, the web).

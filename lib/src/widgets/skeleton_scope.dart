@@ -36,8 +36,8 @@ enum SheenSkeletonFit {
 ///
 /// Other parts keep their shape in the track colour and hide what they show: a row's glyph tile, a [SheenSwitch]'s
 /// capsule, a [SheenAvatar]'s circle (each face and the count of a `SheenAvatarStack`), a [SheenCheckBox]'s box, a
-/// [SheenPhotoCard], a [SheenStatusHeader]'s tile or circle and a [SheenActionBanner]'s circle. A [SheenActionBanner]
-/// keeps its card or note, hides a flat glyph in its room and leaves its text link drawn.
+/// [SheenStarInput]'s stars, a [SheenPhotoCard], a [SheenStatusHeader]'s tile or circle and a [SheenActionBanner]'s
+/// circle. A [SheenActionBanner] keeps its card or note, hides a flat glyph in its room and leaves its text link drawn.
 ///
 /// A [SheenStepsLine] draws each bar, dot and joining line in the track colour, each bar's label as a block as wide as
 /// its bar and each dot's label as a block of its own size. A [SheenCodeField] draws each box as a block of its size

@@ -1,3 +1,15 @@
+## 0.6.38
+
+### Added
+
+- `SheenStarInput`: stars to tap for a rating. It draws `max` (5 by default) filled stars of `size` (40) points,
+  8 apart and centred, the first `value` in the rating colour and the rest in the track colour, the first at the
+  start of the text direction. Each star lays out in a 44-point tap area and reads as a radio button named by
+  `starLabel`; a tap picks it with a light haptic. With `onChanged` null the stars dim and read disabled, and inside a
+  `SheenSkeletonScope` they keep their shape in the track colour. `SheenStarRating` still draws a rating that no one
+  edits.
+- `SheenControlSize.star`: 40, the side of a star in a `SheenStarInput`.
+
 ## 0.6.37
 
 One new option. Screens look as in 0.6.36.

@@ -103,7 +103,7 @@ SheenScope(
 | Motion | `SheenPressable`, `SheenEntrance`, `SheenPhotoHero`, `SheenRollingDigits`, `SheenMotion` springs |
 | Buttons | `SheenPrimaryButton`, `SheenSecondaryButton`, `SheenFloatingButton`, `SheenTextLink`, `SheenIconButton`, `SheenButtonGroup`, `SheenButtonRow`, `SheenDisabled` |
 | Navigation | `SheenTabBar` (with press-and-slide), `SheenTabShell`, `SheenTopTabBar`, `SheenToolbar`, `SheenSearchBar`, `SheenActionBar`, `SheenStepsLine`, `SheenTimeline` |
-| Inputs | `SheenTextField`, `SheenPasswordField`, `SheenSearchField`, `SheenCodeField`, `SheenSwitch`, `SheenCheckBox`, `SheenSlider`, `SheenStepper` |
+| Inputs | `SheenTextField`, `SheenPasswordField`, `SheenSearchField`, `SheenCodeField`, `SheenSwitch`, `SheenCheckBox`, `SheenSlider`, `SheenStepper`, `SheenStarInput` |
 | Selection | `SheenChip`, `SheenChipRow`, `SheenFilterTag`, `SheenSegmentedControl`, `SheenDateRangePicker`, `SheenDateRangeCalendar`, `SheenDayCalendar`, `SheenDateStrip`, `SheenRangeHistogram`, `SheenChoiceList`, `SheenChoiceGroup`, `showSheenChoiceSheet`, `SheenPullDownLink`, `showSheenMenu` |
 | Sheets | `showSheenSheet`, `showSheenCustomSheet`, `SheenSheetBody`, `showSheenConfirmSheet`, `SheenConfirmSheetBody`, `showSheenDateSheet`, `showSheenDocumentSheet`, `SheenFormSheet` |
 | Feedback | `showSheenAlert`, `SheenToast`, `SheenActionBanner`, `SheenStatusPill`, `SheenStatusNotice`, `SheenStatusScreen`, `SheenStatusHeader`, `SheenEmptyState`, `SheenSkeleton`, `SheenSkeletonScope`, `SheenProgressBar`, `SheenProgressRing`, `SheenSpinner`, `SheenProgressCapsule`, `SheenCountdownPill`, `SheenBadge`, `SheenSuccessCheck` |
