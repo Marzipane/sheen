@@ -184,7 +184,9 @@ void main() {
         final note = find.descendant(of: find.byType(SheenActionBanner), matching: find.byType(Container)).first;
         Object? shell() => switch (fill) {
           SheenBannerFill.card => t.widget<SheenCard>(card).radius,
-          SheenBannerFill.muted || SheenBannerFill.tinted => t.widget<Container>(note).decoration,
+          SheenBannerFill.muted ||
+          SheenBannerFill.tinted ||
+          SheenBannerFill.alert => t.widget<Container>(note).decoration,
         };
         await t.pumpWidget(host(_banner(fill: fill)));
         final (size, before) = (t.getSize(find.byType(SheenActionBanner)), shell());

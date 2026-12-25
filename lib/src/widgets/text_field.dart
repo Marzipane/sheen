@@ -176,8 +176,9 @@ enum SheenErrorLine {
   under,
 
   /// The red ring alone, the field at its usual size, as sheen's web pages ring a field whose reason an alert under
-  /// it gives, such as a [SheenActionBanner]. A screen reader still hears the error: the field says its label with the
-  /// error as its hint and an invalid value, as the error appears and whenever the reader comes to it.
+  /// it gives, such as a [SheenActionBanner]. A screen reader still hears the error as it appears or changes, as with
+  /// [under], and finds it after the field. The node around the field, which has its label, also has the error as its
+  /// hint and, on the web, an invalid value; the text input inside it has neither.
   none,
 }
 
@@ -440,9 +441,11 @@ class _SheenTextFieldState extends State<SheenTextField> {
     // the whole box, its prefix and its trailing button (a password's eye) included, counts as the field: a tap on any
     // of it keeps the keyboard, where outside it closes it
     final box = TextFieldTapRegion(child: shape);
-    // with SheenErrorLine.none no message shows, so the field's own node carries the error as the message would: its
-    // label, the error as its hint and an invalid value, said as it appears. The node is always there, empty without
-    // an error, so an error that comes while the reader types keeps the field, its focus and its caret
+    // with SheenErrorLine.none no message shows, so a live node with the error as its label says it: iOS and Android
+    // announce a live node by its label alone, never by its hint. The node around the field, with its label, keeps the
+    // error as its hint and an invalid value for a reader that comes back to it; the input's own node inside it has
+    // neither. The node around is always there, empty without an error, so an error that comes while the reader types
+    // keeps the field, its focus and its caret
     final ringOnly = hasError && widget.errorLine == SheenErrorLine.none && !skeleton;
     // inside a SheenSkeletonScope the above look's box is a block of its size, and the label above it and the error
     // are blocks as wide as the field; an inset box stays drawn with its lines in it. The field then takes no focus,
@@ -475,16 +478,39 @@ class _SheenTextFieldState extends State<SheenTextField> {
             ),
           ),
         ],
+        if (ringOnly) _SaidError(widget.error!),
       ],
     );
     return Semantics(
-      liveRegion: ringOnly ? true : null,
       hint: ringOnly ? widget.error : null,
       validationResult: ringOnly ? SemanticsValidationResult.invalid : SemanticsValidationResult.none,
       child: field,
     );
   }
 }
+
+/// A field's [error] for screen readers alone: a live node a point high along the field's bottom edge that takes no
+/// room, as a node with no height is left out of what a reader hears.
+class _SaidError extends StatelessWidget {
+  const _SaidError(this.error);
+
+  final String error;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    height: 0,
+    child: OverflowBox(
+      minHeight: _saidHeight,
+      maxHeight: _saidHeight,
+      alignment: Alignment.bottomCenter,
+      child: Semantics(container: true, liveRegion: true, label: error, child: const SizedBox.expand()),
+    ),
+  );
+}
+
+/// The height of a [_SaidError]'s node.
+const double _saidHeight = 1;
 
 /// The space above and below the text of a field of several lines: a one-line field's room around its line, so the
 /// first line sits where a one-line field's does.

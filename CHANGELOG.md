@@ -1,3 +1,35 @@
+## 0.6.39
+
+Two options for a banner, and two fixes: a figure on a stat tile keeps its number whole, and a phone says a field's
+error with no message under it. Screens look as in 0.6.38, apart from stat rows whose figures broke, stat rows with a
+long label at the largest text sizes, and words that didn't fit with the phone's Bold Text setting on.
+
+### Added
+
+- `SheenBannerFill.alert`: a `SheenActionBanner` as a muted note in its tone, such as a code that isn't valid: the tone
+  at 12 % over the surface, opaque and flat, with the muted note's corners, space and text sizes.
+  `SheenBannerFill.tinted` stays the smaller note at 16 %. A `switch` over `SheenBannerFill` with no default needs a case
+  for it.
+- `SheenActionBanner.iconColor` and `SheenBannerIconColor`: the glyph in the banner's tone (the default) or in the text
+  colour, for a note whose words carry its meaning, such as a code that was applied. A toned ground keeps its tone.
+
+### Fixed
+
+- `SheenStatRow`: a figure no longer breaks inside a number ("12,756.9 / 4" on one of three tiles at the usual text
+  size, "12, / 756.94" at twice the size before). Where a tile would be narrower than the longest word of its value,
+  fewer tiles go to a line, down to one. At the largest text sizes the label's words count too, so a row with a long
+  label can go from two tiles to a line to one, even where no figure broke. The row answers intrinsic sizes at every text
+  size, so an `IntrinsicHeight` or a table column can hold it at the largest ones as well, where it threw before.
+- With the phone's Bold Text setting on, the parts that measure their words before they place them measure them in bold,
+  as they draw: `SheenStatRow`, `SheenKeyValueCard`, `SheenSectionLabel`, `SheenTimeline` and an enlarged
+  `SheenListRow`'s value. Before, a word measured in regular type could break beside another part.
+- `SheenErrorLine.none`: a phone's screen reader says the error as it appears and each time it changes. The error was
+  only the live field's hint, and iOS and Android announce a live node by its label: VoiceOver said the field's label
+  instead of the error, and TalkBack said nothing when one error replaced another. The error is now a live node of its
+  own after the field, with no room on the screen, as `SheenErrorLine.under`'s message is. The node around the field,
+  which has its label, keeps the error as its hint and an invalid value, which only the web reads; the text input inside
+  it has neither, as before.
+
 ## 0.6.38
 
 A star input and three new options. Screens look as in 0.6.37.
