@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:sheen/sheen.dart';
+
+import 'beside_or_under.dart' show textWidths;
 
 /// The corner radius of a [SheenStatRow] tile.
 const double _statRadius = 18;
@@ -36,9 +40,10 @@ class SheenStat {
 /// and the secondary text colour, 2 apart. The tiles sit [SheenSpace.s] apart, and the tiles of a line take the
 /// height of the tallest.
 ///
-/// At the largest text sizes ([SheenType.isLargeText]) the tiles wrap: as many to a line as fit at 140 points or
-/// wider, all of one width, the last line starting at the start edge. A screen reader hears each tile as its value
-/// and label, such as "12 Done".
+/// A figure keeps its numbers and words whole: where a tile would be narrower than the longest word of its value, such
+/// as the "12,756.94" of an amount, fewer tiles go to a line. At the largest text sizes ([SheenType.isLargeText]) a
+/// tile is also 140 points or wider, and as wide as its label's longest word. The tiles keep one width, and the last
+/// line starts at the start edge. A screen reader hears each tile as its value and label, such as "12 Done".
 ///
 /// ```dart
 /// const SheenStatRow(
@@ -61,17 +66,29 @@ class SheenStatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (stats.isEmpty) return const SizedBox.shrink();
-    if (!SheenType.isLargeText(MediaQuery.textScalerOf(context))) return _lines(context, stats.length);
-    // the largest text sizes: as many tiles to a line as fit at their narrowest
+    final t = context.sheen;
+    double longest(Iterable<double> words) => words.reduce(math.max) + SheenSpace.m * 2;
+    final figure = longest(stats.map((s) => textWidths(context, s.value, _valueStyle(t)).longestWord));
+    final least = SheenType.isLargeText(MediaQuery.textScalerOf(context))
+        ? math.max(
+            math.max(_statMinWidth, figure),
+            longest(stats.map((s) => textWidths(context, s.label, _labelStyle(t)).longestWord)),
+          )
+        : figure;
+    // as many tiles to a line as fit at their narrowest
     return LayoutBuilder(
       builder: (context, box) {
         final fit = box.maxWidth.isFinite
-            ? ((box.maxWidth + SheenSpace.s) / (_statMinWidth + SheenSpace.s)).floor()
+            ? ((box.maxWidth + SheenSpace.s) / (least + SheenSpace.s)).floor()
             : stats.length;
         return _lines(context, fit.clamp(1, stats.length));
       },
     );
   }
+
+  TextStyle _valueStyle(SheenThemeData t) => t.type.sized(t.type.price, _statValueSize).copyWith(color: t.colors.text);
+
+  TextStyle _labelStyle(SheenThemeData t) => t.type.caption.copyWith(color: t.colors.textSecondary);
 
   /// The tiles in lines of [across] equal cells.
   Widget _lines(BuildContext context, int across) => Column(
@@ -119,13 +136,10 @@ class SheenStatRow extends StatelessWidget {
               children: [
                 SheenSkeletonBlock(
                   fit: SheenSkeletonFit.width,
-                  child: Text(
-                    stat.value,
-                    style: t.type.sized(t.type.price, _statValueSize).copyWith(color: t.colors.text),
-                  ),
+                  child: Text(stat.value, style: _valueStyle(t)),
                 ),
                 const SizedBox(height: _statLineGap),
-                Text(stat.label, style: t.type.caption.copyWith(color: t.colors.textSecondary)),
+                Text(stat.label, style: _labelStyle(t)),
               ],
             ),
           ),

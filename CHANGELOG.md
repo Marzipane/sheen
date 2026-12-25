@@ -1,3 +1,20 @@
+## Unreleased
+
+A figure on a stat tile keeps its number whole, and a phone says a field's error with no message under it. Apart from
+stat rows whose figures broke, screens look as in 0.6.38.
+
+### Fixed
+
+- `SheenStatRow`: a figure no longer breaks inside a number ("12,756.9 / 4" on one of three tiles at the usual text
+  size, "12, / 756.94" at twice the size before). Where a tile would be narrower than the longest word of its value,
+  fewer tiles go to a line, down to one; at the largest text sizes the label's words count too. Rows whose figures fit
+  keep their layout.
+- `SheenErrorLine.none`: a phone's screen reader says the error as it appears and each time it changes. The error was
+  only the live field's hint, and iOS and Android announce a live node by its label: VoiceOver said the field's label
+  instead of the error, and TalkBack said nothing when one error replaced another. The error is now a live node of its
+  own after the field, with no room on the screen, as `SheenErrorLine.under`'s message is. The field keeps the error as
+  its hint, and an invalid value, which only the web reads.
+
 ## 0.6.38
 
 A star input and three new options. Screens look as in 0.6.37.

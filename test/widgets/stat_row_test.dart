@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sheen/sheen.dart';
@@ -99,6 +100,53 @@ void main() {
     final r = tiles(t);
     expect(r.map((e) => e.top).toSet(), hasLength(1));
     expect(r.first.width, moreOrLessEquals((600 - 16) / 3), reason: 'the tiles stretch to fill the line');
+  });
+
+  for (final direction in TextDirection.values) {
+    testWidgets('fewer tiles to a line where a figure is wider than its tile, so it never breaks ($direction)', (
+      t,
+    ) async {
+      const amounts = [
+        SheenStat(value: '1,240 h', label: 'Worked'),
+        SheenStat(value: '1,052', label: 'Jobs'),
+        SheenStat(value: 'AED 12,756.94', label: 'Tips'),
+      ];
+      // the test font's letters are as wide as they are high: 12,756.94 takes 180 at 20 points
+      for (final (width, scale, across) in [(700.0, 1.0, 3), (460.0, 1.0, 2), (361.0, 1.0, 1), (460.0, 2.0, 1)]) {
+        await t.pumpWidget(
+          host(
+            stats(width: width, of: amounts),
+            textScale: scale,
+            direction: direction,
+          ),
+        );
+        final r = tiles(t);
+        final reason = '$width wide at text scale $scale';
+        expect(r.where((e) => e.top == r.first.top), hasLength(across), reason: reason);
+        for (final tile in r) {
+          expect(tile.width, moreOrLessEquals((width - 8 * (across - 1)) / across), reason: reason);
+        }
+        final amount = t.renderObject<RenderParagraph>(find.text('AED 12,756.94'));
+        final number = amount.getBoxesForSelection(const TextSelection(baseOffset: 4, extentOffset: 13));
+        expect(number.map((box) => box.top).toSet(), hasLength(1), reason: '$reason: the number stays on one line');
+      }
+    });
+  }
+
+  testWidgets('a figure wider than the whole row breaks, one tile to a line', (t) async {
+    await t.pumpWidget(
+      host(
+        stats(
+          width: 200,
+          of: const [
+            SheenStat(value: '1,234,567.89', label: 'Total'),
+            SheenStat(value: '3', label: 'Left'),
+          ],
+        ),
+      ),
+    );
+    expect(t.takeException(), isNull);
+    expect(tiles(t).map((e) => e.width), [200, 200]);
   });
 
   testWidgets('inside a sheet the tiles take the muted surface', (t) async {
