@@ -16,6 +16,9 @@ const double _tintedRadius = 16;
 /// How much of the tone a [SheenBannerFill.tinted] note lays over the surface.
 const double _tint = .16;
 
+/// How much of the tone a [SheenBannerFill.alert] note lays over the surface.
+const double _alertTint = .12;
+
 /// The space above and below the text of a [SheenBannerFill.tinted] note.
 const double _tintedInset = 10;
 
@@ -45,6 +48,10 @@ enum SheenBannerFill {
   /// [SheenSpace.ml] at the sides and 10 above and below. The glyph sits 10 from the text, and the title and message
   /// set at 14 and 12.5 points with a 1.5 line height.
   tinted,
+
+  /// A [muted] note in the banner's tone, such as a payment that failed: the tone at 12 % over [SheenColors.surface],
+  /// opaque and flat, with a muted note's corners, space and text sizes.
+  alert,
 }
 
 /// How a [SheenActionBanner] lines its glyph and its action link up with the text.
@@ -103,6 +110,18 @@ enum SheenBannerIcon {
   flat,
 }
 
+/// The colour of a [SheenActionBanner]'s glyph.
+///
+/// {@category Feedback}
+enum SheenBannerIconColor {
+  /// The banner's [SheenActionBanner.tone].
+  tone,
+
+  /// The text colour ([SheenColors.text]), as the title's: the glyph of a note whose words carry its meaning. A
+  /// circled glyph's circle takes it too.
+  text,
+}
+
 /// The colour of a [SheenActionBanner]'s message under its title.
 ///
 /// {@category Feedback}
@@ -144,6 +163,7 @@ class SheenActionBanner extends StatelessWidget {
     this.message,
     this.tone = SheenTone.info,
     this.iconStyle = SheenBannerIcon.circle,
+    this.iconColor = SheenBannerIconColor.tone,
     this.align,
     this.fill = SheenBannerFill.card,
     this.titleWeight,
@@ -161,21 +181,25 @@ class SheenActionBanner extends StatelessWidget {
 
   /// The space inside the card when given. When null: on a [SheenBannerFill.card], 14 at the start, 12 above and below
   /// and 10 at the end, where the action keeps its own tap area; on a [SheenBannerFill.muted] note, [SheenSpace.l] at
-  /// the sides and [SheenSpace.ml] above and below; on a [SheenBannerFill.tinted] note, [SheenSpace.ml] at the sides
-  /// and 10 above and below.
+  /// the sides and [SheenSpace.ml] above and below, as on a [SheenBannerFill.alert] one; on a [SheenBannerFill.tinted]
+  /// note, [SheenSpace.ml] at the sides and 10 above and below.
   final EdgeInsetsGeometry? padding;
 
   /// How the glyph is drawn: in a soft circle (the default) or flat. Flat also sets the action link at the top of the
   /// banner, level with the title, instead of centred.
   final SheenBannerIcon iconStyle;
 
+  /// The colour of the glyph: the [tone] (the default) or the text colour. Only the glyph changes: the ground of a
+  /// toned [fill] keeps the [tone].
+  final SheenBannerIconColor iconColor;
+
   /// How the glyph and the action link line up with the text: [SheenBannerAlign.center] centres them, such as on an
   /// alert with a flat glyph and no action. Null keeps the look of [iconStyle] and [action]: centred with a circled
   /// glyph or a capsule action, at the top with a flat glyph.
   final SheenBannerAlign? align;
 
-  /// What the banner sits on: a card of the page (the default), a flat muted note with no shadow, or a compact note
-  /// tinted in its [tone].
+  /// What the banner sits on: a card of the page (the default), a flat muted note with no shadow, a compact note
+  /// tinted in its [tone], or an alert, the muted note's size in its [tone].
   final SheenBannerFill fill;
 
   /// The title's weight, a [SheenWeight] such as [SheenWeight.bold] for a note's title; [SheenWeight.semibold] when
@@ -202,7 +226,8 @@ class SheenActionBanner extends StatelessWidget {
   /// changes. A message without a title always takes the text colour.
   final SheenBannerMessageColor messageColor;
 
-  /// The colour of the glyph.
+  /// The colour of the glyph (see [iconColor]) and of the ground of a [SheenBannerFill.tinted] or
+  /// [SheenBannerFill.alert] note.
   final SheenTone tone;
 
   /// The action's label; no action when null.
@@ -218,6 +243,10 @@ class SheenActionBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.sheen;
     final color = tone.color(t.colors);
+    final glyphColor = switch (iconColor) {
+      SheenBannerIconColor.tone => color,
+      SheenBannerIconColor.text => t.colors.text,
+    };
     // Inside a SheenSkeletonScope the banner keeps its card or note, as sheen's web loading pages do: the title is a
     // block of its own size, the message one as wide as its column (each an inset line block when both show, so they
     // read as two lines), the circle keeps its shape in the track colour, a flat glyph is hidden in its room, and the
@@ -229,8 +258,8 @@ class SheenActionBanner extends StatelessWidget {
         child: Container(
           width: 36,
           height: 36,
-          decoration: BoxDecoration(color: color.withValues(alpha: .14), shape: BoxShape.circle),
-          child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: color)),
+          decoration: BoxDecoration(color: glyphColor.withValues(alpha: .14), shape: BoxShape.circle),
+          child: Center(child: SheenIcon(icon, size: 18, stroke: 2.2, color: glyphColor)),
         ),
       ),
       SheenBannerIcon.flat when skeleton => Visibility(
@@ -238,9 +267,9 @@ class SheenActionBanner extends StatelessWidget {
         maintainSize: true,
         maintainAnimation: true,
         maintainState: true,
-        child: SheenIcon(icon, size: 18, color: color),
+        child: SheenIcon(icon, size: 18, color: glyphColor),
       ),
-      SheenBannerIcon.flat => SheenIcon(icon, size: 18, color: color),
+      SheenBannerIcon.flat => SheenIcon(icon, size: 18, color: glyphColor),
     };
     final label = actionLabel;
     final capsule = label != null && action == SheenBannerAction.button;
@@ -256,14 +285,16 @@ class SheenActionBanner extends StatelessWidget {
         t.type.sized(t.type.footnote, _tintedMessage).copyWith(height: _tintedLine),
         _tintedGap,
       ),
-      SheenBannerFill.card || SheenBannerFill.muted => (t.type.subhead, t.type.footnote, SheenSpace.m),
+      SheenBannerFill.card ||
+      SheenBannerFill.muted ||
+      SheenBannerFill.alert => (t.type.subhead, t.type.footnote, SheenSpace.m),
     };
     final capsuleAction = capsule
         ? SheenCapsuleAction(
             label: label,
             onTap: onAction,
-            // a muted or tinted note, or a card in a sheet, is not the page's surface: the plain tonal fill would
-            // vanish on it
+            // a note of any fill, or a card in a sheet, is not the page's surface: the plain tonal fill would vanish
+            // on it
             fill: fill != SheenBannerFill.card || SheenNested.of(context) ? t.colors.fillTonalOnMuted : null,
           )
         : null;
@@ -340,11 +371,13 @@ class SheenActionBanner extends StatelessWidget {
         padding: padding ?? const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
         child: content,
       ),
-      SheenBannerFill.muted => Container(
+      SheenBannerFill.muted || SheenBannerFill.alert => Container(
         padding: padding ?? const EdgeInsets.symmetric(horizontal: SheenSpace.l, vertical: SheenSpace.ml),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: t.colors.surfaceMuted,
+          color: fill == SheenBannerFill.alert
+              ? Color.alphaBlend(color.withValues(alpha: _alertTint), t.colors.surface)
+              : t.colors.surfaceMuted,
           borderRadius: const BorderRadius.all(Radius.circular(_radius)),
         ),
         child: content,
