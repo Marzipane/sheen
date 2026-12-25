@@ -311,11 +311,14 @@ class _RenderBesideOrUnder extends RenderBox with SlottedContainerRenderObjectMi
   }
 }
 
-/// How wide [text] sets in [style] at the context's text scale: on one line, and its longest word, the least it takes
-/// without breaking inside a word. The widths a [BesideOrUnder]'s [BesideOrUnder.needs] is made of.
+/// How wide [text] sets in [style] at the context's text scale, in bold when the phone's Bold Text setting is on, as a
+/// [Text] draws it: on one line, and its longest word, the least it takes without breaking inside a word. The widths a
+/// [BesideOrUnder]'s [BesideOrUnder.needs] is made of.
 ({double line, double longestWord}) textWidths(BuildContext context, String text, TextStyle style) {
+  var drawn = DefaultTextStyle.of(context).style.merge(style);
+  if (MediaQuery.boldTextOf(context)) drawn = drawn.merge(const TextStyle(fontWeight: FontWeight.bold));
   final painter = TextPainter(
-    text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+    text: TextSpan(text: text, style: drawn),
     // text with no letters (an amount) takes the page's direction, as its Text does
     textDirection: sheenTextDirectionOf(text) ?? Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),

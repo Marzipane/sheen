@@ -57,7 +57,7 @@ void main() {
               if (n.getSemanticsData() case final d when !d.flagsCollection.isLiveRegion) d,
           ];
           if (line == SheenErrorLine.none) {
-            // the field's own node: its label, the error as its hint, and an invalid value
+            // the node around the field: its label, the error as its hint, and an invalid value
             expect(rest.single.label, contains('Promo code'));
             expect(rest.single.hint, _error);
             expect(rest.single.validationResult, SemanticsValidationResult.invalid);
@@ -65,6 +65,34 @@ void main() {
             expect(rest, isEmpty);
           }
         }
+        h.dispose();
+      });
+    }
+
+    for (final dir in TextDirection.values) {
+      testWidgets('with none, a reader comes to the error after its field and before the next one ($look, $dir)', (
+        t,
+      ) async {
+        final h = t.ensureSemantics();
+        await t.pumpWidget(
+          host(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _field(look: look, line: SheenErrorLine.none),
+                const SizedBox(height: 12),
+                _field(look: look, line: SheenErrorLine.none, error: null),
+              ],
+            ),
+            direction: dir,
+          ),
+        );
+        final stops = [
+          for (final n in t.semantics.simulatedAccessibilityTraversal())
+            if (n.getSemanticsData().flagsCollection case final flags)
+              if (flags.isTextField) 'field' else if (flags.isLiveRegion) 'error',
+        ];
+        expect(stops, ['field', 'error', 'field']);
         h.dispose();
       });
     }

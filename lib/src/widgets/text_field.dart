@@ -177,7 +177,8 @@ enum SheenErrorLine {
 
   /// The red ring alone, the field at its usual size, as sheen's web pages ring a field whose reason an alert under
   /// it gives, such as a [SheenActionBanner]. A screen reader still hears the error as it appears or changes, as with
-  /// [under], and finds it after the field; the field itself has the error as its hint and, on the web, an invalid value.
+  /// [under], and finds it after the field. The node around the field, which has its label, also has the error as its
+  /// hint and, on the web, an invalid value; the text input inside it has neither.
   none,
 }
 
@@ -441,9 +442,10 @@ class _SheenTextFieldState extends State<SheenTextField> {
     // of it keeps the keyboard, where outside it closes it
     final box = TextFieldTapRegion(child: shape);
     // with SheenErrorLine.none no message shows, so a live node with the error as its label says it: iOS and Android
-    // announce a live node by its label alone, never by its hint. The field keeps the error as its hint and an invalid
-    // value for a reader that comes back to it. Its node is always there, empty without an error, so an error that
-    // comes while the reader types keeps the field, its focus and its caret
+    // announce a live node by its label alone, never by its hint. The node around the field, with its label, keeps the
+    // error as its hint and an invalid value for a reader that comes back to it; the input's own node inside it has
+    // neither. The node around is always there, empty without an error, so an error that comes while the reader types
+    // keeps the field, its focus and its caret
     final ringOnly = hasError && widget.errorLine == SheenErrorLine.none && !skeleton;
     // inside a SheenSkeletonScope the above look's box is a block of its size, and the label above it and the error
     // are blocks as wide as the field; an inset box stays drawn with its lines in it. The field then takes no focus,

@@ -52,29 +52,40 @@ void main() {
       }
     });
 
-    testWidgets('keeps the size, corners and type of a muted note, in both directions', (t) async {
-      for (final direction in TextDirection.values) {
-        for (final action in [null, 'See offers']) {
-          await t.pumpWidget(
-            host(
-              _banner(fill: SheenBannerFill.muted, action: action),
-              direction: direction,
-            ),
-          );
-          final note = t.getRect(_box);
-          final corners = _ground(t).borderRadius;
-          final title = t.getRect(find.text(_title));
-          final message = t.getRect(find.text(_message));
-          final type = t.widget<Text>(find.text(_title)).style;
+    testWidgets('keeps the size, corners and type of a muted note, in both directions, at the largest text too', (
+      t,
+    ) async {
+      for (final (direction, action, scale) in [
+        for (final direction in TextDirection.values)
+          for (final action in [null, 'See offers'])
+            for (final scale in [1.0, largestTextScale]) (direction, action, scale),
+      ]) {
+        await t.pumpWidget(
+          host(
+            _banner(fill: SheenBannerFill.muted, action: action),
+            direction: direction,
+            textScale: scale,
+          ),
+        );
+        final note = t.getRect(_box);
+        final corners = _ground(t).borderRadius;
+        final title = t.getRect(find.text(_title));
+        final message = t.getRect(find.text(_message));
+        final type = t.widget<Text>(find.text(_title)).style;
 
-          await t.pumpWidget(host(_banner(action: action), direction: direction));
-          final reason = '$direction $action';
-          expect(t.getRect(_box), note, reason: reason);
-          expect(_ground(t).borderRadius, corners, reason: reason);
-          expect(t.getRect(find.text(_title)), title, reason: reason);
-          expect(t.getRect(find.text(_message)), message, reason: reason);
-          expect(t.widget<Text>(find.text(_title)).style, type, reason: reason);
-        }
+        await t.pumpWidget(
+          host(
+            _banner(action: action),
+            direction: direction,
+            textScale: scale,
+          ),
+        );
+        final reason = '$direction $action at $scale';
+        expect(t.getRect(_box), note, reason: reason);
+        expect(_ground(t).borderRadius, corners, reason: reason);
+        expect(t.getRect(find.text(_title)), title, reason: reason);
+        expect(t.getRect(find.text(_message)), message, reason: reason);
+        expect(t.widget<Text>(find.text(_title)).style, type, reason: reason);
       }
     });
 
