@@ -184,6 +184,7 @@ Alerts, toasts, banners, status pills and screens, empty states, skeletons, prog
 - [SheenBannerAlign](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerAlign.html): How a SheenActionBanner lines its glyph and its action link up with the text.
 - [SheenBannerFill](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerFill.html): How a SheenActionBanner fills its card.
 - [SheenBannerIcon](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerIcon.html): How a SheenActionBanner draws its glyph.
+- [SheenBannerIconColor](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerIconColor.html): The colour of a SheenActionBanner's glyph.
 - [SheenBannerMessageColor](https://pub.dev/documentation/sheen/latest/sheen/SheenBannerMessageColor.html): The colour of a SheenActionBanner's message under its title.
 - [SheenCountdownPill](https://pub.dev/documentation/sheen/latest/sheen/SheenCountdownPill-class.html): A pill counting down time left, such as a hold, an offer or a one-time code: in the warning colour while time remains, red with one pulse in the last two minutes (warnAt), grey at 0:00.
 - [SheenEmptyState](https://pub.dev/documentation/sheen/latest/sheen/SheenEmptyState-class.html): An empty list or a dead end: a glyph in a glass circle, a title, your message and an optional action. compact is the small form for sheets and side panes.

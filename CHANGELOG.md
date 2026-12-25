@@ -1,7 +1,17 @@
-## Unreleased
+## 0.6.39
 
-A figure on a stat tile keeps its number whole, and a phone says a field's error with no message under it. Apart from
-stat rows whose figures broke, screens look as in 0.6.38.
+Two options for a banner, as sheen's web pages draw an alert, and two fixes: a figure on a stat tile keeps its number
+whole, and a phone says a field's error with no message under it. Apart from stat rows whose figures broke, screens
+look as in 0.6.38.
+
+### Added
+
+- `SheenBannerFill.alert`: a `SheenActionBanner` as a muted note in its tone, such as a code that isn't valid: the tone
+  at 12 % over the surface, opaque and flat, with the muted note's corners, space and text sizes, as sheen's web alerts
+  draw. `SheenBannerFill.tinted` stays the smaller note at 16 %. A `switch` over `SheenBannerFill` with no default needs
+  a case for it.
+- `SheenActionBanner.iconColor` and `SheenBannerIconColor`: the glyph in the banner's tone (the default) or in the text
+  colour, for a note whose words carry its meaning, such as a code that was applied. A toned ground keeps its tone.
 
 ### Fixed
 
